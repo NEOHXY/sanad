@@ -82,22 +82,24 @@ void main() {
       final s = urgencyScore(need(category: NeedCategory.rescue, people: 2, flags: {NeedFlag.elderly}), now);
       expect(urgencyOf(s), Urgency.critical);
     });
-    test('plain food request is low', () {
-      expect(urgencyOf(urgencyScore(need(), now)), Urgency.low);
+    test('plain food request is normal', () {
+      expect(urgencyOf(urgencyScore(need(), now)), Urgency.normal);
     });
     test('waiting raises the score, capped at +10', () {
       final fresh = urgencyScore(need(), now);
       expect(urgencyScore(need(age: const Duration(minutes: 60)), now), fresh + 4);
       expect(urgencyScore(need(age: const Duration(hours: 10)), now), fresh + 10);
     });
-    test('rescue alone is high, not critical', () {
-      expect(urgencyOf(urgencyScore(need(category: NeedCategory.rescue), now)), Urgency.high);
+    test('rescue alone is urgent, not critical', () {
+      expect(urgencyOf(urgencyScore(need(category: NeedCategory.rescue), now)), Urgency.urgent);
     });
     test('the demo board is not all critical', () {
       final d = buildDemo(now);
       final open = d.needs.where((n) => n.status == NeedStatus.open);
       final critical = open.where((n) => urgencyOf(urgencyScore(n, now)) == Urgency.critical);
       expect(critical.length, lessThan(open.length ~/ 3));
+      final normal = open.where((n) => urgencyOf(urgencyScore(n, now)) == Urgency.normal);
+      expect(normal, isNotEmpty);
     });
     test('closed needs do not age', () {
       final a = urgencyScore(need(status: NeedStatus.done), now);
@@ -248,7 +250,7 @@ void main() {
         ], now),
         hasLength(1),
       );
-      expect(urgencyOf(urgencyScore(n, now)), Urgency.high);
+      expect(urgencyOf(urgencyScore(n, now)), Urgency.urgent);
     });
   });
 }

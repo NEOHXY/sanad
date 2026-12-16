@@ -17,14 +17,14 @@ class MePage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          Panel(
+          KCard(
             onTap: () => _editProfile(context),
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: K.accentSoft,
-                  child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: t.titleLarge?.copyWith(color: K.accent)),
+                  backgroundColor: K.navySoft,
+                  child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: t.titleLarge?.copyWith(color: K.navy)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -36,16 +36,16 @@ class MePage extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.edit_outlined, color: K.inkSoft, size: 20),
+                const Icon(Icons.edit_outlined, color: K.onSurfaceVariant, size: 20),
               ],
             ),
           ),
           if (offer != null) ...[
             const SectionTitle('My offer'),
-            Panel(
+            KCard(
               child: Row(
                 children: [
-                  const Icon(Icons.handshake_outlined, color: K.accent),
+                  const Icon(Icons.handshake_outlined, color: K.navy),
                   const SizedBox(width: 12),
                   Expanded(child: Text(offer.capabilities.map((c) => c.label).join(', '), style: t.bodyLarge)),
                   TextButton(onPressed: () => store.stopOffer(offer), child: const Text('Stop')),
@@ -54,7 +54,7 @@ class MePage extends StatelessWidget {
             ),
           ],
           const SectionTitle('Demo'),
-          Panel(
+          KCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

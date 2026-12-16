@@ -20,7 +20,10 @@
   - **Local emergency:** fire, power or water cut, building damage, missing person, other.
   - **Everyday help** (a smaller part, since the track is about crises): neighbour help, such as someone sick, elderly people living alone, families needing food.
   - New kinds of need to match: Search, Power, Care, Clean-up. New skills: Generator, Car. The "Ask for help" form lists the needs most likely for the crisis type first.
-- **Not decided yet:** demo story and region (default: a fictional flood in Melaka), UI languages (default: English first, then Malay), team roles.
+- **Demo story:** two fictional crises in Melaka: the main flood ("Sungai Rimbun") and a second, small local emergency (a house fire) to show Sanad is not flood-only.
+- **Languages:** English, Malay and Arabic, with right-to-left layout for Arabic. Build in English with every string going through one lookup, then add Malay and Arabic. A native speaker should check the translations (TODO verify).
+- **Team:** the user is building alone, so keep the scope realistic for one person.
+- **Not known yet:** the exact deadline date (assume about 23 Dec 2026) and the judging criteria (treat the five in section 1 as equal).
 
 ---
 
@@ -315,6 +318,4 @@ Flutter app (Android)
 
 ## 10. Open questions for the user
 Answered on 2026-12-16: see "Decisions" at the top. Still open:
-- Exact deadline date, and the judging criteria with their weights.
-- Demo story and region, and UI languages.
-- Team size and who builds what.
+- Exact deadline date, and the judging criteria with their weights (the user doesn't have them yet).

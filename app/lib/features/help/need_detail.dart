@@ -39,7 +39,7 @@ class NeedDetail extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 140),
         children: [
-          Panel(
+          KCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -68,9 +68,9 @@ class NeedDetail extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    if (n.status.isActive) Tag('${urgencyLabel(u)} urgency', color: color, filled: u == Urgency.critical),
-                    Tag(n.status.label, color: statusColor(n.status)),
-                    for (final f in n.flags) Tag(f.label, color: K.inkSoft),
+                    if (n.status.isActive) Pill('${urgencyLabel(u)} urgency', color: color, filled: u == Urgency.critical),
+                    Pill(n.status.label, color: statusColor(n.status)),
+                    for (final f in n.flags) Pill(f.label, color: K.onSurfaceVariant),
                   ],
                 ),
                 if (n.note.isNotEmpty) ...[const SizedBox(height: 12), Text(n.note, style: t.bodyLarge)],
@@ -119,15 +119,15 @@ class NeedDetail extends StatelessWidget {
           if (n.phone != null) ...[
             const SizedBox(height: 12),
             if (exact)
-              Panel(
+              KCard(
                 onTap: () => launchUrl(Uri(scheme: 'tel', path: n.phone)),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   children: [
-                    const Icon(Icons.call_outlined, color: K.accent),
+                    const Icon(Icons.call_outlined, color: K.navy),
                     const SizedBox(width: 12),
                     Expanded(child: Text(n.phone!, style: t.bodyLarge)),
-                    Text('Call', style: t.labelLarge?.copyWith(color: K.accent)),
+                    Text('Call', style: t.labelLarge?.copyWith(color: K.navy)),
                   ],
                 ),
               )
@@ -136,7 +136,7 @@ class NeedDetail extends StatelessWidget {
           ],
           if (n.status == NeedStatus.open && !helping) ...[const SectionTitle('Best volunteers'), ..._matches(context, n)],
           const SectionTitle('History'),
-          Panel(
+          KCard(
             child: Column(
               children: [
                 for (final (i, h) in n.history.reversed.indexed)
@@ -144,7 +144,7 @@ class NeedDetail extends StatelessWidget {
                     padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
                     child: Row(
                       children: [
-                        Icon(Icons.circle, size: 10, color: i == 0 ? statusColor(h.status) : K.line),
+                        Icon(Icons.circle, size: 10, color: i == 0 ? statusColor(h.status) : K.outlineVariant),
                         const SizedBox(width: 12),
                         Expanded(child: Text('${h.status.label} · ${h.byName}', style: t.bodyMedium)),
                         Text(ago(h.at, now), style: t.bodySmall),
@@ -169,14 +169,14 @@ class NeedDetail extends StatelessWidget {
       for (final m in list)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Panel(
+          child: KCard(
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: K.accentSoft,
-                  child: Icon((m.fits.isEmpty ? m.offer.capabilities : m.fits).first.icon, size: 18, color: K.accent),
+                  backgroundColor: K.navySoft,
+                  child: Icon((m.fits.isEmpty ? m.offer.capabilities : m.fits).first.icon, size: 18, color: K.navy),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -250,7 +250,7 @@ class _Actions extends StatelessWidget {
     if (buttons.isEmpty && links.isEmpty) return const SizedBox.shrink();
     return SafeArea(
       child: Container(
-        color: K.page,
+        color: K.surface,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,

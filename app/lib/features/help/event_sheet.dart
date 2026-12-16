@@ -25,10 +25,10 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
             for (final e in store.sortedEvents)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(e.type.icon, color: e.id == store.eventId ? K.accent : K.inkSoft),
+                leading: Icon(e.type.icon, color: e.id == store.eventId ? K.navy : K.onSurfaceVariant),
                 title: Text(e.name),
                 subtitle: Text([e.type.label, if (e.area.isNotEmpty) e.area].join(' · ')),
-                trailing: e.id == store.eventId ? const Icon(Icons.check, color: K.accent) : null,
+                trailing: e.id == store.eventId ? const Icon(Icons.check, color: K.navy) : null,
                 onTap: () {
                   store.selectEvent(e.id);
                   Navigator.pop(c);
@@ -95,7 +95,7 @@ class _EventFormState extends State<EventForm> {
             children: [
               for (final c in CrisisType.values.where((t) => t.group == g))
                 ChoiceChip(
-                  avatar: Icon(c.icon, size: 18, color: _type == c ? K.accent : K.inkSoft),
+                  avatar: Icon(c.icon, size: 18, color: _type == c ? K.navy : K.onSurfaceVariant),
                   label: Text(c.label),
                   selected: _type == c,
                   showCheckmark: false,
@@ -124,7 +124,7 @@ class _EventFormState extends State<EventForm> {
     ),
     bottomNavigationBar: SafeArea(
       child: Container(
-        color: K.page,
+        color: K.surface,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: SizedBox(
           width: double.infinity,

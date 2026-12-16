@@ -58,7 +58,7 @@ class Pin extends StatelessWidget {
 /// The "you are here" dot.
 const meDot = DecoratedBox(
   decoration: BoxDecoration(
-    color: K.accent,
+    color: K.navy,
     shape: BoxShape.circle,
     border: Border.fromBorderSide(BorderSide(color: Colors.white, width: 3)),
     boxShadow: [BoxShadow(color: Color(0x550B4A8B), blurRadius: 10)],

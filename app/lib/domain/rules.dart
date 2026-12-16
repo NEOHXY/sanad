@@ -53,7 +53,8 @@ const categoryWeight = {
 
 const flagWeight = {NeedFlag.elderly: 10, NeedFlag.disabled: 10, NeedFlag.pregnant: 10, NeedFlag.child: 8, NeedFlag.medical: 10};
 
-enum Urgency { critical, high, medium, low }
+/// Three levels, as in DESIGN.md: critical (life at risk), urgent, normal.
+enum Urgency { critical, urgent, normal }
 
 /// Category weight + risk flags + group size (+1 a person, up to +5) + time
 /// waiting (+1 every 15 minutes, up to +10).
@@ -72,11 +73,9 @@ int urgencyScore(Need n, DateTime now) {
 
 Urgency urgencyOf(int score) => score >= 60
     ? Urgency.critical
-    : score >= 45
-    ? Urgency.high
     : score >= 30
-    ? Urgency.medium
-    : Urgency.low;
+    ? Urgency.urgent
+    : Urgency.normal;
 
 /// Open needs first, then ones being handled, then closed ones. Inside each
 /// group: most urgent first, then nearest.

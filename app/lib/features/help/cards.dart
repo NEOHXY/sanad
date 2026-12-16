@@ -23,7 +23,7 @@ class NeedCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final closed = !need.status.isActive;
     final color = closed ? K.outline : urgencyColor(u);
-    return Panel(
+    return KCard(
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       child: Row(
@@ -43,12 +43,15 @@ class NeedCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('${need.category.label} · ${peopleLabel(need.people)}', style: t.titleMedium?.copyWith(color: closed ? K.inkSoft : K.ink)),
+                      child: Text(
+                        '${need.category.label} · ${peopleLabel(need.people)}',
+                        style: t.titleMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface),
+                      ),
                     ),
                     if (need.status == NeedStatus.open)
-                      Tag(urgencyLabel(u), color: color, filled: u == Urgency.critical)
+                      Pill(urgencyLabel(u), color: color, filled: u == Urgency.critical)
                     else
-                      Tag(need.status.label, color: statusColor(need.status)),
+                      Pill(need.status.label, color: statusColor(need.status)),
                   ],
                 ),
                 if (need.note.isNotEmpty) ...[
@@ -57,12 +60,12 @@ class NeedCard extends StatelessWidget {
                     need.note,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.bodyMedium?.copyWith(color: K.inkSoft),
+                    style: t.bodyMedium?.copyWith(color: K.onSurfaceVariant),
                   ),
                 ],
                 if (need.flags.isNotEmpty) ...[
                   const SizedBox(height: 6),
-                  Wrap(spacing: 6, runSpacing: 4, children: [for (final f in need.flags) Tag(f.label, color: K.inkSoft)]),
+                  Wrap(spacing: 6, runSpacing: 4, children: [for (final f in need.flags) Pill(f.label, color: K.onSurfaceVariant)]),
                 ],
                 const SizedBox(height: 6),
                 Text(
@@ -94,14 +97,14 @@ class OfferCard extends StatelessWidget {
     final km = distanceKm(store.originLat, store.originLng, offer.lat, offer.lng);
     final t = Theme.of(context).textTheme;
     final mine = offer.userId == store.me?.id;
-    return Panel(
+    return KCard(
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: K.accentSoft,
-            child: Icon(offer.capabilities.isEmpty ? Icons.person : offer.capabilities.first.icon, color: K.accent, size: 22),
+            backgroundColor: K.navySoft,
+            child: Icon(offer.capabilities.isEmpty ? Icons.person : offer.capabilities.first.icon, color: K.navy, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -114,11 +117,11 @@ class OfferCard extends StatelessWidget {
                       child: Text(mine ? '${offer.name} (you)' : offer.name, style: t.titleMedium, overflow: TextOverflow.ellipsis),
                     ),
                     const SizedBox(width: 8),
-                    if (busy > 0) Tag('Busy · $busy', color: K.accent) else const Tag('Free', color: K.green),
+                    if (busy > 0) Pill('Busy · $busy', color: K.navy) else const Pill('Free', color: K.green),
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(offer.capabilities.map((c) => c.label).join(', '), style: t.bodyMedium?.copyWith(color: K.inkSoft)),
+                Text(offer.capabilities.map((c) => c.label).join(', '), style: t.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
                 const SizedBox(height: 4),
                 Text('${distanceLabel(km)} away · goes up to ${offer.radiusKm.round()} km', style: t.bodySmall),
               ],
@@ -178,12 +181,12 @@ class _PlaceFieldState extends State<PlaceField> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Panel(
+    return KCard(
       onTap: _pick,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          const Icon(Icons.place_outlined, color: K.accent),
+          const Icon(Icons.place_outlined, color: K.navy),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -194,7 +197,7 @@ class _PlaceFieldState extends State<PlaceField> {
               ],
             ),
           ),
-          Text('Change', style: t.labelLarge?.copyWith(color: K.accent)),
+          Text('Change', style: t.labelLarge?.copyWith(color: K.navy)),
         ],
       ),
     );
@@ -202,16 +205,6 @@ class _PlaceFieldState extends State<PlaceField> {
 }
 
 /// Section label used inside forms.
-class FieldLabel extends StatelessWidget {
-  final String text;
-  const FieldLabel(this.text, {super.key});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 22, bottom: 10),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
-}
 
 extension StoreDistance on AppStore {
   double kmTo(double lat, double lng) => distanceKm(originLat, originLng, lat, lng);

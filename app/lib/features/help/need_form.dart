@@ -107,7 +107,7 @@ class _NeedFormState extends State<NeedForm> {
             children: [
               for (final c in NeedCategory.orderedFor(StoreScope.of(context).event?.type))
                 ChoiceChip(
-                  avatar: Icon(c.icon, size: 18, color: _category == c ? K.accent : K.inkSoft),
+                  avatar: Icon(c.icon, size: 18, color: _category == c ? K.navy : K.onSurfaceVariant),
                   label: Text(c.label),
                   selected: _category == c,
                   showCheckmark: false,
@@ -116,7 +116,7 @@ class _NeedFormState extends State<NeedForm> {
             ],
           ),
           const FieldLabel('How many people?'),
-          Panel(
+          KCard(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Row(
               children: [
@@ -157,7 +157,7 @@ class _NeedFormState extends State<NeedForm> {
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          color: K.page,
+          color: K.surface,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: SizedBox(
             width: double.infinity,

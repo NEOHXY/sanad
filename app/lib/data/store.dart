@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
@@ -6,6 +8,8 @@ import 'package:uuid/uuid.dart';
 
 import '../domain/models.dart';
 import '../domain/rules.dart';
+import '../l10n/strings.dart';
+import '../ui/kit.dart' show lowPower;
 import 'db.dart';
 import 'seed.dart';
 
@@ -55,6 +59,9 @@ class AppStore extends ChangeNotifier {
       final o = Offer.fromJson(j);
       offers[o.id] = o;
     }
+    final l = await _db.getKv('lang');
+    lang = Lang.values.firstWhere((x) => x.name == l, orElse: () => Lang.en);
+    lowPower.value = await _db.getKv('lowPower') == '1';
     eventId = await _db.getKv('eventId');
     if (eventId == null || !events.containsKey(eventId)) {
       eventId = events.isEmpty ? null : sortedEvents.first.id;
@@ -118,10 +125,57 @@ class AppStore extends ChangeNotifier {
 
   // ------------------------------------------------------------ profile
 
-  Future<void> saveProfile(String name, String? phone) async {
-    me = Profile(id: me?.id ?? _uuid.v4(), name: name.trim(), phone: (phone?.trim().isEmpty ?? true) ? null : phone!.trim());
+  Future<void> saveProfile(String name, String? phone, {Role? role}) async {
+    me = Profile(
+      id: me?.id ?? _uuid.v4(),
+      name: name.trim(),
+      phone: (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
+      role: role ?? me?.role ?? Role.canHelp,
+    );
     await _db.setKv('profile', jsonEncode(me!.toJson()));
     notifyListeners();
+  }
+
+  Future<void> setRole(Role r) => saveProfile(me!.name, me!.phone, role: r);
+
+  // ------------------------------------------------------------ settings
+
+  Future<void> setLang(Lang l) async {
+    lang = l;
+    await _db.setKv('lang', l.name);
+    notifyListeners();
+  }
+
+  Future<void> setLowPower(bool on) async {
+    lowPower.value = on;
+    await _db.setKv('lowPower', on ? '1' : '0');
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------ connection
+
+  /// null until the first check. Checked with a DNS lookup of the map tile
+  /// server, which the app needs anyway.
+  bool? online;
+  Timer? _netTimer;
+
+  void watchConnection() {
+    _netTimer ??= Timer.periodic(const Duration(seconds: 20), (_) => _checkNet());
+    _checkNet();
+  }
+
+  Future<void> _checkNet() async {
+    bool on;
+    try {
+      final r = await InternetAddress.lookup('tile.openstreetmap.org').timeout(const Duration(seconds: 4));
+      on = r.isNotEmpty && r.first.rawAddress.isNotEmpty;
+    } catch (_) {
+      on = false;
+    }
+    if (on != online) {
+      online = on;
+      notifyListeners();
+    }
   }
 
   /// Asks for location once and remembers it for distances.
@@ -148,6 +202,9 @@ class AppStore extends ChangeNotifier {
       return false;
     }
   }
+
+  /// The last GPS fix, wherever it is.
+  (double, double)? get gps => _gpsLat == null ? null : (_gpsLat!, _gpsLng!);
 
   /// The phone's position for a form, when it is inside the crisis area.
   Future<(double, double)?> currentPosition() async {

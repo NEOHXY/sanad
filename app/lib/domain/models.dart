@@ -391,14 +391,26 @@ class Offer {
 }
 
 /// The person using this phone.
+/// What the person mostly does in Sanad. It sets the Help tab's headline and
+/// can be changed any time from the Me tab.
+enum Role {
+  needHelp('I need help'),
+  canHelp('I can help');
+
+  const Role(this.label);
+  final String label;
+}
+
 class Profile {
   final String id;
   final String name;
   final String? phone;
+  final Role role;
 
-  const Profile({required this.id, required this.name, this.phone});
+  const Profile({required this.id, required this.name, this.phone, this.role = Role.canHelp});
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'phone': phone};
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'phone': phone, 'role': role.name};
 
-  factory Profile.fromJson(Map<String, Object?> j) => Profile(id: j['id'] as String, name: j['name'] as String? ?? '', phone: j['phone'] as String?);
+  factory Profile.fromJson(Map<String, Object?> j) =>
+      Profile(id: j['id'] as String, name: j['name'] as String? ?? '', phone: j['phone'] as String?, role: _byName(Role.values, j['role'], Role.canHelp));
 }

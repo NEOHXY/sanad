@@ -66,7 +66,7 @@ class _OfferFormState extends State<OfferForm> {
             children: [
               for (final c in Capability.values)
                 FilterChip(
-                  avatar: Icon(c.icon, size: 18, color: _caps.contains(c) ? K.accent : K.inkSoft),
+                  avatar: Icon(c.icon, size: 18, color: _caps.contains(c) ? K.navy : K.onSurfaceVariant),
                   label: Text(c.label),
                   selected: _caps.contains(c),
                   showCheckmark: false,
@@ -103,7 +103,7 @@ class _OfferFormState extends State<OfferForm> {
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          color: K.page,
+          color: K.surface,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: SizedBox(
             width: double.infinity,

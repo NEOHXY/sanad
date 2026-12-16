@@ -67,10 +67,10 @@ class _HelpPageState extends State<HelpPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(event.type.icon, color: K.accent, size: 22),
+                Icon(event.type.icon, color: K.navy, size: 22),
                 const SizedBox(width: 8),
                 Flexible(child: Text(event.name, overflow: TextOverflow.ellipsis)),
-                const Icon(Icons.expand_more, color: K.inkSoft),
+                const Icon(Icons.expand_more, color: K.onSurfaceVariant),
               ],
             ),
           ),
@@ -79,7 +79,7 @@ class _HelpPageState extends State<HelpPage> {
           if (event.demo)
             const Padding(
               padding: EdgeInsets.only(right: 16),
-              child: Tag('Demo', color: K.amber),
+              child: Pill('Demo', color: K.amber),
             ),
         ],
       ),
@@ -100,7 +100,7 @@ class _HelpPageState extends State<HelpPage> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OfferForm())),
-                    icon: Icon(store.myOffer == null ? Icons.handshake_outlined : Icons.check_circle, color: K.accent),
+                    icon: Icon(store.myOffer == null ? Icons.handshake_outlined : Icons.check_circle, color: K.navy),
                     label: Text(store.myOffer == null ? 'Offer help' : 'Helping'),
                   ),
                 ),
@@ -213,7 +213,7 @@ class _BoardMap extends StatelessWidget {
                     point: LatLng(o.lat, o.lng),
                     width: 26,
                     height: 26,
-                    child: Pin(color: K.accent, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
+                    child: Pin(color: K.navy, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
                   ),
                 for (final n in needs)
                   () {
@@ -238,13 +238,13 @@ class _BoardMap extends StatelessWidget {
           left: 12,
           right: 12,
           bottom: 36,
-          child: Panel(
+          child: KCard(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Wrap(
               spacing: 12,
               runSpacing: 4,
               children: [
-                for (final (color, label) in [for (final u in Urgency.values) (urgencyColor(u), urgencyLabel(u)), (K.green, 'Taken'), (K.accent, 'Volunteer')])
+                for (final (color, label) in [for (final u in Urgency.values) (urgencyColor(u), urgencyLabel(u)), (K.green, 'Taken'), (K.navy, 'Volunteer')])
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
