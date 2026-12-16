@@ -3,22 +3,33 @@ import 'package:latlong2/latlong.dart';
 
 import '../../domain/models.dart';
 import '../../domain/rules.dart';
+import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'cards.dart';
 import 'need_detail.dart';
 
-/// Ask for help. Built to take under 30 seconds: pick a kind, set the count,
-/// post. Everything else is optional.
-class NeedForm extends StatefulWidget {
-  const NeedForm({super.key});
+/// "Post a need" as a bottom sheet, one step per screen. Built to take under
+/// 30 seconds with big chips and no typing; the note is optional.
+Future<void> showNeedSheet(BuildContext context, {NeedCategory? category}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => FractionallySizedBox(heightFactor: 0.92, child: NeedSheet(category: category)),
+);
+
+class NeedSheet extends StatefulWidget {
+  final NeedCategory? category;
+  const NeedSheet({super.key, this.category});
 
   @override
-  State<NeedForm> createState() => _NeedFormState();
+  State<NeedSheet> createState() => _NeedSheetState();
 }
 
-class _NeedFormState extends State<NeedForm> {
-  NeedCategory? _category;
+class _NeedSheetState extends State<NeedSheet> {
+  static const _steps = 5;
+  late int _step = widget.category == null ? 0 : 1;
+  late NeedCategory? _category = widget.category;
   int _people = 1;
   final _flags = <NeedFlag>{};
   LatLng? _place;
@@ -33,8 +44,23 @@ class _NeedFormState extends State<NeedForm> {
     super.dispose();
   }
 
+  bool get _canNext => switch (_step) {
+    0 => _category != null,
+    3 => _place != null,
+    _ => true,
+  };
+
+  Future<void> _next() async {
+    if (_step < _steps - 1) {
+      setState(() => _step++);
+    } else {
+      await _post();
+    }
+  }
+
   Future<void> _post() async {
     final store = StoreScope.read(context);
+    final nav = Navigator.of(context);
     if (_category == null || _place == null) return;
     setState(() => _busy = true);
     final dupes = store.duplicatesOf(category: _category!, lat: _place!.latitude, lng: _place!.longitude);
@@ -46,7 +72,8 @@ class _NeedFormState extends State<NeedForm> {
         return;
       }
       if (same) {
-        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => NeedDetail(needId: dupes.first.id)));
+        nav.pop();
+        nav.push(MaterialPageRoute<void>(builder: (_) => NeedDetail(needId: dupes.first.id)));
         return;
       }
     }
@@ -60,114 +87,232 @@ class _NeedFormState extends State<NeedForm> {
       phone: _phone.text,
     );
     if (!mounted) return;
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => NeedDetail(needId: n.id)));
-    toast(context, 'Posted. Volunteers nearby can see it.');
+    final messenger = ScaffoldMessenger.of(context);
+    nav.pop();
+    nav.push(MaterialPageRoute<void>(builder: (_) => NeedDetail(needId: n.id)));
+    messenger.showSnackBar(SnackBar(content: Text(t('Posted. Helpers nearby can see it.'))));
   }
 
   /// true: same request (open it). false: post mine. null: go back.
   Future<bool?> _askSame(Need d) {
     final store = StoreScope.read(context);
-    return showDialog<bool>(
+    return showModalBottomSheet<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Is this the same request?'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${d.category.label} · ${peopleLabel(d.people)}', style: Theme.of(c).textTheme.titleMedium),
-            if (d.note.isNotEmpty) Text(d.note),
-            const SizedBox(height: 4),
-            Text(
-              '${distanceLabel(distanceKm(_place!.latitude, _place!.longitude, d.lat, d.lng))} from here · ${ago(d.createdAt, store.now())} · ${d.status.label}',
-              style: Theme.of(c).textTheme.bodySmall,
-            ),
-          ],
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(t('Someone nearby already asked for this.'), style: Theme.of(c).textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text(t('Same request?'), style: Theme.of(c).textTheme.bodyLarge?.copyWith(color: K.onSurfaceVariant)),
+              const SizedBox(height: 16),
+              KCard(
+                color: K.surfaceLow,
+                child: Row(
+                  children: [
+                    TintIcon(d.category.icon, color: needColor(d, store.now())),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(needTitle(d), style: Theme.of(c).textTheme.titleMedium),
+                          if (d.note.isNotEmpty) Text(d.note, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 4),
+                          MonoLine([
+                            distanceLabel(distanceKm(_place!.latitude, _place!.longitude, d.lat, d.lng)),
+                            agoText(d.createdAt, store.now()),
+                            t(d.status.label),
+                          ]),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('Yes, open it'))),
+              const SizedBox(height: 8),
+              OutlinedButton(onPressed: () => Navigator.pop(c, false), child: Text(t('No, post mine'))),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('No, post mine')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Yes, open it')),
-        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ask for help')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+    final store = StoreScope.of(context);
+    final tt = Theme.of(context).textTheme;
+    final title = switch (_step) {
+      0 => t('What do you need?'),
+      1 => t('How many people?'),
+      2 => t('Anyone at extra risk?'),
+      3 => t('Where?'),
+      _ => t('Anything else?'),
+    };
+    final body = switch (_step) {
+      0 => Wrap(
+        spacing: 10,
+        runSpacing: 10,
         children: [
-          const FieldLabel('What do you need?'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final c in NeedCategory.orderedFor(StoreScope.of(context).event?.type))
-                ChoiceChip(
-                  avatar: Icon(c.icon, size: 18, color: _category == c ? K.navy : K.onSurfaceVariant),
-                  label: Text(c.label),
-                  selected: _category == c,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _category = c),
-                ),
-            ],
-          ),
-          const FieldLabel('How many people?'),
-          KCard(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Row(
-              children: [
-                IconButton(onPressed: _people > 1 ? () => setState(() => _people--) : null, icon: const Icon(Icons.remove)),
-                Expanded(
-                  child: Text('$_people', textAlign: TextAlign.center, style: t.titleLarge),
-                ),
-                IconButton(onPressed: _people < 50 ? () => setState(() => _people++) : null, icon: const Icon(Icons.add)),
-              ],
+          for (final c in NeedCategory.orderedFor(store.event?.type))
+            _BigChip(
+              icon: c.icon,
+              label: t(c.label),
+              selected: _category == c,
+              onTap: () => setState(() {
+                _category = c;
+                _step = 1;
+              }),
             ),
-          ),
-          const FieldLabel('Anyone at extra risk?'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final f in NeedFlag.values)
-                FilterChip(label: Text(f.label), selected: _flags.contains(f), onSelected: (on) => setState(() => on ? _flags.add(f) : _flags.remove(f))),
-            ],
-          ),
-          const FieldLabel('Where?'),
-          PlaceField(onChanged: (p) => setState(() => _place = p)),
-          const FieldLabel('Note'),
+        ],
+      ),
+      1 => KCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        child: Row(
+          children: [
+            RoundIconButton(icon: Icons.remove_rounded, label: t('Fewer'), size: 56, onTap: _people > 1 ? () => setState(() => _people--) : null),
+            Expanded(
+              child: Column(
+                children: [
+                  BigNumber('$_people', size: 48),
+                  Text((_people == 1 ? t('person') : t('people')).toUpperCase(), style: monoCaps()),
+                ],
+              ),
+            ),
+            RoundIconButton(icon: Icons.add_rounded, label: t('More'), size: 56, onTap: _people < 99 ? () => setState(() => _people++) : null),
+          ],
+        ),
+      ),
+      2 => Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final f in NeedFlag.values)
+            _BigChip(label: t(f.label), selected: _flags.contains(f), onTap: () => setState(() => _flags.contains(f) ? _flags.remove(f) : _flags.add(f))),
+        ],
+      ),
+      3 => PlaceField(initial: _place, onChanged: (p) => setState(() => _place = p)),
+      _ => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           TextField(
             controller: _note,
-            maxLines: 3,
             maxLength: 200,
+            maxLines: 3,
+            minLines: 2,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'e.g. water at knee level, mother cannot walk'),
+            decoration: InputDecoration(hintText: t('e.g. water at knee level, mother cannot walk')),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Phone (optional)', helperText: 'Only the volunteer who takes this sees it.'),
+            decoration: InputDecoration(labelText: t('Phone (optional)'), helperText: t('Only the helper who takes this sees it.'), helperMaxLines: 2),
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          color: K.surface,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _category == null || _place == null || _busy ? null : _post,
-              child: Text(_category == null ? 'Pick what you need' : 'Post'),
+    };
+    final last = _step == _steps - 1;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                if (_step > 0)
+                  IconButton(tooltip: t('Back'), onPressed: () => setState(() => _step--), icon: const BackButtonIcon())
+                else
+                  const SizedBox(width: 48),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _steps; i++)
+                        AnimatedContainer(
+                          duration: K.fast,
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          width: i == _step ? 20 : 7,
+                          height: 7,
+                          decoration: BoxDecoration(color: i <= _step ? K.navy : K.surfaceHigh, borderRadius: BorderRadius.circular(99)),
+                        ),
+                    ],
+                  ),
+                ),
+                IconButton(tooltip: t('Close'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+              ],
             ),
           ),
-        ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              children: [
+                Text(title, style: tt.headlineMedium),
+                const SizedBox(height: 20),
+                body,
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: FilledButton(
+                style: last
+                    ? FilledButton.styleFrom(backgroundColor: K.red, minimumSize: const Size(0, 58))
+                    : FilledButton.styleFrom(minimumSize: const Size(0, 58)),
+                onPressed: _canNext && !_busy ? _next : null,
+                child: Text(last ? t('Post') : (_step == 2 && _flags.isEmpty ? t('No one, next') : t('Next'))),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// A large chip for panic-proof taps (at least 56 px tall).
+class _BigChip extends StatelessWidget {
+  final IconData? icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _BigChip({this.icon, required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: Material(
+      color: selected ? K.navySoft : Colors.white,
+      shape: StadiumBorder(side: BorderSide(color: selected ? K.navy : K.outlineVariant)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 20, 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, color: selected ? K.navy : K.onSurfaceVariant), const SizedBox(width: 10)],
+              Text(
+                label,
+                style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w500, color: selected ? K.navy : K.onSurface),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

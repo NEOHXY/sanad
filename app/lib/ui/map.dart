@@ -14,7 +14,10 @@ class BaseMap extends StatelessWidget {
   final bool interactive;
   final void Function(MapCamera camera, bool hasGesture)? onMove;
 
-  const BaseMap({super.key, required this.center, this.zoom = 14, this.layers = const [], this.controller, this.interactive = true, this.onMove});
+  /// When given (two or more points), the map opens zoomed to show them all.
+  final List<LatLng>? fitTo;
+
+  const BaseMap({super.key, required this.center, this.zoom = 14, this.layers = const [], this.controller, this.interactive = true, this.onMove, this.fitTo});
 
   @override
   Widget build(BuildContext context) => FlutterMap(
@@ -22,6 +25,9 @@ class BaseMap extends StatelessWidget {
     options: MapOptions(
       initialCenter: center,
       initialZoom: zoom,
+      initialCameraFit: (fitTo?.length ?? 0) > 1
+          ? CameraFit.coordinates(coordinates: fitTo!, padding: const EdgeInsets.fromLTRB(48, 48, 48, 220), maxZoom: 16)
+          : null,
       minZoom: 4,
       maxZoom: 18,
       backgroundColor: const Color(0xFFE8ECEF),
@@ -41,17 +47,21 @@ class Pin extends StatelessWidget {
   final Color color;
   final IconData icon;
   final bool ring;
-  const Pin({super.key, required this.color, required this.icon, this.ring = false});
+
+  /// White pin with a coloured edge and icon, for helpers, so they never
+  /// look like a need.
+  final bool outlined;
+  const Pin({super.key, required this.color, required this.icon, this.ring = false, this.outlined = false});
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: color,
+      color: outlined ? Colors.white : color,
       shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: ring ? 3 : 2),
+      border: Border.all(color: outlined ? color : Colors.white, width: ring ? 3 : 2),
       boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
     ),
-    child: Icon(icon, size: 16, color: Colors.white),
+    child: Icon(icon, size: 16, color: outlined ? color : Colors.white),
   );
 }
 

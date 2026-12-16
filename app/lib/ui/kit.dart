@@ -175,7 +175,11 @@ class MonoLine extends StatelessWidget {
   final Color color;
   const MonoLine(this.parts, {super.key, this.color = K.outline});
   @override
-  Widget build(BuildContext context) => Text(parts.where((p) => p.isNotEmpty).join(' · ').toUpperCase(), style: monoCaps(color: color));
+  Widget build(BuildContext context) => Text(
+    // Non-breaking spaces inside each part, so a line wraps only between parts.
+    parts.where((p) => p.isNotEmpty).map((p) => p.replaceAll(' ', '\u00A0')).join(' · ').toUpperCase(),
+    style: monoCaps(color: color),
+  );
 }
 
 /// A big light number with its unit in grey ("12/40").

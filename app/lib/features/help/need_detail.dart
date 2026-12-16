@@ -5,11 +5,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models.dart';
 import '../../domain/rules.dart';
+import '../../l10n/strings.dart';
 import '../../ui/map.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'cards.dart';
 
-/// One need: what, where, who, its history, and the next step.
+/// One need: a map on top, a status timeline, contact once claimed, the best
+/// helpers, its history, and the next step.
 class NeedDetail extends StatelessWidget {
   final String needId;
   const NeedDetail({super.key, required this.needId});
@@ -21,136 +24,158 @@ class NeedDetail extends StatelessWidget {
     if (n == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyNote(icon: Icons.search_off, title: 'Not found'),
+        body: EmptyNote(icon: Icons.search_off_rounded, title: t('Not found')),
       );
     }
     final now = store.now();
-    final t = Theme.of(context).textTheme;
-    final u = urgencyOf(urgencyScore(n, now));
+    final tt = Theme.of(context).textTheme;
     final exact = store.canSeeExact(n);
     final (plat, plng) = exact ? (n.lat, n.lng) : roundForPublic(n.lat, n.lng);
-    final km = distanceKm(store.originLat, store.originLng, n.lat, n.lng);
     final mine = n.createdById == store.me?.id;
     final helping = n.claimedById != null && n.claimedById == store.me?.id;
-    final color = n.status.isActive ? urgencyColor(u) : K.outline;
+    final color = needColor(n, now);
 
     return Scaffold(
-      appBar: AppBar(title: Text(n.category.label)),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.all(6),
+          child: RoundIconButton(icon: Icons.arrow_back_rounded, label: t('Back'), size: 44, onTap: () => Navigator.pop(context)),
+        ),
+      ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 140),
+        padding: EdgeInsets.zero,
         children: [
-          KCard(
+          SizedBox(
+            height: 280,
+            child: BaseMap(
+              center: LatLng(plat, plng),
+              zoom: 15.5,
+              interactive: false,
+              layers: [
+                if (!exact)
+                  CircleLayer(
+                    circles: [
+                      CircleMarker(
+                        point: LatLng(plat, plng),
+                        radius: 200,
+                        useRadiusInMeter: true,
+                        color: color.withValues(alpha: 0.15),
+                        borderColor: color,
+                        borderStrokeWidth: 1.5,
+                      ),
+                    ],
+                  ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: LatLng(plat, plng),
+                      width: 36,
+                      height: 36,
+                      child: Pin(color: color, icon: n.category.icon, ring: true),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: K.r12),
-                      child: Icon(n.category.icon, color: color),
-                    ),
-                    const SizedBox(width: 12),
+                    TintIcon(n.category.icon, color: color, size: 52),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(peopleLabel(n.people), style: t.titleLarge),
-                          Text('${n.createdByName} · ${ago(n.createdAt, now)}', style: t.bodySmall),
+                          Text(needTitle(n), style: tt.headlineSmall),
+                          const SizedBox(height: 2),
+                          MonoLine([n.createdByName, agoText(n.createdAt, now)]),
                         ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    if (n.status.isActive) Pill('${urgencyLabel(u)} urgency', color: color, filled: u == Urgency.critical),
-                    Pill(n.status.label, color: statusColor(n.status)),
-                    for (final f in n.flags) Pill(f.label, color: K.onSurfaceVariant),
+                    StatusChip(label: t(needStatusLabel(n, now)), icon: needStatusIcon(n, now), color: color),
+                    for (final f in n.flags) Pill(t(f.label), color: K.onSurfaceVariant),
                   ],
                 ),
-                if (n.note.isNotEmpty) ...[const SizedBox(height: 12), Text(n.note, style: t.bodyLarge)],
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: K.rCard,
-            child: SizedBox(
-              height: 180,
-              child: BaseMap(
-                center: LatLng(plat, plng),
-                zoom: 15,
-                interactive: false,
-                layers: [
-                  if (!exact)
-                    CircleLayer(
-                      circles: [
-                        CircleMarker(
-                          point: LatLng(plat, plng),
-                          radius: 200,
-                          useRadiusInMeter: true,
-                          color: color.withValues(alpha: 0.15),
-                          borderColor: color,
-                          borderStrokeWidth: 1.5,
+                if (n.note.isNotEmpty) ...[const SizedBox(height: 14), Text(n.note, style: tt.bodyLarge)],
+                const SizedBox(height: 20),
+                KCard(child: _Timeline(need: n)),
+                const SizedBox(height: 12),
+                KCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Icon(exact ? Icons.place_rounded : Icons.blur_circular_rounded, color: exact ? K.navy : K.outline),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(exact ? t('Exact place') : t('Within 200 m'), style: tt.titleSmall),
+                            MonoLine([
+                              t('{d} from you', {'d': distanceLabel(store.kmTo(n.lat, n.lng))}),
+                            ]),
+                          ],
                         ),
-                      ],
-                    ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: LatLng(plat, plng),
-                        width: 32,
-                        height: 32,
-                        child: Pin(color: color, icon: n.category.icon),
+                      ),
+                      if (!exact) InfoButton(title: t('Within 200 m'), message: t('The exact place and phone show only to the helper who takes this.')),
+                    ],
+                  ),
+                ),
+                if (exact && n.phone != null && !mine) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => launchUrl(Uri(scheme: 'tel', path: n.phone)),
+                          icon: const Icon(Icons.call_rounded),
+                          label: Text(t('Call')),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => launchUrl(Uri(scheme: 'sms', path: n.phone)),
+                          icon: const Icon(Icons.sms_rounded),
+                          label: Text(t('SMS')),
+                        ),
                       ),
                     ],
                   ),
                 ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(exact ? '${distanceLabel(km)} from you · exact place' : 'About ${distanceLabel(km)} from you · shown to within 200 m', style: t.bodySmall),
-          if (n.phone != null) ...[
-            const SizedBox(height: 12),
-            if (exact)
-              KCard(
-                onTap: () => launchUrl(Uri(scheme: 'tel', path: n.phone)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
+                if (n.status == NeedStatus.open && !helping) KSection(t('Best helpers'), children: _matches(context, n)),
+                KSection(
+                  t('History'),
                   children: [
-                    const Icon(Icons.call_outlined, color: K.navy),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(n.phone!, style: t.bodyLarge)),
-                    Text('Call', style: t.labelLarge?.copyWith(color: K.navy)),
-                  ],
-                ),
-              )
-            else
-              Text('Phone number shows after you take this.', style: t.bodySmall),
-          ],
-          if (n.status == NeedStatus.open && !helping) ...[const SectionTitle('Best volunteers'), ..._matches(context, n)],
-          const SectionTitle('History'),
-          KCard(
-            child: Column(
-              children: [
-                for (final (i, h) in n.history.reversed.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
-                    child: Row(
+                    KGroup(
                       children: [
-                        Icon(Icons.circle, size: 10, color: i == 0 ? statusColor(h.status) : K.outlineVariant),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text('${h.status.label} · ${h.byName}', style: t.bodyMedium)),
-                        Text(ago(h.at, now), style: t.bodySmall),
+                        for (final h in n.history.reversed)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            child: Row(
+                              children: [
+                                Expanded(child: Text('${t(h.status.label)} · ${h.byName}', style: tt.bodyMedium)),
+                                MonoLine([agoText(h.at, now)]),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
-                  ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -162,38 +187,92 @@ class NeedDetail extends StatelessWidget {
 
   List<Widget> _matches(BuildContext context, Need n) {
     final store = StoreScope.of(context);
-    final t = Theme.of(context).textTheme;
+    final tt = Theme.of(context).textTheme;
     final list = store.matchesFor(n);
-    if (list.isEmpty) return [Text('No free volunteer with the right skills nearby yet.', style: t.bodySmall)];
+    if (list.isEmpty) return [Text(t('No free helper with the right skills nearby yet.'), style: tt.bodySmall)];
     return [
-      for (final m in list)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: KCard(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: K.navySoft,
-                  child: Icon((m.fits.isEmpty ? m.offer.capabilities : m.fits).first.icon, size: 18, color: K.navy),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(m.offer.name, style: t.titleMedium),
-                      Text((m.fits.isEmpty ? m.offer.capabilities : m.fits).map((c) => c.label).join(', '), style: t.bodySmall),
-                    ],
+      KGroup(
+        children: [
+          for (final m in list)
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  TintIcon((m.fits.isEmpty ? m.offer.capabilities : m.fits).first.icon, size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(m.offer.name, style: tt.titleMedium),
+                        Text((m.fits.isEmpty ? m.offer.capabilities : m.fits).map((c) => t(c.label)).join(', '), style: tt.bodySmall),
+                      ],
+                    ),
                   ),
-                ),
-                Text(distanceLabel(m.km), style: t.bodyMedium),
-              ],
+                  MonoLine([distanceLabel(m.km)]),
+                ],
+              ),
             ),
-          ),
-        ),
+        ],
+      ),
     ];
+  }
+}
+
+/// open → claimed → on the way → done, as dots on a line.
+class _Timeline extends StatelessWidget {
+  final Need need;
+  const _Timeline({required this.need});
+
+  @override
+  Widget build(BuildContext context) {
+    const steps = [NeedStatus.open, NeedStatus.claimed, NeedStatus.onTheWay, NeedStatus.done];
+    final cancelled = need.status == NeedStatus.cancelled;
+    final at = cancelled ? -1 : steps.indexOf(need.status);
+    final colour = cancelled ? K.outline : (need.status == NeedStatus.done ? K.green : K.blue);
+    if (cancelled) {
+      return Row(
+        children: [
+          const Icon(Icons.history_rounded, color: K.outline),
+          const SizedBox(width: 10),
+          Text(t('Cancelled'), style: Theme.of(context).textTheme.titleSmall?.copyWith(color: K.outline)),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < steps.length; i++) ...[
+              Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i <= at ? colour : Colors.white,
+                  border: Border.all(color: i <= at ? colour : K.outlineVariant, width: 2),
+                ),
+                child: i < at ? const Icon(Icons.check_rounded, size: 10, color: Colors.white) : null,
+              ),
+              if (i < steps.length - 1) Expanded(child: Container(height: 2, color: i < at ? colour : K.surfaceHigh)),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (var i = 0; i < steps.length; i++)
+              Expanded(
+                child: Text(
+                  t(steps[i].label),
+                  textAlign: i == 0 ? TextAlign.start : (i == steps.length - 1 ? TextAlign.end : TextAlign.center),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: i == at ? K.onSurface : K.outline),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -210,40 +289,78 @@ class _Actions extends StatelessWidget {
       if (await store.moveNeed(need, to) && context.mounted) toast(context, msg);
     }
 
+    const big = Size(0, 56);
     final buttons = <Widget>[];
     switch (need.status) {
       case NeedStatus.open when !mine:
-        buttons.add(FilledButton(onPressed: () => go(NeedStatus.claimed, 'You took this. Go safely.'), child: const Text("I'll go")));
+        buttons.add(
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: big),
+            onPressed: () => go(NeedStatus.claimed, t('You took this. Go safely.')),
+            child: Text(t('I\'ll go')),
+          ),
+        );
       case NeedStatus.claimed when helping:
-        buttons.add(FilledButton(onPressed: () => go(NeedStatus.onTheWay, 'Marked on the way'), child: const Text('On the way')));
-        buttons.add(OutlinedButton(onPressed: () => go(NeedStatus.done, 'Marked done. Thank you.'), child: const Text('Done')));
+        buttons.add(
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: big),
+            onPressed: () => go(NeedStatus.onTheWay, t('Marked on the way')),
+            child: Text(t('On the way')),
+          ),
+        );
+        buttons.add(OutlinedButton(onPressed: () => go(NeedStatus.done, t('Marked done. Thank you.')), child: Text(t('Mark done'))));
       case NeedStatus.onTheWay when helping:
-        buttons.add(FilledButton(onPressed: () => go(NeedStatus.done, 'Marked done. Thank you.'), child: const Text('Done')));
+        buttons.add(
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: big),
+            onPressed: () => go(NeedStatus.done, t('Marked done. Thank you.')),
+            child: Text(t('Mark done')),
+          ),
+        );
       default:
         break;
     }
     if (mine && need.status.isActive) {
-      buttons.add(OutlinedButton(onPressed: () => go(NeedStatus.done, 'Marked done'), child: const Text('I got help')));
+      buttons.add(
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: big, backgroundColor: K.green),
+          onPressed: () => go(NeedStatus.done, t('Marked done')),
+          child: Text(t('I got help')),
+        ),
+      );
     }
 
     final links = <Widget>[
-      if (helping && need.status.isActive) TextButton(onPressed: () => go(NeedStatus.open, 'Released. Others can take it.'), child: const Text("I can't go")),
+      if (helping && need.status.isActive) TextButton(onPressed: () => go(NeedStatus.open, t('Released. Others can take it.')), child: Text(t('I can\'t go'))),
       if (mine && need.status.isActive)
         TextButton(
           onPressed: () async {
-            final ok = await showDialog<bool>(
+            final ok = await showModalBottomSheet<bool>(
               context: context,
-              builder: (c) => AlertDialog(
-                title: const Text('Cancel this request?'),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep')),
-                  TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cancel it')),
-                ],
+              builder: (c) => SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(t('Cancel this request?'), style: Theme.of(c).textTheme.headlineSmall),
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        style: FilledButton.styleFrom(backgroundColor: K.red),
+                        onPressed: () => Navigator.pop(c, true),
+                        child: Text(t('Cancel it')),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton(onPressed: () => Navigator.pop(c, false), child: Text(t('Keep it'))),
+                    ],
+                  ),
+                ),
               ),
             );
-            if (ok == true) await go(NeedStatus.cancelled, 'Request cancelled');
+            if (ok == true) await go(NeedStatus.cancelled, t('Request cancelled'));
           },
-          child: const Text('Cancel request'),
+          child: Text(t('Cancel request'), style: const TextStyle(color: K.red)),
         ),
     ];
 
@@ -251,7 +368,7 @@ class _Actions extends StatelessWidget {
     return SafeArea(
       child: Container(
         color: K.surface,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

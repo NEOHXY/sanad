@@ -4,8 +4,10 @@ import 'package:latlong2/latlong.dart';
 
 import '../../domain/models.dart';
 import '../../domain/rules.dart';
+import '../../l10n/strings.dart';
 import '../../ui/map.dart';
 import '../../ui/theme.dart';
+import '../../ui/top_bar.dart';
 import '../../ui/widgets.dart';
 import 'cards.dart';
 import 'event_sheet.dart';
@@ -13,7 +15,7 @@ import 'need_detail.dart';
 import 'need_form.dart';
 import 'offer_form.dart';
 
-enum _View { needs, volunteers, map }
+enum _View { needs, helpers, map }
 
 /// The Help Board: needs and volunteers in the current crisis.
 class HelpPage extends StatefulWidget {
@@ -27,120 +29,78 @@ class _HelpPageState extends State<HelpPage> {
   _View _view = _View.needs;
   bool _showClosed = false;
 
-  void _open(Need n) => Navigator.push(context, MaterialPageRoute(builder: (_) => NeedDetail(needId: n.id)));
+  void _open(Need n) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => NeedDetail(needId: n.id)));
 
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final event = store.event;
-    final t = Theme.of(context).textTheme;
+    final needHelp = store.me?.role == Role.needHelp;
 
     if (event == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Help')),
-        body: EmptyNote(
-          icon: Icons.volunteer_activism_outlined,
-          title: 'No crisis yet',
-          body: 'Start one for your area, or try the demo.',
-          action: Column(
-            children: [
-              FilledButton(
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EventForm())),
-                child: const Padding(padding: EdgeInsets.symmetric(horizontal: 24), child: Text('New crisis')),
+      return SafeArea(
+        bottom: false,
+        child: PageBody(
+          children: [
+            const TopBar(),
+            Headline(t('No crisis yet')),
+            KCard(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const EventForm())),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(t('New crisis')),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(onPressed: store.loadDemo, child: Text(t('Load demo'))),
+                ],
               ),
-              const SizedBox(height: 8),
-              TextButton(onPressed: store.loadDemo, child: const Text('Load demo')),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 8,
-        title: InkWell(
-          borderRadius: K.r12,
-          onTap: () => showEventSheet(context),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(event.type.icon, color: K.navy, size: 22),
-                const SizedBox(width: 8),
-                Flexible(child: Text(event.name, overflow: TextOverflow.ellipsis)),
-                const Icon(Icons.expand_more, color: K.onSurfaceVariant),
-              ],
+    final open = store.eventNeeds.where((n) => n.status == NeedStatus.open).length;
+    final header = [
+      const TopBar(),
+      Headline(needHelp ? t('What do you need?') : t('Who needs help?')),
+      if (needHelp) const _AskHero() else const _HelperHero(),
+      const SizedBox(height: 16),
+      SegmentPill<_View>(
+        items: [(_View.needs, '${t('Needs')} $open'), (_View.helpers, '${t('Helpers')} ${store.activeOffers.length}'), (_View.map, t('Map'))],
+        value: _view,
+        onChanged: (v) => setState(() => _view = v),
+      ),
+    ];
+
+    if (_view == _View.map) {
+      return SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header.first, const SizedBox(height: 12), header.last]),
             ),
-          ),
+            Expanded(child: _BoardMap(onOpen: _open)),
+          ],
         ),
-        actions: [
-          if (event.demo)
-            const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Pill('Demo', color: K.amber),
-            ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NeedForm())),
-                    icon: const Icon(Icons.front_hand_rounded),
-                    label: const Text('Ask for help'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OfferForm())),
-                    icon: Icon(store.myOffer == null ? Icons.handshake_outlined : Icons.check_circle, color: K.navy),
-                    label: Text(store.myOffer == null ? 'Offer help' : 'Helping'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<_View>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: _View.needs, label: Text('Needs ${store.eventNeeds.where((n) => n.status == NeedStatus.open).length}')),
-                  ButtonSegment(value: _View.volunteers, label: Text('Volunteers ${store.activeOffers.length}')),
-                  const ButtonSegment(value: _View.map, label: Text('Map')),
-                ],
-                selected: {_view},
-                onSelectionChanged: (s) => setState(() => _view = s.first),
-              ),
-            ),
-          ),
-          Expanded(
-            child: switch (_view) {
-              _View.needs => _needsList(context, t),
-              _View.volunteers => _volunteersList(context),
-              _View.map => _BoardMap(onOpen: _open),
-            },
-          ),
-        ],
-      ),
-    );
+      );
+    }
+
+    return SafeArea(bottom: false, child: PageBody(children: [...header, ...(_view == _View.needs ? _needs(context) : _helpers(context))]));
   }
 
-  Widget _needsList(BuildContext context, TextTheme t) {
+  List<Widget> _needs(BuildContext context) {
     final store = StoreScope.of(context);
     final all = store.sortedNeeds;
     final mine = store.myActiveNeeds;
     final matches = store.matchesForMe.take(3).toList();
-    final hidden = {...mine.map((n) => n.id)};
+    final hidden = {...mine.map((n) => n.id), ...matches.map((n) => n.id)};
     final active = [
       for (final n in all)
         if (n.status.isActive && !hidden.contains(n.id)) n,
@@ -149,44 +109,145 @@ class _HelpPageState extends State<HelpPage> {
       for (final n in all)
         if (!n.status.isActive) n,
     ];
-
     if (all.isEmpty) {
-      return const EmptyNote(icon: Icons.inbox_outlined, title: 'No requests yet', body: 'Requests for help in this crisis show here.');
+      return [EmptyNote(icon: Icons.inbox_outlined, title: t('No requests yet'))];
     }
-
-    Widget card(Need n) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: NeedCard(need: n, onTap: () => _open(n)),
-    );
-
-    // A new key when sections appear or go, so the list starts at the top.
-    return ListView(
-      key: ValueKey('${mine.length}/${matches.length}'),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      children: [
-        if (mine.isNotEmpty) ...[const SectionTitle('Yours'), ...mine.map(card)],
-        if (matches.isNotEmpty) ...[const SectionTitle('Fits what you can do'), ...matches.map(card)],
-        SectionTitle(mine.isEmpty && matches.isEmpty ? 'Most urgent first' : 'All requests'),
-        ...active.map(card),
-        if (closed.isNotEmpty)
-          TextButton(onPressed: () => setState(() => _showClosed = !_showClosed), child: Text(_showClosed ? 'Hide closed' : 'Show closed (${closed.length})')),
-        if (_showClosed) ...closed.map(card),
+    Widget card(Need n) => NeedCard(need: n, onTap: () => _open(n));
+    return [
+      if (mine.isNotEmpty) KSection(t('Yours'), children: [...mine.map(card)]),
+      if (matches.isNotEmpty) KSection(t('Fits what you can do'), children: [...matches.map(card)]),
+      KSection(t('Most urgent first'), children: [...active.map(card)]),
+      if (closed.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: () => setState(() => _showClosed = !_showClosed),
+          child: Text(_showClosed ? t('Hide closed') : t('Show closed ({n})', {'n': closed.length})),
+        ),
+        if (_showClosed) KSection(t('Closed'), first: true, children: [...closed.map(card)]),
       ],
-    );
+    ];
   }
 
-  Widget _volunteersList(BuildContext context) {
+  List<Widget> _helpers(BuildContext context) {
     final store = StoreScope.of(context);
     final list = store.activeOffers;
     final busy = store.busyCounts;
-    if (list.isEmpty) {
-      return const EmptyNote(icon: Icons.groups_outlined, title: 'No volunteers yet', body: 'People who offer help show here.');
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      itemCount: list.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (_, i) => OfferCard(offer: list[i], busy: busy[list[i].userId] ?? 0),
+    if (list.isEmpty) return [EmptyNote(icon: Icons.groups_outlined, title: t('No helpers yet'))];
+    return [
+      KSection(
+        t('Nearest first'),
+        children: [for (final o in list) OfferCard(offer: o, busy: busy[o.userId] ?? 0)],
+      ),
+    ];
+  }
+}
+
+/// For people in need: a big red-tinted "Post a need" and quick category buttons.
+class _AskHero extends StatelessWidget {
+  const _AskHero();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final cats = NeedCategory.orderedFor(store.event?.type).where((c) => c != NeedCategory.other).take(6).toList();
+    return KCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Material(
+            color: K.red.withValues(alpha: 0.10),
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => showNeedSheet(context),
+              child: SizedBox(
+                height: 60,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.front_hand_rounded, color: K.red),
+                    const SizedBox(width: 10),
+                    Text(
+                      t('Post a need'),
+                      style: const TextStyle(fontFamily: 'Inter', fontSize: 17, fontWeight: FontWeight.w600, color: K.red),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final c in cats)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RoundIconButton(
+                      icon: c.icon,
+                      label: t(c.label),
+                      size: 48,
+                      onTap: () => showNeedSheet(context, category: c),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(t(c.label), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: K.onSurfaceVariant)),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// For helpers: offer help, or what I'm offering now.
+class _HelperHero extends StatelessWidget {
+  const _HelperHero();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final o = store.myOffer;
+    final tt = Theme.of(context).textTheme;
+    void edit() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const OfferForm()));
+    return KCard(
+      padding: const EdgeInsets.all(16),
+      child: o == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton.icon(onPressed: edit, icon: const Icon(Icons.volunteer_activism_rounded), label: Text(t('Offer help'))),
+                const SizedBox(height: 4),
+                TextButton(onPressed: () => showNeedSheet(context), child: Text(t('I need help myself'))),
+              ],
+            )
+          : Row(
+              children: [
+                const TintIcon(Icons.check_circle_rounded, color: K.green, size: 48),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t('You are helping'), style: tt.titleMedium),
+                      Text(o.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                      const SizedBox(height: 4),
+                      MonoLine([
+                        t('until {time}', {'time': TimeOfDay.fromDateTime(o.availableUntil).format(context)}),
+                      ]),
+                    ],
+                  ),
+                ),
+                OutlinedButton(
+                  onPressed: edit,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+                  child: Text(t('Edit')),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -200,11 +261,15 @@ class _BoardMap extends StatelessWidget {
     final store = StoreScope.of(context);
     final now = store.now();
     final needs = store.sortedNeeds.where((n) => n.status.isActive).toList().reversed; // most urgent drawn on top
+    final e = store.event!;
+    final points = [for (final n in needs) LatLng(n.lat, n.lng), for (final o in store.activeOffers) LatLng(o.lat, o.lng)];
     return Stack(
       children: [
         BaseMap(
-          center: LatLng(store.originLat, store.originLng),
+          key: ValueKey(e.id),
+          center: LatLng(e.lat, e.lng),
           zoom: 14,
+          fitTo: points,
           layers: [
             MarkerLayer(
               markers: [
@@ -213,19 +278,22 @@ class _BoardMap extends StatelessWidget {
                     point: LatLng(o.lat, o.lng),
                     width: 26,
                     height: 26,
-                    child: Pin(color: K.navy, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
+                    child: Pin(color: K.navy, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
                   ),
                 for (final n in needs)
                   () {
                     final (lat, lng) = store.canSeeExact(n) ? (n.lat, n.lng) : roundForPublic(n.lat, n.lng);
-                    final c = n.status == NeedStatus.open ? urgencyColor(urgencyOf(urgencyScore(n, now))) : K.green;
                     return Marker(
                       point: LatLng(lat, lng),
-                      width: 32,
-                      height: 32,
-                      child: GestureDetector(
-                        onTap: () => onOpen(n),
-                        child: Pin(color: c, icon: n.category.icon, ring: true),
+                      width: 34,
+                      height: 34,
+                      child: Semantics(
+                        button: true,
+                        label: needTitle(n),
+                        child: GestureDetector(
+                          onTap: () => onOpen(n),
+                          child: Pin(color: needColor(n, now), icon: n.category.icon, ring: true),
+                        ),
                       ),
                     );
                   }(),
@@ -234,23 +302,27 @@ class _BoardMap extends StatelessWidget {
             ),
           ],
         ),
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: 36,
+        PositionedDirectional(
+          start: 12,
+          end: 12,
+          bottom: 104,
           child: KCard(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Wrap(
-              spacing: 12,
-              runSpacing: 4,
+              spacing: 14,
+              runSpacing: 6,
               children: [
-                for (final (color, label) in [for (final u in Urgency.values) (urgencyColor(u), urgencyLabel(u)), (K.green, 'Taken'), (K.navy, 'Volunteer')])
+                for (final (color, icon, label) in [
+                  for (final u in Urgency.values) (urgencyColor(u), urgencyIcon(u), urgencyLabel(u)),
+                  (K.blue, Icons.directions_run_rounded, 'Taken'),
+                  (K.navy, Icons.person_rounded, 'Helper'),
+                ])
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.circle, size: 10, color: color),
+                      Icon(icon, size: 14, color: color),
                       const SizedBox(width: 4),
-                      Text(label, style: Theme.of(context).textTheme.bodySmall),
+                      Text(t(label), style: Theme.of(context).textTheme.bodySmall),
                     ],
                   ),
               ],

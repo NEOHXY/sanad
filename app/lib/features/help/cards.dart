@@ -4,11 +4,26 @@ import 'package:latlong2/latlong.dart';
 import '../../data/store.dart';
 import '../../domain/models.dart';
 import '../../domain/rules.dart';
+import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'location_picker.dart';
 
-/// One need in a list.
+String needTitle(Need n) => '${t(n.category.label)} · ${peopleText(n.people)}';
+
+String peopleText(int n) => n == 1 ? t('1 person') : t('{n} people', {'n': n});
+
+String agoText(DateTime at, DateTime now) {
+  final m = now.difference(at).inMinutes;
+  if (m < 1) return t('just now');
+  if (m < 60) return t('{n} min ago', {'n': m});
+  final h = m ~/ 60;
+  if (h < 24) return t('{n} h ago', {'n': h});
+  return t('{n} d ago', {'n': h ~/ 24});
+}
+
+/// One need in a list: a status bar on the left, the category, who is at
+/// risk, distance and time, and "I'll go" or the status on the right.
 class NeedCard extends StatelessWidget {
   final Need need;
   final VoidCallback onTap;
@@ -18,74 +33,86 @@ class NeedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final now = store.now();
-    final u = urgencyOf(urgencyScore(need, now));
-    final km = distanceKm(store.originLat, store.originLng, need.lat, need.lng);
-    final t = Theme.of(context).textTheme;
+    final tt = Theme.of(context).textTheme;
+    final color = needColor(need, now);
     final closed = !need.status.isActive;
-    final color = closed ? K.outline : urgencyColor(u);
+    final canGo = need.status == NeedStatus.open && need.createdById != store.me?.id;
+    final withWho = need.claimedByName != null && need.status.isActive
+        ? (need.claimedById == store.me?.id ? t('with you') : t('with {name}', {'name': need.claimedByName}))
+        : '';
     return KCard(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: K.r12),
-            child: Icon(need.category.icon, color: color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+      padding: EdgeInsets.zero,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 5, color: color),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    TintIcon(need.category.icon, color: closed ? K.outline : color, size: 44),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        '${need.category.label} · ${peopleLabel(need.people)}',
-                        style: t.titleMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(needTitle(need), style: tt.titleMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface)),
+                          if (need.flags.isNotEmpty)
+                            Text(need.flags.map((f) => t(f.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                          if (need.note.isNotEmpty) Text(need.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall),
+                          const SizedBox(height: 6),
+                          MonoLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho]),
+                        ],
                       ),
                     ),
-                    if (need.status == NeedStatus.open)
-                      Pill(urgencyLabel(u), color: color, filled: u == Urgency.critical)
-                    else
-                      Pill(need.status.label, color: statusColor(need.status)),
+                    const SizedBox(width: 8),
+                    if (canGo) _GoPill(need: need) else StatusChip(label: t(needStatusLabel(need, now)), icon: needStatusIcon(need, now), color: color),
                   ],
                 ),
-                if (need.note.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    need.note,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.bodyMedium?.copyWith(color: K.onSurfaceVariant),
-                  ),
-                ],
-                if (need.flags.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 6, runSpacing: 4, children: [for (final f in need.flags) Pill(f.label, color: K.onSurfaceVariant)]),
-                ],
-                const SizedBox(height: 6),
-                Text(
-                  [
-                    distanceLabel(km),
-                    ago(need.createdAt, now),
-                    if (need.claimedByName != null && need.status.isActive) need.claimedById == store.me?.id ? 'with you' : 'with ${need.claimedByName}',
-                  ].join(' · '),
-                  style: t.bodySmall,
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// One volunteer offer in a list.
+/// Navy "I'll go" pill: claims the need in one tap.
+class _GoPill extends StatelessWidget {
+  final Need need;
+  const _GoPill({required this.need});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      StatusChip(
+        label: t(needStatusLabel(need, StoreScope.of(context).now())),
+        icon: needStatusIcon(need, StoreScope.of(context).now()),
+        color: needColor(need, StoreScope.of(context).now()),
+      ),
+      const SizedBox(height: 10),
+      SizedBox(
+        height: 40,
+        child: FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 16)),
+          onPressed: () async {
+            final ok = await StoreScope.read(context).moveNeed(need, NeedStatus.claimed);
+            if (context.mounted) toast(context, ok ? t('You took this. Go safely.') : t('Someone already took this.'));
+          },
+          child: Text(t('I\'ll go'), style: const TextStyle(fontSize: 14)),
+        ),
+      ),
+    ],
+  );
+}
+
+/// One volunteer in a list.
 class OfferCard extends StatelessWidget {
   final Offer offer;
   final int busy;
@@ -94,39 +121,34 @@ class OfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
-    final km = distanceKm(store.originLat, store.originLng, offer.lat, offer.lng);
-    final t = Theme.of(context).textTheme;
+    final tt = Theme.of(context).textTheme;
     final mine = offer.userId == store.me?.id;
     return KCard(
       padding: const EdgeInsets.all(14),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: K.navySoft,
-            child: Icon(offer.capabilities.isEmpty ? Icons.person : offer.capabilities.first.icon, color: K.navy, size: 22),
-          ),
+          TintIcon(offer.capabilities.isEmpty ? Icons.person_rounded : offer.capabilities.first.icon, size: 44),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(mine ? '${offer.name} (you)' : offer.name, style: t.titleMedium, overflow: TextOverflow.ellipsis),
-                    ),
-                    const SizedBox(width: 8),
-                    if (busy > 0) Pill('Busy · $busy', color: K.navy) else const Pill('Free', color: K.green),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(offer.capabilities.map((c) => c.label).join(', '), style: t.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
-                const SizedBox(height: 4),
-                Text('${distanceLabel(km)} away · goes up to ${offer.radiusKm.round()} km', style: t.bodySmall),
+                Text(mine ? '${offer.name} (${t('you')})' : offer.name, style: tt.titleMedium, overflow: TextOverflow.ellipsis),
+                Text(offer.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                const SizedBox(height: 6),
+                MonoLine([
+                  distanceLabel(store.kmTo(offer.lat, offer.lng)),
+                  t('up to {n} km', {'n': offer.radiusKm.round()}),
+                ]),
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          if (busy > 0)
+            StatusChip(label: t('Busy · {n}', {'n': busy}), icon: Icons.directions_run_rounded, color: K.blue)
+          else
+            StatusChip(label: t('Free'), icon: Icons.check_circle_rounded, color: K.green),
         ],
       ),
     );
@@ -137,7 +159,8 @@ class OfferCard extends StatelessWidget {
 /// crisis area; the user can move the pin.
 class PlaceField extends StatefulWidget {
   final ValueChanged<LatLng> onChanged;
-  const PlaceField({super.key, required this.onChanged});
+  final LatLng? initial;
+  const PlaceField({super.key, required this.onChanged, this.initial});
 
   @override
   State<PlaceField> createState() => _PlaceFieldState();
@@ -145,12 +168,17 @@ class PlaceField extends StatefulWidget {
 
 class _PlaceFieldState extends State<PlaceField> {
   LatLng? _point;
-  String _source = 'Finding you…';
+  String _source = 'Finding you...';
 
   @override
   void initState() {
     super.initState();
-    _start();
+    if (widget.initial != null) {
+      _point = widget.initial;
+      _source = 'Pinned on map';
+    } else {
+      _start();
+    }
   }
 
   Future<void> _start() async {
@@ -180,32 +208,75 @@ class _PlaceFieldState extends State<PlaceField> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
+    final tt = Theme.of(context).textTheme;
     return KCard(
       onTap: _pick,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
       child: Row(
         children: [
-          const Icon(Icons.place_outlined, color: K.navy),
+          const TintIcon(Icons.my_location_rounded, size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_source, style: t.bodyLarge),
-                if (_point != null) Text('${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}', style: t.bodySmall),
+                Text(t(_source), style: tt.bodyLarge),
+                if (_point != null) Text('${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}', style: monoCaps()),
               ],
             ),
           ),
-          Text('Change', style: t.labelLarge?.copyWith(color: K.navy)),
+          Text(t('Change'), style: tt.labelLarge?.copyWith(color: K.blue)),
         ],
       ),
     );
   }
 }
 
-/// Section label used inside forms.
-
 extension StoreDistance on AppStore {
   double kmTo(double lat, double lng) => distanceKm(originLat, originLng, lat, lng);
+}
+
+/// The segmented pill used to switch views: the chosen one is a navy pill.
+class SegmentPill<T> extends StatelessWidget {
+  final List<(T, String)> items;
+  final T value;
+  final ValueChanged<T> onChanged;
+  const SegmentPill({super.key, required this.items, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: K.glass,
+      borderRadius: BorderRadius.circular(99),
+      border: Border.all(color: K.glassEdge),
+    ),
+    child: Row(
+      children: [
+        for (final (v, label) in items)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: v == value,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(99),
+                onTap: () => onChanged(v),
+                child: AnimatedContainer(
+                  duration: K.fast,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: v == value ? K.navy : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500, color: v == value ? Colors.white : K.onSurfaceVariant),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }

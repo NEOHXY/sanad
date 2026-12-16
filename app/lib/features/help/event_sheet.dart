@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../domain/models.dart';
+import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'cards.dart';
@@ -12,7 +13,7 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
   isScrollControlled: true,
   builder: (c) {
     final store = StoreScope.of(c);
-    final t = Theme.of(c).textTheme;
+    final tt = Theme.of(c).textTheme;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -20,14 +21,14 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Crisis', style: t.titleLarge),
+            Text(t('Crisis'), style: tt.headlineSmall),
             const SizedBox(height: 8),
             for (final e in store.sortedEvents)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(e.type.icon, color: e.id == store.eventId ? K.navy : K.onSurfaceVariant),
                 title: Text(e.name),
-                subtitle: Text([e.type.label, if (e.area.isNotEmpty) e.area].join(' · ')),
+                subtitle: Text([t(e.type.label), if (e.area.isNotEmpty) e.area].join(' · ')),
                 trailing: e.id == store.eventId ? const Icon(Icons.check, color: K.navy) : null,
                 onTap: () {
                   store.selectEvent(e.id);
@@ -41,7 +42,7 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const EventForm()));
               },
               icon: const Icon(Icons.add),
-              label: const Text('New crisis'),
+              label: Text(t('New crisis')),
             ),
           ],
         ),
@@ -79,24 +80,24 @@ class _EventFormState extends State<EventForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('New crisis')),
+    appBar: AppBar(title: Text(t('New crisis'))),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
       children: [
-        const FieldLabel('What happened?'),
+        FieldLabel(t('What happened?')),
         for (final g in CrisisGroup.values) ...[
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 4, bottom: 8),
-            child: Text(g.label, style: Theme.of(context).textTheme.bodySmall),
+            child: Text(t(g.label).toUpperCase(), style: monoCaps()),
           ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final c in CrisisType.values.where((t) => t.group == g))
+              for (final c in CrisisType.values.where((x) => x.group == g))
                 ChoiceChip(
                   avatar: Icon(c.icon, size: 18, color: _type == c ? K.navy : K.onSurfaceVariant),
-                  label: Text(c.label),
+                  label: Text(t(c.label)),
                   selected: _type == c,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _type = c),
@@ -105,20 +106,20 @@ class _EventFormState extends State<EventForm> {
           ),
           const SizedBox(height: 8),
         ],
-        const FieldLabel('Name'),
+        FieldLabel(t('Name')),
         TextField(
           controller: _name,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(hintText: 'e.g. Taman Melati ${_type.label.toLowerCase()}'),
+          decoration: InputDecoration(hintText: t('e.g. Taman Melati {type}', {'type': t(_type.label).toLowerCase()})),
           onChanged: (_) => setState(() {}),
         ),
-        const FieldLabel('Area'),
+        FieldLabel(t('Area')),
         TextField(
           controller: _area,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'e.g. Alor Gajah, Melaka'),
+          decoration: InputDecoration(hintText: t('e.g. Alor Gajah, Melaka')),
         ),
-        const FieldLabel('Centre of the area'),
+        FieldLabel(t('Centre of the area')),
         PlaceField(onChanged: (p) => setState(() => _place = p)),
       ],
     ),
@@ -128,7 +129,7 @@ class _EventFormState extends State<EventForm> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: SizedBox(
           width: double.infinity,
-          child: FilledButton(onPressed: _ready ? _save : null, child: const Text('Start')),
+          child: FilledButton(onPressed: _ready ? _save : null, child: Text(t('Start'))),
         ),
       ),
     ),

@@ -349,42 +349,47 @@ class AppStore extends ChangeNotifier {
 
   // ------------------------------------------------------------ demo data
 
-  bool get hasDemo => events.containsKey(demoEventId);
+  static const _demoIds = {demoEventId, demoFireId};
 
+  bool get hasDemo => events.keys.any(_demoIds.contains);
+
+  /// Loads the two fictional demo crises: the flood and the house fire.
   Future<void> loadDemo() async {
     await removeDemo();
-    final d = buildDemo(now());
-    events[d.event.id] = d.event;
-    for (final n in d.needs) {
-      needs[n.id] = n;
+    final t = now();
+    for (final d in [buildDemo(t), buildFireDemo(t)]) {
+      events[d.event.id] = d.event;
+      for (final n in d.needs) {
+        needs[n.id] = n;
+      }
+      for (final o in d.offers) {
+        offers[o.id] = o;
+      }
+      await _db.putMany('event', [(d.event.id, 1, d.event.startedAt, d.event.toJson())]);
+      await _db.putMany('need', [for (final n in d.needs) (n.id, n.version, n.updatedAt, n.toJson())]);
+      await _db.putMany('offer', [for (final o in d.offers) (o.id, o.version, o.updatedAt, o.toJson())]);
     }
-    for (final o in d.offers) {
-      offers[o.id] = o;
-    }
-    await _db.putMany('event', [(d.event.id, 1, d.event.startedAt, d.event.toJson())]);
-    await _db.putMany('need', [for (final n in d.needs) (n.id, n.version, n.updatedAt, n.toJson())]);
-    await _db.putMany('offer', [for (final o in d.offers) (o.id, o.version, o.updatedAt, o.toJson())]);
-    await selectEvent(d.event.id);
+    await selectEvent(demoEventId);
   }
 
-  /// Removes the demo crisis and everything in it, including anything I
+  /// Removes the demo crises and everything in them, including anything I
   /// posted there.
   Future<void> removeDemo() async {
     final needIds = [
       for (final n in needs.values)
-        if (n.eventId == demoEventId) n.id,
+        if (_demoIds.contains(n.eventId)) n.id,
     ];
     final offerIds = [
       for (final o in offers.values)
-        if (o.eventId == demoEventId) o.id,
+        if (_demoIds.contains(o.eventId)) o.id,
     ];
     needIds.forEach(needs.remove);
     offerIds.forEach(offers.remove);
-    events.remove(demoEventId);
+    _demoIds.forEach(events.remove);
     await _db.deleteMany('need', needIds);
     await _db.deleteMany('offer', offerIds);
-    await _db.deleteMany('event', [demoEventId]);
-    if (eventId == demoEventId) {
+    await _db.deleteMany('event', _demoIds.toList());
+    if (_demoIds.contains(eventId)) {
       eventId = events.isEmpty ? null : sortedEvents.first.id;
       if (eventId != null) await _db.setKv('eventId', eventId!);
     }

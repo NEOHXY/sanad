@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../l10n/strings.dart';
 import '../../ui/map.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
@@ -26,7 +27,7 @@ class _LocationPickerState extends State<LocationPicker> {
     final pos = await StoreScope.read(context).currentPosition();
     if (!mounted) return;
     if (pos == null) {
-      toast(context, 'Location is off. Move the map instead.');
+      toast(context, t('Location is off. Move the map instead.'));
       return;
     }
     _map.move(LatLng(pos.$1, pos.$2), 17);
@@ -34,7 +35,7 @@ class _LocationPickerState extends State<LocationPicker> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Set the place')),
+    appBar: AppBar(title: Text(t('Set the place'))),
     body: Stack(
       children: [
         BaseMap(center: widget.start, zoom: 16, controller: _map, onMove: (camera, _) => _point = camera.center),
@@ -62,7 +63,7 @@ class _LocationPickerState extends State<LocationPicker> {
           left: 16,
           right: 16,
           bottom: 24,
-          child: FilledButton(onPressed: () => Navigator.pop(context, _point), child: const Text('Use this place')),
+          child: FilledButton(onPressed: () => Navigator.pop(context, _point), child: Text(t('Use this place'))),
         ),
       ],
     ),

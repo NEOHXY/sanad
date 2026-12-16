@@ -253,4 +253,22 @@ void main() {
       expect(urgencyOf(urgencyScore(n, now)), Urgency.urgent);
     });
   });
+  group('fire demo', () {
+    test('is a small, fictional, separate crisis with no phone numbers', () {
+      final d = buildFireDemo(now);
+      expect(d.event.demo, isTrue);
+      expect(d.event.type, CrisisType.fire);
+      expect(d.event.id, isNot(buildDemo(now).event.id));
+      expect(d.needs, hasLength(6));
+      expect(d.needs.every((n) => n.eventId == d.event.id && n.phone == null), isTrue);
+      expect(d.offers.every((o) => o.eventId == d.event.id && o.phone == null), isTrue);
+      expect(d.needs.every((n) => !n.createdAt.isAfter(now)), isTrue);
+    });
+    test('its needs have helpers who fit', () {
+      final d = buildFireDemo(now);
+      for (final n in d.needs) {
+        expect(matchVolunteers(n, d.offers, now), isNotEmpty, reason: n.category.name);
+      }
+    });
+  });
 }

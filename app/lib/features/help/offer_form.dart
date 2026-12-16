@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../domain/models.dart';
+import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'cards.dart';
@@ -48,18 +49,18 @@ class _OfferFormState extends State<OfferForm> {
     if (!mounted) return;
     final n = store.matchesForMe.length;
     Navigator.pop(context);
-    toast(context, n == 0 ? 'Thank you. No matching needs right now.' : 'Thank you. $n ${n == 1 ? 'need fits' : 'needs fit'} what you can do.');
+    toast(context, n == 0 ? t('Thank you. No matching needs right now.') : t('Thank you. {n} needs fit what you can do.', {'n': n}));
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Offer help')),
+      appBar: AppBar(title: Text(t('Offer help'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
         children: [
-          const FieldLabel('What can you do?'),
+          FieldLabel(t('What can you do?')),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -67,38 +68,38 @@ class _OfferFormState extends State<OfferForm> {
               for (final c in Capability.values)
                 FilterChip(
                   avatar: Icon(c.icon, size: 18, color: _caps.contains(c) ? K.navy : K.onSurfaceVariant),
-                  label: Text(c.label),
+                  label: Text(t(c.label)),
                   selected: _caps.contains(c),
                   showCheckmark: false,
                   onSelected: (on) => setState(() => on ? _caps.add(c) : _caps.remove(c)),
                 ),
             ],
           ),
-          FieldLabel('How far can you go? ${_radius.round()} km'),
+          FieldLabel(t('How far can you go? {n} km', {'n': _radius.round()})),
           Slider(value: _radius, min: 1, max: 20, divisions: 19, label: '${_radius.round()} km', onChanged: (v) => setState(() => _radius = v)),
-          const FieldLabel('For how long?'),
+          FieldLabel(t('For how long?')),
           Wrap(
             spacing: 8,
             children: [for (final d in _spans) ChoiceChip(label: Text('${d.inHours} h'), selected: _for == d, onSelected: (_) => setState(() => _for = d))],
           ),
-          const FieldLabel('Where are you?'),
+          FieldLabel(t('Where are you?')),
           PlaceField(onChanged: (p) => setState(() => _place = p)),
-          const FieldLabel('Note'),
+          FieldLabel(t('Note')),
           TextField(
             controller: _note,
             maxLines: 2,
             maxLength: 120,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'e.g. boat fits 6, have life jackets'),
+            decoration: InputDecoration(hintText: t('e.g. boat fits 6, have life jackets')),
           ),
           const SizedBox(height: 4),
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Phone (optional)', helperText: 'Only shown to people you help.'),
+            decoration: InputDecoration(labelText: t('Phone (optional)'), helperText: t('Only shown to people you help.')),
           ),
           const SizedBox(height: 8),
-          Text('A new offer replaces your old one.', style: t.bodySmall),
+          Text(t('A new offer replaces your old one.'), style: tt.bodySmall),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -109,7 +110,7 @@ class _OfferFormState extends State<OfferForm> {
             width: double.infinity,
             child: FilledButton(
               onPressed: _caps.isEmpty || _place == null || _busy ? null : _post,
-              child: Text(_caps.isEmpty ? 'Pick what you can do' : 'Offer help'),
+              child: Text(_caps.isEmpty ? t('Pick what you can do') : t('Offer help')),
             ),
           ),
         ),

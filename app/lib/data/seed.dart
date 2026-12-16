@@ -180,3 +180,77 @@ DemoData buildDemo(DateTime now, {int needCount = 40, int volunteerCount = 15, i
   }
   return DemoData(event, needs, offers);
 }
+
+const demoFireId = 'demo-fire-seri-cempaka';
+
+/// The second demo crisis: a small house fire, to show Sanad is not only for
+/// floods. Hand-written and fictional.
+DemoData buildFireDemo(DateTime now) {
+  const lat0 = 2.2585, lng0 = 102.2445;
+  final start = now.subtract(const Duration(hours: 3));
+  final event = CrisisEvent(
+    id: demoFireId,
+    name: 'Taman Seri Cempaka fire',
+    type: CrisisType.fire,
+    area: 'Melaka · demo, fictional housing area',
+    lat: lat0,
+    lng: lng0,
+    startedAt: start,
+    demo: true,
+  );
+  Offer offer(int i, String name, Set<Capability> caps, double dLat, double dLng) => Offer(
+    id: 'demo-fire-offer-$i',
+    eventId: event.id,
+    userId: 'demo-fire-v$i',
+    name: name,
+    capabilities: caps,
+    radiusKm: 5,
+    availableUntil: now.add(const Duration(hours: 8)),
+    lat: lat0 + dLat,
+    lng: lng0 + dLng,
+    note: '',
+    phone: null,
+    createdAt: start.add(Duration(minutes: 20 + i * 10)),
+    updatedAt: start.add(Duration(minutes: 20 + i * 10)),
+    version: 1,
+  );
+  final offers = [
+    offer(0, 'Halimah K.', {Capability.shelter, Capability.cook}, 0.004, -0.003),
+    offer(1, 'Dr. Arun P.', {Capability.medic, Capability.driver}, -0.006, 0.002),
+    offer(2, 'Badrul S.', {Capability.lorry, Capability.hands}, 0.002, 0.007),
+    offer(3, 'Chong W.', {Capability.hands}, -0.003, -0.005),
+  ];
+  Need need(int i, NeedCategory c, int people, Set<NeedFlag> flags, String note, int minsAgo, double dLat, double dLng, String poster) {
+    final at = now.subtract(Duration(minutes: minsAgo));
+    return Need(
+      id: 'demo-fire-need-$i',
+      eventId: event.id,
+      category: c,
+      people: people,
+      flags: flags,
+      lat: lat0 + dLat,
+      lng: lng0 + dLng,
+      note: note,
+      phone: null,
+      status: NeedStatus.open,
+      createdById: 'demo-fire-n$i',
+      createdByName: poster,
+      claimedById: null,
+      claimedByName: null,
+      createdAt: at,
+      updatedAt: at,
+      version: 1,
+      history: [StatusStep(status: NeedStatus.open, byId: 'demo-fire-n$i', byName: poster, at: at)],
+    );
+  }
+
+  final needs = [
+    need(0, NeedCategory.shelter, 5, {NeedFlag.child}, 'House burnt, family needs a place tonight', 150, 0.0004, 0.0003, 'Rahman A.'),
+    need(1, NeedCategory.medical, 1, {}, 'Small burn on the hand, needs dressing', 120, 0.0008, -0.0004, 'Ika S.'),
+    need(2, NeedCategory.food, 5, {NeedFlag.child}, 'No kitchen, need dinner', 90, 0.0004, 0.0003, 'Rahman A.'),
+    need(3, NeedCategory.care, 1, {NeedFlag.elderly}, 'Neighbour, 78, shaken and alone', 60, -0.0010, 0.0006, 'Tan L.'),
+    need(4, NeedCategory.cleanup, 3, {}, 'Need help moving things out of the ash', 45, 0.0006, 0.0009, 'Sarimah B.'),
+    need(5, NeedCategory.transport, 2, {}, 'Need a ride to the relief centre', 30, -0.0004, -0.0011, 'Gopal R.'),
+  ];
+  return DemoData(event, needs, offers);
+}
