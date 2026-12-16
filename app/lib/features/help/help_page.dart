@@ -55,7 +55,10 @@ class _HelpPageState extends State<HelpPage> {
                     label: Text(t('New crisis')),
                   ),
                   const SizedBox(height: 10),
-                  OutlinedButton(onPressed: store.loadDemo, child: Text(t('Load demo'))),
+                  OutlinedButton(
+                    onPressed: store.demoLoading ? null : store.loadDemo,
+                    child: store.demoLoading ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4)) : Text(t('Load demo')),
+                  ),
                 ],
               ),
             ),

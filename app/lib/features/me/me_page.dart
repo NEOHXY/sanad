@@ -64,11 +64,15 @@ class MePage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () async {
-                          await store.loadDemo();
-                          if (context.mounted) toast(context, 'Demo crisis loaded');
-                        },
-                        child: Text(store.hasDemo ? 'Reload' : 'Load demo'),
+                        onPressed: store.demoLoading
+                            ? null
+                            : () async {
+                                await store.loadDemo();
+                                if (context.mounted) toast(context, 'Demo crisis loaded');
+                              },
+                        child: store.demoLoading
+                            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4))
+                            : Text(store.hasDemo ? 'Reload' : 'Load demo'),
                       ),
                     ),
                     if (store.hasDemo) ...[

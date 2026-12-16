@@ -136,6 +136,10 @@ class CrisisEvent {
   final DateTime startedAt;
   final bool demo;
 
+  /// The crisis public key (Ed25519, base64url). Every bulletin's chain must
+  /// end here. Null for a crisis made before keys existed.
+  final String? rootKey;
+
   const CrisisEvent({
     required this.id,
     required this.name,
@@ -145,7 +149,11 @@ class CrisisEvent {
     required this.lng,
     required this.startedAt,
     this.demo = false,
+    this.rootKey,
   });
+
+  CrisisEvent withRootKey(String key) =>
+      CrisisEvent(id: id, name: name, type: type, area: area, lat: lat, lng: lng, startedAt: startedAt, demo: demo, rootKey: key);
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -156,6 +164,7 @@ class CrisisEvent {
     'lng': lng,
     'startedAt': startedAt.millisecondsSinceEpoch,
     'demo': demo,
+    if (rootKey != null) 'rootKey': rootKey,
   };
 
   factory CrisisEvent.fromJson(Map<String, Object?> j) => CrisisEvent(
@@ -167,6 +176,7 @@ class CrisisEvent {
     lng: (j['lng'] as num).toDouble(),
     startedAt: _time(j['startedAt']),
     demo: j['demo'] == true,
+    rootKey: j['rootKey'] as String?,
   );
 }
 

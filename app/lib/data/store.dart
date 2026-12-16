@@ -6,11 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:uuid/uuid.dart';
 
+import '../domain/bulletins.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
 import '../l10n/strings.dart';
 import '../ui/kit.dart' show lowPower;
 import 'db.dart';
+import 'demo_bulletins.dart';
 import 'seed.dart';
 
 const _uuid = Uuid();
@@ -25,6 +27,10 @@ class AppStore extends ChangeNotifier {
   final Map<String, CrisisEvent> events = {};
   final Map<String, Need> needs = {};
   final Map<String, Offer> offers = {};
+  final Map<String, Bulletin> bulletins = {};
+
+  /// Keys this phone can sign bulletins with, one per crisis at most.
+  final List<SignKey> keys = [];
   String? eventId;
 
   /// Where distances are measured from: the phone's GPS when it is inside the
@@ -59,6 +65,14 @@ class AppStore extends ChangeNotifier {
       final o = Offer.fromJson(j);
       offers[o.id] = o;
     }
+    for (final j in await _db.all('bulletin')) {
+      final b = Bulletin.fromJson(j);
+      bulletins[b.id] = b;
+    }
+    final k = await _db.getKv('keys');
+    if (k != null) keys.addAll([for (final x in jsonDecode(k) as List) SignKey.fromJson((x as Map).cast<String, Object?>())]);
+    final seen = await _db.getKv('updatesSeen');
+    updatesSeenAt = seen == null ? null : DateTime.fromMillisecondsSinceEpoch(int.parse(seen));
     final l = await _db.getKv('lang');
     lang = Lang.values.firstWhere((x) => x.name == l, orElse: () => Lang.en);
     lowPower.value = await _db.getKv('lowPower') == '1';
@@ -66,6 +80,7 @@ class AppStore extends ChangeNotifier {
     if (eventId == null || !events.containsKey(eventId)) {
       eventId = events.isEmpty ? null : sortedEvents.first.id;
     }
+    _checkAll(bulletins.values);
   }
 
   // ------------------------------------------------------------ reading
@@ -220,9 +235,14 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Makes a crisis and its crisis key. This phone keeps the private half and
+  /// becomes the crisis's event admin.
   Future<CrisisEvent> addEvent({required String name, required CrisisType type, required String area, required double lat, required double lng}) async {
-    final e = CrisisEvent(id: _uuid.v4(), name: name.trim(), type: type, area: area.trim(), lat: lat, lng: lng, startedAt: now());
+    final seed = newSeed();
+    final id = _uuid.v4();
+    final e = CrisisEvent(id: id, name: name.trim(), type: type, area: area.trim(), lat: lat, lng: lng, startedAt: now(), rootKey: await publicKeyOf(seed));
     events[e.id] = e;
+    await addKey(SignKey(eventId: id, seed: b64(seed)));
     await _db.put('event', e.id, e.toJson(), version: 1, updatedAt: e.startedAt, actorId: me!.id);
     await selectEvent(e.id);
     return e;
@@ -347,28 +367,207 @@ class AppStore extends ChangeNotifier {
     await _db.put('offer', o.id, updated.toJson(), version: updated.version, updatedAt: t, actorId: me!.id, diff: {'stopped': true});
   }
 
+  // ------------------------------------------------------------ bulletins
+
+  final Map<String, Trust> _trust = {};
+
+  /// The checked chain of a bulletin; null while it is still being checked.
+  Trust? trustOf(Bulletin b) => _trust[b.id];
+
+  Future<void> _checkAll(Iterable<Bulletin> list) async {
+    final t = now();
+    for (final b in list.toList()) {
+      _trust[b.id] = await verifyBulletin(b, events[b.eventId]?.rootKey, t);
+    }
+    notifyListeners();
+  }
+
+  /// Verified first, then unverified, then expired; newest first in each.
+  List<Bulletin> get eventBulletins {
+    final t = now();
+    int rank(Bulletin b) => b.isExpired(t) ? 2 : ((_trust[b.id]?.ok ?? true) ? 0 : 1);
+    final l = bulletins.values.where((b) => b.eventId == eventId).toList();
+    l.sort((a, b) {
+      final r = rank(a).compareTo(rank(b));
+      return r != 0 ? r : b.createdAt.compareTo(a.createdAt);
+    });
+    return l;
+  }
+
+  /// Only verified bulletins that have not expired are passed on.
+  bool canShare(Bulletin b) => (trustOf(b)?.ok ?? false) && !b.isExpired(now());
+
+  List<Bulletin> get shareableBulletins => eventBulletins.where(canShare).toList();
+
+  /// QR codes for [list]; each code holds the crisis as well.
+  List<String> framesFor(List<Bulletin> list) => packFrames(event, list);
+
+  DateTime? updatesSeenAt;
+
+  /// Verified updates that came from someone else since the Updates tab was
+  /// last opened: the red dot on the tab.
+  int get newUpdates {
+    final t = now();
+    return bulletins.values
+        .where((b) => b.via != 'me' && (updatesSeenAt == null || b.receivedAt.isAfter(updatesSeenAt!)) && !b.isExpired(t) && (trustOf(b)?.ok ?? false))
+        .length;
+  }
+
+  Future<void> markUpdatesSeen() async {
+    if (newUpdates == 0) return;
+    updatesSeenAt = now();
+    await _db.setKv('updatesSeen', '${updatesSeenAt!.millisecondsSinceEpoch}');
+    notifyListeners();
+  }
+
+  /// My key for the current crisis, if I can sign there.
+  SignKey? get myKey {
+    for (final k in keys) {
+      if (k.eventId == eventId) return k;
+    }
+    return null;
+  }
+
+  Future<void> addKey(SignKey k) async {
+    keys
+      ..removeWhere((x) => x.eventId == k.eventId)
+      ..add(k);
+    await _db.setKv('keys', jsonEncode([for (final x in keys) x.toJson()]));
+    notifyListeners();
+  }
+
+  Future<void> removeKey(String eventId) async {
+    keys.removeWhere((x) => x.eventId == eventId);
+    await _db.setKv('keys', jsonEncode([for (final x in keys) x.toJson()]));
+    notifyListeners();
+  }
+
+  Future<Bulletin> postBulletin({
+    required BulletinCategory category,
+    required String title,
+    required String body,
+    required String area,
+    required Duration expiresIn,
+  }) async {
+    final t = now();
+    final b = await signBulletin(
+      key: myKey!,
+      id: _uuid.v4(),
+      category: category,
+      title: title.trim(),
+      body: body.trim(),
+      area: area.trim(),
+      createdAt: t,
+      expiresAt: t.add(expiresIn),
+    );
+    bulletins[b.id] = b;
+    await _db.put('bulletin', b.id, b.toJson(), version: 1, updatedAt: t, actorId: me!.id);
+    await _checkAll([b]);
+    return b;
+  }
+
+  /// The event admin makes a key for a coordinator and returns it as a QR
+  /// code. The coordinator scans it once; after that they can sign.
+  Future<String> issueCoordinatorKey({required String name, required String org, required Duration validFor}) async {
+    final admin = myKey!;
+    final seed = newSeed();
+    final t = now();
+    final cert = await issueCert(
+      rootSeed: unb64(admin.seed),
+      eventId: admin.eventId,
+      name: name.trim(),
+      org: org.trim(),
+      publicKey: await publicKeyOf(seed),
+      issuedAt: t,
+      expiresAt: t.add(validFor),
+    );
+    await _db.put('cert', '${cert.eventId}/${cert.publicKey}', cert.toJson(), version: 1, updatedAt: t, actorId: me!.id);
+    return encodeBundle(
+      Bundle(
+        events: [?event],
+        key: SignKey(eventId: admin.eventId, seed: b64(seed), cert: cert),
+      ),
+    );
+  }
+
+  /// Adds what a scanned code holds. Crises this phone already has keep
+  /// their own key, so a code can never swap the key of a known crisis.
+  /// A coordinator key is returned, not saved: the person confirms first.
+  Future<ImportResult> importBundle(Bundle bundle) async {
+    final t = now();
+    final newEvents = <CrisisEvent>[];
+    for (final e in bundle.events) {
+      if (events.containsKey(e.id)) continue;
+      events[e.id] = e;
+      newEvents.add(e);
+      await _db.put('event', e.id, e.toJson(), version: 1, updatedAt: t, actorId: me!.id, diff: {'via': 'qr'});
+    }
+    final added = <Bulletin>[];
+    for (final b in bundle.bulletins) {
+      if (bulletins.containsKey(b.id)) continue;
+      bulletins[b.id] = b;
+      added.add(b);
+      await _db.put('bulletin', b.id, b.toJson(), version: 1, updatedAt: t, actorId: me!.id, diff: {'via': 'qr'});
+    }
+    await _checkAll(added);
+    if (eventId == null && events.isNotEmpty) {
+      await selectEvent(newEvents.isNotEmpty ? newEvents.first.id : sortedEvents.first.id);
+    }
+    notifyListeners();
+    return ImportResult(events: newEvents, bulletins: added, verified: added.where((b) => _trust[b.id]?.ok ?? false).length, key: bundle.key);
+  }
+
+  /// For the demo flood only: sign as its fictional village head.
+  Future<void> useDemoKey() async => addKey(await demoCoordinatorKey(now()));
+
   // ------------------------------------------------------------ demo data
 
   static const _demoIds = {demoEventId, demoFireId};
 
   bool get hasDemo => events.keys.any(_demoIds.contains);
 
+  /// True while the demo is being built and signed (a few seconds).
+  bool demoLoading = false;
+
   /// Loads the two fictional demo crises: the flood and the house fire.
   Future<void> loadDemo() async {
+    if (demoLoading) return;
+    demoLoading = true;
+    notifyListeners();
+    try {
+      await _loadDemo();
+    } finally {
+      demoLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _loadDemo() async {
     await removeDemo();
     final t = now();
+    final roots = {demoEventId: await publicKeyOf(demoFloodRootSeed), demoFireId: await publicKeyOf(demoFireRootSeed)};
     for (final d in [buildDemo(t), buildFireDemo(t)]) {
-      events[d.event.id] = d.event;
+      final e = d.event.withRootKey(roots[d.event.id]!);
+      events[e.id] = e;
       for (final n in d.needs) {
         needs[n.id] = n;
       }
       for (final o in d.offers) {
         offers[o.id] = o;
       }
-      await _db.putMany('event', [(d.event.id, 1, d.event.startedAt, d.event.toJson())]);
+      await _db.putMany('event', [(e.id, 1, e.startedAt, e.toJson())]);
       await _db.putMany('need', [for (final n in d.needs) (n.id, n.version, n.updatedAt, n.toJson())]);
       await _db.putMany('offer', [for (final o in d.offers) (o.id, o.version, o.updatedAt, o.toJson())]);
     }
+    final demoBulletins = await buildDemoBulletins(t);
+    for (final b in demoBulletins) {
+      bulletins[b.id] = b;
+    }
+    await _db.putMany('bulletin', [for (final b in demoBulletins) (b.id, 1, b.createdAt, b.toJson())]);
+    // Demo updates are not "new": no red dot right after loading.
+    updatesSeenAt = t;
+    await _db.setKv('updatesSeen', '${t.millisecondsSinceEpoch}');
+    await _checkAll(demoBulletins);
     await selectEvent(demoEventId);
   }
 
@@ -383,11 +582,22 @@ class AppStore extends ChangeNotifier {
       for (final o in offers.values)
         if (_demoIds.contains(o.eventId)) o.id,
     ];
+    final bulletinIds = [
+      for (final b in bulletins.values)
+        if (_demoIds.contains(b.eventId)) b.id,
+    ];
     needIds.forEach(needs.remove);
     offerIds.forEach(offers.remove);
+    bulletinIds.forEach(bulletins.remove);
+    bulletinIds.forEach(_trust.remove);
+    if (keys.any((k) => _demoIds.contains(k.eventId))) {
+      keys.removeWhere((k) => _demoIds.contains(k.eventId));
+      await _db.setKv('keys', jsonEncode([for (final x in keys) x.toJson()]));
+    }
     _demoIds.forEach(events.remove);
     await _db.deleteMany('need', needIds);
     await _db.deleteMany('offer', offerIds);
+    await _db.deleteMany('bulletin', bulletinIds);
     await _db.deleteMany('event', _demoIds.toList());
     if (_demoIds.contains(eventId)) {
       eventId = events.isEmpty ? null : sortedEvents.first.id;
@@ -397,4 +607,14 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<int> changeCount() => _db.changeCount();
+}
+
+class ImportResult {
+  final List<CrisisEvent> events;
+  final List<Bulletin> bulletins;
+  final int verified;
+  final SignKey? key;
+  const ImportResult({required this.events, required this.bulletins, required this.verified, this.key});
+
+  bool get isEmpty => events.isEmpty && bulletins.isEmpty && key == null;
 }

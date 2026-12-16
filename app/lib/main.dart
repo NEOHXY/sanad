@@ -9,6 +9,7 @@ import 'features/help/help_page.dart';
 import 'features/me/me_page.dart';
 import 'features/me/welcome_page.dart';
 import 'features/sos/sos_page.dart';
+import 'features/updates/updates_page.dart';
 import 'l10n/strings.dart';
 import 'ui/theme.dart';
 import 'ui/top_bar.dart';
@@ -81,14 +82,18 @@ class _HomeShellState extends State<HomeShell> {
         children: const [
           HelpPage(),
           _Soon(title: 'What\'s short?', icon: Icons.inventory_2_outlined),
-          _Soon(title: 'Updates', icon: Icons.campaign_outlined),
+          UpdatesPage(),
           MePage(),
         ],
       ),
     ),
     bottomNavigationBar: PillNav(
       index: _tab,
-      onTap: (i) => setState(() => _tab = i),
+      dots: {if (_tab != 2 && StoreScope.of(context).newUpdates > 0) 2},
+      onTap: (i) {
+        setState(() => _tab = i);
+        if (i == 2) StoreScope.read(context).markUpdatesSeen();
+      },
       onSos: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SosPage())),
     ),
   );

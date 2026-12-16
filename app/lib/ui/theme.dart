@@ -195,7 +195,8 @@ ThemeData buildTheme() {
     ),
     chipTheme: base.chipTheme.copyWith(
       shape: const StadiumBorder(),
-      side: hairline,
+      // A navy edge on the selected chip, so the choice is clear at a glance.
+      side: WidgetStateBorderSide.resolveWith((states) => states.contains(WidgetState.selected) ? const BorderSide(color: K.navy, width: 1.5) : hairline),
       backgroundColor: Colors.white,
       selectedColor: K.navySoft,
       labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500, color: K.onSurface),
