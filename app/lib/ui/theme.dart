@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
 
-/// Design tokens. The look follows the user's reference shots (2026-12-16):
-/// a white page, one bright green for the main action, a rounded bold type,
-/// big soft cards, and status colours as the only other strong colour.
+/// Design tokens. The look follows the user's reference shots (2026-12-16): a
+/// map under frosted-glass chips and buttons, white cards with big radii, one
+/// bright green for the main action, Quicksand type, and status colours.
 class K {
   static const surface = Colors.white;
   static const surfaceLow = Color(0xFFF7F8F6);
@@ -45,7 +45,7 @@ class K {
   static const error = Color(0xFFBA1A1A);
   static const errorContainer = Color(0xFFFFDAD6);
 
-  static const font = 'Nunito';
+  static const font = 'Quicksand';
 
   static const r8 = BorderRadius.all(Radius.circular(10));
   static const r12 = BorderRadius.all(Radius.circular(14));
@@ -55,6 +55,11 @@ class K {
     BoxShadow(color: Color(0x0F151A14), blurRadius: 28, offset: Offset(0, 10)),
     BoxShadow(color: Color(0x08151A14), blurRadius: 4, offset: Offset(0, 1)),
   ];
+
+  /// Smoky frosted glass over the map, light enough to see through and dark
+  /// enough for white text on light map tiles.
+  static const glassDark = Color(0x99192018);
+  static const glassLight = Color(0xC7FFFFFF);
 
   static const fast = Duration(milliseconds: 220);
   static const medium = Duration(milliseconds: 380);
@@ -149,8 +154,8 @@ ThemeData buildTheme() {
       titleLarge: t.titleLarge?.copyWith(fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w800, letterSpacing: -0.2),
       titleMedium: t.titleMedium?.copyWith(fontSize: 16.5, height: 22 / 16.5, fontWeight: FontWeight.w700),
       titleSmall: t.titleSmall?.copyWith(fontSize: 14.5, height: 20 / 14.5, fontWeight: FontWeight.w700),
-      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15.5, height: 23 / 15.5),
-      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14.5, height: 21 / 14.5),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15.5, height: 23 / 15.5, fontWeight: FontWeight.w600),
+      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14.5, height: 21 / 14.5, fontWeight: FontWeight.w600),
       bodySmall: t.bodySmall?.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: K.onSurfaceVariant),
       labelLarge: t.labelLarge?.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
       labelMedium: t.labelMedium?.copyWith(fontSize: 12.5, height: 16 / 12.5, fontWeight: FontWeight.w700),
@@ -187,10 +192,11 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        // The sample's soft "transparent" secondary button: a faint tint, no edge.
         minimumSize: const Size(0, 52),
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0x0F151A14),
         foregroundColor: K.onSurface,
-        side: hairline,
+        side: BorderSide.none,
         textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w700),
         shape: const StadiumBorder(),
       ),

@@ -13,11 +13,13 @@ import 'cards.dart';
 import 'event_sheet.dart';
 import 'need_detail.dart';
 import 'need_form.dart';
+import 'need_sheet.dart';
 import 'offer_form.dart';
 
-enum _View { needs, helpers, map }
+enum _Filter { all, critical, urgent, helpers }
 
-/// The Help Board: needs and volunteers in the current crisis.
+/// The Help Board, map first as in the reference: the map fills the screen,
+/// frosted chips filter it, and a white sheet slides up with the list.
 class HelpPage extends StatefulWidget {
   const HelpPage({super.key});
 
@@ -26,16 +28,27 @@ class HelpPage extends StatefulWidget {
 }
 
 class _HelpPageState extends State<HelpPage> {
-  _View _view = _View.needs;
+  static const _sheetStart = 0.40;
+
+  _Filter _filter = _Filter.all;
   bool _showClosed = false;
+  final _map = MapController();
 
   void _open(Need n) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => NeedDetail(needId: n.id)));
+
+  Urgency _urgency(Need n, DateTime now) => urgencyOf(urgencyScore(n, now));
+
+  bool _shows(Need n, DateTime now) => switch (_filter) {
+    _Filter.all => true,
+    _Filter.critical => _urgency(n, now) == Urgency.critical,
+    _Filter.urgent => _urgency(n, now) == Urgency.urgent,
+    _Filter.helpers => false,
+  };
 
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final event = store.event;
-    final needHelp = store.me?.role == Role.needHelp;
 
     if (event == null) {
       return SafeArea(
@@ -67,53 +80,137 @@ class _HelpPageState extends State<HelpPage> {
       );
     }
 
-    final open = store.eventNeeds.where((n) => n.status == NeedStatus.open).length;
-    Widget chips({bool floating = false}) => SegmentPill<_View>(
-      items: [(_View.needs, t('Needs'), open), (_View.helpers, t('Helpers'), store.activeOffers.length), (_View.map, t('Map'), null)],
-      value: _view,
-      floating: floating,
-      onChanged: (v) => setState(() => _view = v),
-    );
-    final header = [
-      const TopBar(),
-      Headline(needHelp ? t('What do you need?') : t('Who needs help?')),
-      if (needHelp) const _AskHero() else const _HelperHero(),
-      const SizedBox(height: 22),
-      chips(),
+    final now = store.now();
+    final open = [
+      for (final n in store.eventNeeds)
+        if (n.status == NeedStatus.open) n,
     ];
+    int count(Urgency u) => open.where((n) => _urgency(n, now) == u).length;
+    final height = MediaQuery.sizeOf(context).height;
+    final top = MediaQuery.paddingOf(context).top;
 
-    // The map fills the screen; the crisis chip and the view chips float on it.
-    if (_view == _View.map) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned.fill(child: _BoardMap(onOpen: _open)),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  EventChip(event: event, now: store.now(), onTap: () => showEventSheet(context)),
-                  const SizedBox(height: 12),
-                  chips(floating: true),
-                ],
-              ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _BoardMap(
+          controller: _map,
+          showNeeds: _filter != _Filter.helpers,
+          showHelpers: _filter == _Filter.all || _filter == _Filter.helpers,
+          shows: (n) => _shows(n, now),
+          padding: EdgeInsets.fromLTRB(40, top + 150, 76, height * _sheetStart + 16),
+        ),
+        // The crisis chip, connection and filter chips float on the map.
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: EventChip(event: event, now: now, onTap: () => showEventSheet(context)),
+                    ),
+                    const SizedBox(width: 8),
+                    ConnectionPill(online: store.online, glass: true, compact: true),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SegmentPill<_Filter>(
+                  floating: true,
+                  value: _filter,
+                  onChanged: (v) => setState(() => _filter = v),
+                  items: [
+                    (_Filter.all, t('All'), open.length),
+                    (_Filter.critical, t('Critical'), count(Urgency.critical)),
+                    (_Filter.urgent, t('Urgent'), count(Urgency.urgent)),
+                    (_Filter.helpers, t('Helpers'), store.activeOffers.length),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Column(
+                    children: [
+                      GlassCircleButton(
+                        icon: Icons.near_me_outlined,
+                        label: t('Go to my place'),
+                        onTap: () => _map.move(LatLng(store.originLat, store.originLng), 15),
+                      ),
+                      const SizedBox(height: 10),
+                      GlassCircleButton(
+                        icon: Icons.zoom_out_map_rounded,
+                        label: t('Show all'),
+                        dark: false,
+                        onTap: () {
+                          final pts = [for (final n in store.sortedNeeds.where((n) => n.status.isActive)) LatLng(n.lat, n.lng)];
+                          if (pts.length > 1) {
+                            _map.fitCamera(CameraFit.coordinates(coordinates: pts, padding: EdgeInsets.fromLTRB(40, top + 150, 76, height * _sheetStart + 16)));
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      );
-    }
+        ),
+        DraggableScrollableSheet(
+          initialChildSize: _sheetStart,
+          minChildSize: 0.18,
+          maxChildSize: 0.94,
+          snap: true,
+          snapSizes: const [_sheetStart],
+          builder: (context, scroll) => DecoratedBox(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
+              boxShadow: [BoxShadow(color: Color(0x24151A14), blurRadius: 30, offset: Offset(0, -6))],
+            ),
+            child: ListView(
+              controller: scroll,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 130),
+              children: [
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 10, bottom: 8),
+                    width: 40,
+                    height: 5,
+                    decoration: BoxDecoration(color: K.surfaceHighest, borderRadius: BorderRadius.circular(9)),
+                  ),
+                ),
+                ..._sheet(context),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-    return SafeArea(bottom: false, child: PageBody(children: [...header, ...(_view == _View.needs ? _needs(context) : _helpers(context))]));
+  List<Widget> _sheet(BuildContext context) {
+    final store = StoreScope.of(context);
+    final needHelp = store.me?.role == Role.needHelp;
+    final tt = Theme.of(context).textTheme;
+    return [
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 4, 14),
+        child: Text(needHelp ? t('What do you need?') : t('Who needs help?'), style: tt.headlineSmall),
+      ),
+      if (needHelp) const _AskHero() else const _HelperHero(),
+      ...(_filter == _Filter.helpers ? _helpers(context) : _needs(context)),
+    ];
   }
 
   List<Widget> _needs(BuildContext context) {
     final store = StoreScope.of(context);
-    final all = store.sortedNeeds;
-    final mine = store.myActiveNeeds;
-    final matches = store.matchesForMe.take(3).toList();
+    final now = store.now();
+    final all = store.sortedNeeds.where((n) => _shows(n, now)).toList();
+    final filtered = _filter != _Filter.all;
+    final mine = filtered ? const <Need>[] : store.myActiveNeeds;
+    final matches = filtered ? const <Need>[] : store.matchesForMe.take(3).toList();
     final hidden = {...mine.map((n) => n.id), ...matches.map((n) => n.id)};
     final active = [
       for (final n in all)
@@ -164,55 +261,35 @@ class _AskHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final cats = NeedCategory.orderedFor(store.event?.type).where((c) => c != NeedCategory.other).take(6).toList();
-    return KCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Material(
-            color: K.red.withValues(alpha: 0.09),
-            shape: const StadiumBorder(),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: () => showNeedSheet(context),
-              child: SizedBox(
-                height: 60,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.front_hand_rounded, color: K.red),
-                    const SizedBox(width: 10),
-                    Text(
-                      t('Post a need'),
-                      style: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w800, color: K.red),
-                    ),
-                  ],
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: K.red),
+          onPressed: () => showNeedSheet(context),
+          child: ButtonLabel(Icons.front_hand_rounded, t('Post a need'), color: K.red),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final c in cats)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RoundIconButton(
+                    icon: c.icon,
+                    label: t(c.label),
+                    size: 48,
+                    onTap: () => showNeedSheet(context, category: c),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(t(c.label), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: K.onSurfaceVariant)),
+                ],
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final c in cats)
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    RoundIconButton(
-                      icon: c.icon,
-                      label: t(c.label),
-                      size: 48,
-                      onTap: () => showNeedSheet(context, category: c),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(t(c.label), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: K.onSurfaceVariant)),
-                  ],
-                ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -227,123 +304,184 @@ class _HelperHero extends StatelessWidget {
     final o = store.myOffer;
     final tt = Theme.of(context).textTheme;
     void edit() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const OfferForm()));
+    if (o == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton(onPressed: edit, child: ButtonLabel(Icons.volunteer_activism_rounded, t('Offer help'))),
+          const SizedBox(height: 4),
+          TextButton(onPressed: () => showNeedSheet(context), child: Text(t('I need help myself'))),
+        ],
+      );
+    }
     return KCard(
-      padding: const EdgeInsets.all(16),
-      child: o == null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      color: K.surfaceMid,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          const TintIcon(Icons.check_circle_rounded, color: K.green, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FilledButton.icon(onPressed: edit, icon: const Icon(Icons.volunteer_activism_rounded), label: Text(t('Offer help'))),
+                Text(t('You are helping'), style: tt.titleMedium),
+                Text(o.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
                 const SizedBox(height: 4),
-                TextButton(onPressed: () => showNeedSheet(context), child: Text(t('I need help myself'))),
-              ],
-            )
-          : Row(
-              children: [
-                const TintIcon(Icons.check_circle_rounded, color: K.green, size: 48),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(t('You are helping'), style: tt.titleMedium),
-                      Text(o.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
-                      const SizedBox(height: 4),
-                      MetaLine([
-                        t('until {time}', {'time': TimeOfDay.fromDateTime(o.availableUntil).format(context)}),
-                      ]),
-                    ],
-                  ),
-                ),
-                OutlinedButton(
-                  onPressed: edit,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
-                  child: Text(t('Edit')),
-                ),
+                MetaLine([
+                  t('until {time}', {'time': TimeOfDay.fromDateTime(o.availableUntil).format(context)}),
+                ]),
               ],
             ),
+          ),
+          FilledButton(
+            onPressed: edit,
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 42), backgroundColor: Colors.white, foregroundColor: K.onSurface),
+            child: Text(t('Edit')),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _BoardMap extends StatelessWidget {
-  final void Function(Need) onOpen;
-  const _BoardMap({required this.onOpen});
+  final MapController controller;
+  final bool showNeeds;
+  final bool showHelpers;
+  final bool Function(Need) shows;
+  final EdgeInsets padding;
+  const _BoardMap({required this.controller, required this.showNeeds, required this.showHelpers, required this.shows, required this.padding});
 
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final now = store.now();
-    final needs = store.sortedNeeds.where((n) => n.status.isActive).toList().reversed; // most urgent drawn on top
     final e = store.event!;
-    final points = [for (final n in needs) LatLng(n.lat, n.lng), for (final o in store.activeOffers) LatLng(o.lat, o.lng)];
-    return Stack(
-      children: [
-        BaseMap(
-          key: ValueKey(e.id),
-          center: LatLng(e.lat, e.lng),
-          zoom: 14,
-          fitTo: points,
-          layers: [
-            MarkerLayer(
-              markers: [
-                for (final o in store.activeOffers)
-                  Marker(
-                    point: LatLng(o.lat, o.lng),
-                    width: 26,
-                    height: 26,
-                    child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
-                  ),
-                for (final n in needs)
-                  () {
-                    final (lat, lng) = store.canSeeExact(n) ? (n.lat, n.lng) : roundForPublic(n.lat, n.lng);
-                    return Marker(
-                      point: LatLng(lat, lng),
-                      width: 34,
-                      height: 34,
-                      child: Semantics(
-                        button: true,
-                        label: needTitle(n),
-                        child: GestureDetector(
-                          onTap: () => onOpen(n),
-                          child: Pin(color: needColor(n, now), icon: n.category.icon, ring: true),
+    final needs = showNeeds ? store.sortedNeeds.where((n) => n.status.isActive && shows(n)).toList() : <Need>[];
+    final helpers = showHelpers ? store.activeOffers : const <Offer>[];
+    // The most urgent open need gets a label, like the reference's callouts.
+    final labelled = needs.where((n) => n.status == NeedStatus.open).take(1).map((n) => n.id).toSet();
+    // The nearest free helper gets a "nearby" tag.
+    final nearest = helpers.isEmpty ? null : helpers.first;
+    final all = store.sortedNeeds.where((n) => n.status.isActive).toList();
+    final points = [for (final n in all) LatLng(n.lat, n.lng), for (final o in store.activeOffers) LatLng(o.lat, o.lng)];
+
+    Marker needMarker(Need n) {
+      final (lat, lng) = store.canSeeExact(n) ? (n.lat, n.lng) : roundForPublic(n.lat, n.lng);
+      final color = needColor(n, now);
+      final pin = Pin(color: color, icon: n.category.icon, ring: true);
+      final tap = Semantics(
+        button: true,
+        label: needTitle(n),
+        child: GestureDetector(
+          onTap: () => showNeedCard(context, n.id),
+          child: labelled.contains(n.id)
+              ? _Callout(
+                  title: needTitle(n),
+                  sub: n.note.isNotEmpty ? n.note : agoText(n.createdAt, now),
+                  pin: SizedBox.square(dimension: 34, child: pin),
+                )
+              : pin,
+        ),
+      );
+      return labelled.contains(n.id)
+          ? Marker(point: LatLng(lat, lng), width: 220, height: 104, alignment: const Alignment(0, -0.68), child: tap)
+          : Marker(point: LatLng(lat, lng), width: 34, height: 34, child: tap);
+    }
+
+    return BaseMap(
+      key: ValueKey(e.id),
+      controller: controller,
+      center: LatLng(e.lat, e.lng),
+      zoom: 14,
+      fitTo: points,
+      fitPadding: padding,
+      layers: [
+        MarkerLayer(
+          markers: [
+            for (final o in helpers)
+              if (o == nearest)
+                Marker(
+                  point: LatLng(o.lat, o.lng),
+                  width: 180,
+                  height: 66,
+                  alignment: const Alignment(0, -0.55),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(color: K.blue, borderRadius: BorderRadius.circular(99), boxShadow: K.shadow),
+                        child: Text(
+                          t('{name} nearby', {'name': o.name}),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: metaStyle(color: Colors.white, size: 12.5),
                         ),
                       ),
-                    );
-                  }(),
-                if (store.hasGps) Marker(point: LatLng(store.originLat, store.originLng), width: 18, height: 18, child: meDot),
-              ],
-            ),
-          ],
-        ),
-        PositionedDirectional(
-          start: 12,
-          end: 12,
-          bottom: 118,
-          child: KCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 6,
-              children: [
-                for (final (color, icon, label) in [
-                  for (final u in Urgency.values) (urgencyColor(u), urgencyIcon(u), urgencyLabel(u)),
-                  (K.blue, Icons.directions_run_rounded, 'Taken'),
-                  (K.accent, Icons.person_rounded, 'Helper'),
-                ])
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 14, color: color),
-                      const SizedBox(width: 4),
-                      Text(t(label), style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 4),
+                      SizedBox.square(
+                        dimension: 30,
+                        child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
+                      ),
                     ],
                   ),
-              ],
-            ),
-          ),
+                )
+              else
+                Marker(
+                  point: LatLng(o.lat, o.lng),
+                  width: 28,
+                  height: 28,
+                  child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
+                ),
+            // Most urgent drawn last, so it sits on top.
+            for (final n in needs.reversed) needMarker(n),
+            if (store.hasGps) Marker(point: LatLng(store.originLat, store.originLng), width: 18, height: 18, child: meDot),
+          ],
         ),
       ],
     );
   }
+}
+
+/// A frosted label over a pin, with a short title and one line under it.
+class _Callout extends StatelessWidget {
+  final String title;
+  final String sub;
+  final Widget pin;
+  const _Callout({required this.title, required this.sub, required this.pin});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisAlignment: MainAxisAlignment.end,
+    children: [
+      Glass(
+        radius: BorderRadius.circular(18),
+        shadow: K.shadow,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+              ),
+              Text(
+                sub,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: metaStyle(color: Colors.white70, size: 12),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
+      pin,
+    ],
+  );
 }

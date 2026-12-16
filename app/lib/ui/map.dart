@@ -17,7 +17,20 @@ class BaseMap extends StatelessWidget {
   /// When given (two or more points), the map opens zoomed to show them all.
   final List<LatLng>? fitTo;
 
-  const BaseMap({super.key, required this.center, this.zoom = 14, this.layers = const [], this.controller, this.interactive = true, this.onMove, this.fitTo});
+  /// Room to keep clear around [fitTo], for chips and sheets over the map.
+  final EdgeInsets fitPadding;
+
+  const BaseMap({
+    super.key,
+    required this.center,
+    this.zoom = 14,
+    this.layers = const [],
+    this.controller,
+    this.interactive = true,
+    this.onMove,
+    this.fitTo,
+    this.fitPadding = const EdgeInsets.fromLTRB(48, 48, 48, 220),
+  });
 
   @override
   Widget build(BuildContext context) => FlutterMap(
@@ -25,9 +38,7 @@ class BaseMap extends StatelessWidget {
     options: MapOptions(
       initialCenter: center,
       initialZoom: zoom,
-      initialCameraFit: (fitTo?.length ?? 0) > 1
-          ? CameraFit.coordinates(coordinates: fitTo!, padding: const EdgeInsets.fromLTRB(48, 48, 48, 220), maxZoom: 16)
-          : null,
+      initialCameraFit: (fitTo?.length ?? 0) > 1 ? CameraFit.coordinates(coordinates: fitTo!, padding: fitPadding, maxZoom: 16) : null,
       minZoom: 4,
       maxZoom: 18,
       backgroundColor: const Color(0xFFE8ECEF),
@@ -68,9 +79,9 @@ class Pin extends StatelessWidget {
 /// The "you are here" dot.
 const meDot = DecoratedBox(
   decoration: BoxDecoration(
-    color: K.accent,
+    color: K.blue,
     shape: BoxShape.circle,
     border: Border.fromBorderSide(BorderSide(color: Colors.white, width: 3)),
-    boxShadow: [BoxShadow(color: Color(0x550B4A8B), blurRadius: 10)],
+    boxShadow: [BoxShadow(color: Color(0x551D56C4), blurRadius: 10)],
   ),
 );

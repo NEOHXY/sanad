@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -99,8 +97,9 @@ class _HomeShellState extends State<HomeShell> {
   );
 }
 
-/// The floating pill bar: four tabs with labels, and a round red SOS
-/// button beside it.
+/// The floating glass bar from the reference: four tabs with labels on
+/// smoky glass, the chosen one a white pill with a black icon circle, and a
+/// round red SOS button beside it.
 class PillNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
@@ -115,77 +114,64 @@ class PillNav extends StatelessWidget {
     (Icons.person_outline_rounded, Icons.person_rounded, 'Me'),
   ];
 
-  static const _lift = [
-    BoxShadow(color: Color(0x1C151A14), blurRadius: 32, spreadRadius: 1, offset: Offset(0, 12)),
-    BoxShadow(color: Color(0x0D151A14), blurRadius: 6, offset: Offset(0, 2)),
-  ];
+  static const _lift = [BoxShadow(color: Color(0x26151A14), blurRadius: 28, offset: Offset(0, 10))];
 
   @override
-  Widget build(BuildContext context) {
-    final low = lowPower.value;
-    final bar = Container(
-      height: 70,
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: low ? 1 : 0.9),
-        borderRadius: const BorderRadius.all(Radius.circular(36)),
-        border: Border.all(color: const Color(0xFFEDF0EB)),
-      ),
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    minimum: const EdgeInsets.only(bottom: 10),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
       child: Row(
         children: [
-          for (final (i, it) in _items.indexed)
-            Expanded(
-              child: _NavItem(
-                icon: i == index ? it.$2 : it.$1,
-                label: t(it.$3),
-                selected: i == index,
-                dot: dots.contains(i),
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onTap(i);
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: DecoratedBox(
-                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(36)), boxShadow: _lift),
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.all(Radius.circular(36)),
-                  child: low ? bar : BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: bar),
+          Expanded(
+            child: Glass(
+              radius: const BorderRadius.all(Radius.circular(40)),
+              shadow: _lift,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: SizedBox(
+                  height: 62,
+                  child: Row(
+                    children: [
+                      for (final (i, it) in _items.indexed)
+                        Expanded(
+                          child: _NavItem(
+                            icon: i == index ? it.$2 : it.$1,
+                            label: t(it.$3),
+                            selected: i == index,
+                            dot: dots.contains(i),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onTap(i);
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 10),
-            Semantics(
-              button: true,
-              label: t('SOS, emergency help'),
+          ),
+          const SizedBox(width: 10),
+          Semantics(
+            button: true,
+            label: t('SOS, emergency help'),
+            child: DecoratedBox(
+              decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: _lift),
               child: Material(
                 color: K.red,
                 shape: const CircleBorder(side: BorderSide(color: Colors.white, width: 3)),
-                elevation: 0,
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onSos,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: _lift),
-                    child: SizedBox.square(
-                      dimension: 66,
-                      child: Center(
-                        child: ExcludeSemantics(
-                          child: Text(
-                            'SOS',
-                            style: TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Colors.white),
-                          ),
+                  child: const SizedBox.square(
+                    dimension: 70,
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: Text(
+                          'SOS',
+                          style: TextStyle(fontFamily: K.font, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: Colors.white),
                         ),
                       ),
                     ),
@@ -193,11 +179,11 @@ class PillNav extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _NavItem extends StatelessWidget {
@@ -214,13 +200,17 @@ class _NavItem extends StatelessWidget {
     selected: selected,
     label: label,
     child: InkWell(
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(34),
       onTap: onTap,
       child: AnimatedContainer(
         duration: K.fast,
         curve: K.curve,
         margin: const EdgeInsets.symmetric(horizontal: 1),
-        decoration: BoxDecoration(color: selected ? K.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(30)),
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(34),
+          boxShadow: selected ? const [BoxShadow(color: Color(0x22000000), blurRadius: 10, offset: Offset(0, 3))] : null,
+        ),
         child: ExcludeSemantics(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -233,36 +223,32 @@ class _NavItem extends StatelessWidget {
                     curve: K.curve,
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: selected ? K.accent : Colors.transparent, shape: BoxShape.circle),
-                    child: Icon(icon, color: selected ? Colors.white : K.secondary, size: selected ? 19 : 24),
+                    decoration: BoxDecoration(color: selected ? K.onSurface : Colors.transparent, shape: BoxShape.circle),
+                    child: Icon(icon, color: Colors.white, size: selected ? 18 : 24),
                   ),
                   if (dot)
-                    const PositionedDirectional(
-                      top: -1,
-                      end: -2,
-                      child: DecoratedBox(
+                    PositionedDirectional(
+                      top: -3,
+                      end: -6,
+                      child: Container(
+                        width: 12,
+                        height: 12,
                         decoration: BoxDecoration(
-                          color: K.red,
+                          color: const Color(0xFFFF4D2E),
                           shape: BoxShape.circle,
-                          border: Border.fromBorderSide(BorderSide(color: Colors.white, width: 2)),
+                          border: Border.all(color: selected ? Colors.white : Colors.white70, width: 1.5),
                         ),
-                        child: SizedBox(width: 11, height: 11),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.fade,
                 softWrap: false,
-                style: TextStyle(
-                  fontFamily: K.font,
-                  fontSize: 11.5,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
-                  color: selected ? K.accentInk : K.secondary,
-                ),
+                style: TextStyle(fontFamily: K.font, fontSize: 12, fontWeight: FontWeight.w700, color: selected ? K.onSurface : Colors.white),
               ),
             ],
           ),

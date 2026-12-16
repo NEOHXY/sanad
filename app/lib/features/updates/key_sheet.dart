@@ -86,10 +86,7 @@ class _KeySheet extends StatelessWidget {
         Text(c.name, style: text.titleMedium),
         Text(c.org, style: text.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
         const SizedBox(height: 8),
-        Text(
-          t('Valid until {date}', {'date': MaterialLocalizations.of(context).formatMediumDate(c.expiresAt)}),
-          style: metaStyle(color: K.onSurfaceVariant),
-        ),
+        Text(t('Valid until {date}', {'date': MaterialLocalizations.of(context).formatMediumDate(c.expiresAt)}), style: metaStyle(color: K.onSurfaceVariant)),
         const SizedBox(height: 4),
         fp,
         const SizedBox(height: 20),

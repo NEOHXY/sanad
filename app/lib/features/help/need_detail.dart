@@ -328,7 +328,7 @@ class _Actions extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: big),
             onPressed: () => go(NeedStatus.claimed, t('You took this. Go safely.')),
-            child: _Label(Icons.directions_run_rounded, t('I\'ll go')),
+            child: ButtonLabel(Icons.directions_run_rounded, t('I\'ll go')),
           ),
         );
       case NeedStatus.claimed when helping:
@@ -336,7 +336,7 @@ class _Actions extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: big),
             onPressed: () => go(NeedStatus.onTheWay, t('Marked on the way')),
-            child: _Label(Icons.near_me_rounded, t('On the way')),
+            child: ButtonLabel(Icons.near_me_rounded, t('On the way')),
           ),
         );
         buttons.add(OutlinedButton(onPressed: () => go(NeedStatus.done, t('Marked done. Thank you.')), child: Text(t('Mark done'))));
@@ -345,7 +345,7 @@ class _Actions extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: big),
             onPressed: () => go(NeedStatus.done, t('Marked done. Thank you.')),
-            child: _Label(Icons.check_circle_rounded, t('Mark done')),
+            child: ButtonLabel(Icons.check_circle_rounded, t('Mark done')),
           ),
         );
       default:
@@ -356,7 +356,7 @@ class _Actions extends StatelessWidget {
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: big),
           onPressed: () => go(NeedStatus.done, t('Marked done')),
-          child: _Label(Icons.check_circle_rounded, t('I got help')),
+          child: ButtonLabel(Icons.check_circle_rounded, t('I got help')),
         ),
       );
     }
@@ -415,26 +415,4 @@ class _Actions extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A button label with an icon in a white circle, as in the reference.
-class _Label extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  const _Label(this.icon, this.text);
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 30,
-        height: 30,
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: Icon(icon, size: 18, color: K.accentInk),
-      ),
-      const SizedBox(width: 10),
-      Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
-    ],
-  );
 }

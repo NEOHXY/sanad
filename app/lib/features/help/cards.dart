@@ -230,8 +230,9 @@ extension StoreDistance on AppStore {
 }
 
 /// Filter chips to switch views, each with an optional count in a small
-/// circle. The chosen one is green. Over a map, the others turn white with a
-/// shadow so they stay readable.
+/// circle. On a page the chosen one is green. Over a map they follow the
+/// reference: the chosen one is solid white, the rest are smoky glass with
+/// white text.
 class SegmentPill<T> extends StatelessWidget {
   final List<(T, String, int?)> items;
   final T value;
@@ -264,59 +265,63 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : K.onSurface;
+    final onGlass = floating && !selected;
+    final fg = onGlass ? Colors.white : (selected && !floating ? Colors.white : K.onSurface);
+    final badgeBg = onGlass || (selected && !floating) ? Colors.white : (floating ? K.surfaceMid : Colors.white);
+    final badgeFg = selected && !floating ? K.accentInk : K.onSurface;
+    final content = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(99),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(18, 6, count == null ? 18 : 6, 6),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 32),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(fontFamily: K.font, fontSize: 16, fontWeight: FontWeight.w700, color: fg),
+                ),
+                if (count != null) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 30),
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(99)),
+                    child: Text(
+                      '$count',
+                      style: TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w700, color: badgeFg),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       selected: selected,
       label: count == null ? label : '$label $count',
-      child: AnimatedContainer(
-        duration: K.fast,
-        curve: K.curve,
-        decoration: BoxDecoration(
-          color: selected ? K.accent : (floating ? Colors.white : K.surfaceMid),
-          borderRadius: BorderRadius.circular(99),
-          boxShadow: floating ? K.shadow : null,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(99),
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(18, 6, count == null ? 18 : 6, 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ExcludeSemantics(
-                    child: Text(
-                      label,
-                      style: TextStyle(fontFamily: K.font, fontSize: 15.5, fontWeight: FontWeight.w800, color: fg),
-                    ),
-                  ),
-                  if (count != null) ...[
-                    const SizedBox(width: 8),
-                    ExcludeSemantics(
-                      child: Container(
-                        constraints: const BoxConstraints(minWidth: 30),
-                        height: 30,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: selected ? Colors.white : (floating ? K.surfaceMid : Colors.white),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          '$count',
-                          style: TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w900, color: selected ? K.accentInk : K.onSurface),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+      child: ExcludeSemantics(
+        child: onGlass
+            ? Glass(child: content)
+            : AnimatedContainer(
+                duration: K.fast,
+                curve: K.curve,
+                decoration: BoxDecoration(
+                  color: selected ? (floating ? Colors.white : K.accent) : K.surfaceMid,
+                  borderRadius: BorderRadius.circular(99),
+                  boxShadow: floating ? K.shadow : null,
+                ),
+                child: content,
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
