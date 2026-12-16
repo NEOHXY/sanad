@@ -27,7 +27,7 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(e.type.icon, color: e.id == store.eventId ? K.accent : K.inkSoft),
                 title: Text(e.name),
-                subtitle: Text(e.area),
+                subtitle: Text([e.type.label, if (e.area.isNotEmpty) e.area].join(' · ')),
                 trailing: e.id == store.eventId ? const Icon(Icons.check, color: K.accent) : null,
                 onTap: () {
                   store.selectEvent(e.id);
@@ -84,25 +84,32 @@ class _EventFormState extends State<EventForm> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
       children: [
         const FieldLabel('What happened?'),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final c in CrisisType.values)
-              ChoiceChip(
-                avatar: Icon(c.icon, size: 18, color: _type == c ? K.accent : K.inkSoft),
-                label: Text(c.label),
-                selected: _type == c,
-                showCheckmark: false,
-                onSelected: (_) => setState(() => _type = c),
-              ),
-          ],
-        ),
+        for (final g in CrisisGroup.values) ...[
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 4, bottom: 8),
+            child: Text(g.label, style: Theme.of(context).textTheme.bodySmall),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in CrisisType.values.where((t) => t.group == g))
+                ChoiceChip(
+                  avatar: Icon(c.icon, size: 18, color: _type == c ? K.accent : K.inkSoft),
+                  label: Text(c.label),
+                  selected: _type == c,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _type = c),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         const FieldLabel('Name'),
         TextField(
           controller: _name,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'e.g. Taman Melati flood'),
+          decoration: InputDecoration(hintText: 'e.g. Taman Melati ${_type.label.toLowerCase()}'),
           onChanged: (_) => setState(() {}),
         ),
         const FieldLabel('Area'),

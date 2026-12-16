@@ -39,11 +39,15 @@ const publicGridDeg = 0.002;
 
 const categoryWeight = {
   NeedCategory.rescue: 50,
+  NeedCategory.search: 45,
   NeedCategory.medical: 40,
   NeedCategory.water: 25,
   NeedCategory.shelter: 25,
   NeedCategory.food: 20,
+  NeedCategory.power: 20,
   NeedCategory.transport: 15,
+  NeedCategory.care: 15,
+  NeedCategory.cleanup: 10,
   NeedCategory.other: 10,
 };
 
@@ -111,11 +115,15 @@ bool canMove(NeedStatus from, NeedStatus to) => switch (from) {
 /// Which volunteer skills can meet each kind of need.
 const helpsWith = {
   NeedCategory.rescue: {Capability.boat, Capability.fourByFour},
+  NeedCategory.search: {Capability.hands, Capability.driver, Capability.fourByFour, Capability.boat},
   NeedCategory.medical: {Capability.medic},
-  NeedCategory.water: {Capability.lorry, Capability.fourByFour, Capability.boat},
-  NeedCategory.food: {Capability.cook, Capability.lorry, Capability.fourByFour},
+  NeedCategory.water: {Capability.lorry, Capability.fourByFour, Capability.boat, Capability.driver},
+  NeedCategory.food: {Capability.cook, Capability.lorry, Capability.fourByFour, Capability.driver},
   NeedCategory.shelter: {Capability.shelter},
-  NeedCategory.transport: {Capability.fourByFour, Capability.lorry, Capability.boat},
+  NeedCategory.power: {Capability.generator},
+  NeedCategory.transport: {Capability.driver, Capability.fourByFour, Capability.lorry, Capability.boat},
+  NeedCategory.care: {Capability.hands, Capability.cook, Capability.medic, Capability.driver},
+  NeedCategory.cleanup: {Capability.hands, Capability.lorry},
   NeedCategory.other: {Capability.hands},
 };
 

@@ -1,31 +1,76 @@
 import 'package:flutter/material.dart';
 
-/// Kinds of crisis. A crisis is an [CrisisEvent]; needs and offers belong to one.
-enum CrisisType {
-  flood('Flood', Icons.water_rounded),
-  fire('Fire', Icons.local_fire_department_rounded),
-  landslide('Landslide', Icons.landslide_rounded),
-  storm('Storm', Icons.thunderstorm_rounded),
-  haze('Haze', Icons.blur_on_rounded),
-  other('Other', Icons.emergency_rounded);
+/// The three kinds of situation Sanad covers.
+enum CrisisGroup {
+  natural('Natural disaster'),
+  local('Local emergency'),
+  everyday('Everyday help');
 
-  const CrisisType(this.label, this.icon);
+  const CrisisGroup(this.label);
+  final String label;
+}
+
+/// Kinds of crisis. A crisis is an [CrisisEvent]; needs and offers belong to one.
+/// Stored by name, so new kinds can be added without breaking old data.
+enum CrisisType {
+  flood('Flood', Icons.flood_rounded, CrisisGroup.natural),
+  landslide('Landslide', Icons.landslide_rounded, CrisisGroup.natural),
+  storm('Storm', Icons.thunderstorm_rounded, CrisisGroup.natural),
+  haze('Haze', Icons.masks_rounded, CrisisGroup.natural),
+  earthquake('Earthquake', Icons.vibration_rounded, CrisisGroup.natural),
+  tsunami('Tsunami', Icons.tsunami_rounded, CrisisGroup.natural),
+  fire('Fire', Icons.local_fire_department_rounded, CrisisGroup.local),
+  outage('Power or water cut', Icons.power_off_rounded, CrisisGroup.local),
+  building('Building damage', Icons.domain_disabled_rounded, CrisisGroup.local),
+  missing('Missing person', Icons.person_search_rounded, CrisisGroup.local),
+  other('Other', Icons.emergency_rounded, CrisisGroup.local),
+  neighbour('Neighbour help', Icons.diversity_1_rounded, CrisisGroup.everyday);
+
+  const CrisisType(this.label, this.icon, this.group);
   final String label;
   final IconData icon;
+  final CrisisGroup group;
+
+  /// The kinds of need most likely in this crisis, shown first in the form.
+  List<NeedCategory> get likelyNeeds => switch (this) {
+    flood || tsunami => const [NeedCategory.rescue, NeedCategory.water, NeedCategory.food, NeedCategory.shelter],
+    landslide || earthquake || building => const [NeedCategory.rescue, NeedCategory.medical, NeedCategory.shelter, NeedCategory.cleanup],
+    storm => const [NeedCategory.shelter, NeedCategory.power, NeedCategory.cleanup, NeedCategory.food],
+    haze => const [NeedCategory.medical, NeedCategory.care, NeedCategory.transport],
+    fire => const [NeedCategory.rescue, NeedCategory.medical, NeedCategory.shelter, NeedCategory.food],
+    outage => const [NeedCategory.power, NeedCategory.water, NeedCategory.medical, NeedCategory.food],
+    missing => const [NeedCategory.search, NeedCategory.transport],
+    neighbour => const [NeedCategory.care, NeedCategory.food, NeedCategory.transport, NeedCategory.medical],
+    other => const [],
+  };
 }
 
 enum NeedCategory {
   rescue('Rescue', Icons.support_rounded),
   medical('Medical', Icons.medical_services_rounded),
+  search('Search', Icons.person_search_rounded),
   water('Water', Icons.water_drop_rounded),
   food('Food', Icons.restaurant_rounded),
   shelter('Shelter', Icons.night_shelter_rounded),
+  power('Power', Icons.bolt_rounded),
   transport('Transport', Icons.directions_car_rounded),
+  care('Care', Icons.elderly_rounded),
+  cleanup('Clean-up', Icons.cleaning_services_rounded),
   other('Other', Icons.more_horiz_rounded);
 
   const NeedCategory(this.label, this.icon);
   final String label;
   final IconData icon;
+
+  /// All kinds, with the ones likely in [type] first.
+  static List<NeedCategory> orderedFor(CrisisType? type) {
+    final first = type?.likelyNeeds ?? const <NeedCategory>[];
+    return [
+      ...first,
+      for (final c in values)
+        if (!first.contains(c)) c,
+    ];
+  }
 }
 
 /// Who is at extra risk in a need.
@@ -47,7 +92,9 @@ enum Capability {
   medic('Medic', Icons.medical_services_rounded),
   cook('Cook', Icons.soup_kitchen_rounded),
   hands('Strong hands', Icons.handyman_rounded),
-  shelter('Shelter space', Icons.house_rounded);
+  shelter('Shelter space', Icons.house_rounded),
+  generator('Generator', Icons.electrical_services_rounded),
+  driver('Car', Icons.directions_car_rounded);
 
   const Capability(this.label, this.icon);
   final String label;

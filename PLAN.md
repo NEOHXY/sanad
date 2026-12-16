@@ -15,7 +15,11 @@
 - **Priority:** build the app first. The demo video is the other deliverable; the deck and market research come later.
 - **AI:** Gemini, behind a switch, added after the three core modules. The free-text parser sits behind one small interface. The API key stays out of the repo.
 - **Cloud sync:** none for now. Offline + QR hand-off only; no Firebase.
-- **Scope:** not flood-only. Each crisis is an **event** with a type (flood, fire, landslide, storm, haze, other). Needs, centres and bulletins belong to an event.
+- **Scope:** not flood-only. Each crisis is an **event** with a type. Needs, centres and bulletins belong to an event. The user picked all four kinds of situation:
+  - **Natural disaster:** flood, landslide, storm, haze, earthquake, tsunami.
+  - **Local emergency:** fire, power or water cut, building damage, missing person, other.
+  - **Everyday help** (a smaller part, since the track is about crises): neighbour help, such as someone sick, elderly people living alone, families needing food.
+  - New kinds of need to match: Search, Power, Care, Clean-up. New skills: Generator, Car. The "Ask for help" form lists the needs most likely for the crisis type first.
 - **Not decided yet:** demo story and region (default: a fictional flood in Melaka), UI languages (default: English first, then Malay), team roles.
 
 ---

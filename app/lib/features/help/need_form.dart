@@ -105,7 +105,7 @@ class _NeedFormState extends State<NeedForm> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final c in NeedCategory.values)
+              for (final c in NeedCategory.orderedFor(StoreScope.of(context).event?.type))
                 ChoiceChip(
                   avatar: Icon(c.icon, size: 18, color: _category == c ? K.accent : K.inkSoft),
                   label: Text(c.label),

@@ -213,4 +213,42 @@ void main() {
       }
     });
   });
+  group('crisis types', () {
+    test('every kind of need has a weight and skills that can meet it', () {
+      for (final c in NeedCategory.values) {
+        expect(categoryWeight[c], isNotNull, reason: c.name);
+        expect(helpsWith[c], isNotEmpty, reason: c.name);
+      }
+    });
+    test('every skill helps with at least one kind of need', () {
+      for (final cap in Capability.values) {
+        expect(helpsWith.values.any((s) => s.contains(cap)), isTrue, reason: cap.name);
+      }
+    });
+    test('the form lists likely needs first, and every kind once', () {
+      final list = NeedCategory.orderedFor(CrisisType.missing);
+      expect(list.first, NeedCategory.search);
+      expect(list.toSet(), NeedCategory.values.toSet());
+      expect(list, hasLength(NeedCategory.values.length));
+      expect(NeedCategory.orderedFor(null), NeedCategory.values);
+    });
+    test('every group of situation has at least one crisis type', () {
+      expect({for (final t in CrisisType.values) t.group}, CrisisGroup.values.toSet());
+    });
+    test('a new crisis type is saved and read back; an unknown one becomes Other', () {
+      final e = CrisisEvent(id: 'e', name: 'x', type: CrisisType.missing, area: '', lat: 0, lng: 0, startedAt: now);
+      expect(CrisisEvent.fromJson(e.toJson()).type, CrisisType.missing);
+      expect(CrisisEvent.fromJson({...e.toJson(), 'type': 'volcano'}).type, CrisisType.other);
+    });
+    test('a missing person search is matched to a volunteer with a car', () {
+      final n = need(category: NeedCategory.search);
+      expect(
+        matchVolunteers(n, [
+          offer(caps: {Capability.driver}),
+        ], now),
+        hasLength(1),
+      );
+      expect(urgencyOf(urgencyScore(n, now)), Urgency.high);
+    });
+  });
 }
