@@ -85,6 +85,7 @@ class _HelpPageState extends State<HelpPage> {
     // The map fills the screen; the crisis chip and the view chips float on it.
     if (_view == _View.map) {
       return Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(child: _BoardMap(onOpen: _open)),
           SafeArea(

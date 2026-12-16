@@ -13,10 +13,12 @@ class MePage extends StatelessWidget {
     final offer = store.myOffer;
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Me')),
+      backgroundColor: Colors.transparent,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        // Clear of the status bar on top and the floating nav bar below.
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 16, 120),
         children: [
+          const Headline('Me'),
           KCard(
             onTap: () => _editProfile(context),
             child: Row(
@@ -24,7 +26,10 @@ class MePage extends StatelessWidget {
                 CircleAvatar(
                   radius: 24,
                   backgroundColor: K.accentSoft,
-                  child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: t.titleLarge?.copyWith(color: K.accentInk, fontWeight: FontWeight.w900)),
+                  child: Text(
+                    me.name.isEmpty ? '?' : me.name[0].toUpperCase(),
+                    style: t.titleLarge?.copyWith(color: K.accentInk, fontWeight: FontWeight.w900),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
