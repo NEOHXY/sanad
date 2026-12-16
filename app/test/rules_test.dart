@@ -1,0 +1,216 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sanad/data/seed.dart';
+import 'package:sanad/domain/models.dart';
+import 'package:sanad/domain/rules.dart';
+
+final now = DateTime(2026, 12, 16, 12);
+
+Need need({
+  String id = 'n1',
+  NeedCategory category = NeedCategory.food,
+  int people = 1,
+  Set<NeedFlag> flags = const {},
+  double lat = 2.24,
+  double lng = 102.27,
+  NeedStatus status = NeedStatus.open,
+  Duration age = Duration.zero,
+  String by = 'poster',
+}) => Need(
+  id: id,
+  eventId: 'e1',
+  category: category,
+  people: people,
+  flags: flags,
+  lat: lat,
+  lng: lng,
+  note: '',
+  phone: null,
+  status: status,
+  createdById: by,
+  createdByName: by,
+  claimedById: null,
+  claimedByName: null,
+  createdAt: now.subtract(age),
+  updatedAt: now.subtract(age),
+  version: 1,
+  history: const [],
+);
+
+Offer offer({
+  String id = 'o1',
+  Set<Capability> caps = const {Capability.boat},
+  double lat = 2.24,
+  double lng = 102.27,
+  double radiusKm = 5,
+  Duration left = const Duration(hours: 3),
+  String user = 'v1',
+}) => Offer(
+  id: id,
+  eventId: 'e1',
+  userId: user,
+  name: user,
+  capabilities: caps,
+  radiusKm: radiusKm,
+  availableUntil: now.add(left),
+  lat: lat,
+  lng: lng,
+  note: '',
+  phone: null,
+  createdAt: now,
+  updatedAt: now,
+  version: 1,
+);
+
+void main() {
+  group('distance', () {
+    test('one degree of latitude is about 111 km', () {
+      expect(distanceKm(0, 0, 1, 0), closeTo(111.2, 0.5));
+    });
+    test('labels', () {
+      expect(distanceLabel(0.347), '350 m');
+      expect(distanceLabel(2.43), '2.4 km');
+      expect(distanceLabel(12.6), '13 km');
+    });
+    test('public rounding moves a point by at most about 160 m', () {
+      final (lat, lng) = roundForPublic(2.24137, 102.27191);
+      expect(distanceKm(2.24137, 102.27191, lat, lng), lessThan(0.16));
+    });
+  });
+
+  group('urgency', () {
+    test('rescue with an elderly person is critical', () {
+      final s = urgencyScore(need(category: NeedCategory.rescue, people: 2, flags: {NeedFlag.elderly}), now);
+      expect(urgencyOf(s), Urgency.critical);
+    });
+    test('plain food request is low', () {
+      expect(urgencyOf(urgencyScore(need(), now)), Urgency.low);
+    });
+    test('waiting raises the score, capped at +10', () {
+      final fresh = urgencyScore(need(), now);
+      expect(urgencyScore(need(age: const Duration(minutes: 60)), now), fresh + 4);
+      expect(urgencyScore(need(age: const Duration(hours: 10)), now), fresh + 10);
+    });
+    test('rescue alone is high, not critical', () {
+      expect(urgencyOf(urgencyScore(need(category: NeedCategory.rescue), now)), Urgency.high);
+    });
+    test('the demo board is not all critical', () {
+      final d = buildDemo(now);
+      final open = d.needs.where((n) => n.status == NeedStatus.open);
+      final critical = open.where((n) => urgencyOf(urgencyScore(n, now)) == Urgency.critical);
+      expect(critical.length, lessThan(open.length ~/ 3));
+    });
+    test('closed needs do not age', () {
+      final a = urgencyScore(need(status: NeedStatus.done), now);
+      final b = urgencyScore(need(status: NeedStatus.done, age: const Duration(hours: 5)), now);
+      expect(a, b);
+    });
+    test('sort: open first, then most urgent, then nearest', () {
+      final list = sortNeeds(
+        [
+          need(id: 'claimed', category: NeedCategory.rescue, status: NeedStatus.claimed),
+          need(id: 'food-far', lat: 2.30),
+          need(id: 'food-near'),
+          need(id: 'rescue', category: NeedCategory.rescue),
+          need(id: 'done', category: NeedCategory.rescue, status: NeedStatus.done),
+        ],
+        lat: 2.24,
+        lng: 102.27,
+        now: now,
+      );
+      expect(list.map((n) => n.id), ['rescue', 'food-near', 'food-far', 'claimed', 'done']);
+    });
+  });
+
+  group('status', () {
+    test('moves forward only, release goes back to open', () {
+      expect(canMove(NeedStatus.open, NeedStatus.claimed), isTrue);
+      expect(canMove(NeedStatus.claimed, NeedStatus.onTheWay), isTrue);
+      expect(canMove(NeedStatus.onTheWay, NeedStatus.done), isTrue);
+      expect(canMove(NeedStatus.claimed, NeedStatus.open), isTrue);
+      expect(canMove(NeedStatus.done, NeedStatus.open), isFalse);
+      expect(canMove(NeedStatus.cancelled, NeedStatus.claimed), isFalse);
+      expect(canMove(NeedStatus.open, NeedStatus.onTheWay), isFalse);
+    });
+  });
+
+  group('matching', () {
+    test('only volunteers with a fitting skill, free, and in range', () {
+      final n = need(category: NeedCategory.rescue);
+      final m = matchVolunteers(n, [
+        offer(id: 'boat', user: 'a'),
+        offer(id: 'cook', user: 'b', caps: {Capability.cook}),
+        offer(id: 'gone', user: 'c', left: const Duration(hours: -1)),
+        offer(id: 'far', user: 'd', lat: 2.40, radiusKm: 5),
+      ], now);
+      expect(m.map((x) => x.offer.id), ['boat']);
+    });
+    test('nearer and less busy volunteers rank higher; at most 3', () {
+      final n = need(category: NeedCategory.rescue);
+      final m = matchVolunteers(
+        n,
+        [
+          offer(id: 'far', user: 'a', lat: 2.26),
+          offer(id: 'near', user: 'b', lat: 2.241),
+          offer(id: 'busy', user: 'c', lat: 2.2405),
+          offer(id: 'mid', user: 'd', lat: 2.25),
+        ],
+        now,
+        busy: {'c': 2},
+      );
+      expect(m.map((x) => x.offer.id), ['near', 'mid', 'far']);
+    });
+    test('a poster is not matched to their own need', () {
+      expect(matchVolunteers(need(category: NeedCategory.rescue, by: 'a'), [offer(user: 'a')], now), isEmpty);
+    });
+    test('needs for an offer: open, in range, fitting', () {
+      final list = needsForOffer(offer(caps: {Capability.medic}), [
+        need(id: 'med', category: NeedCategory.medical),
+        need(id: 'food', category: NeedCategory.food),
+        need(id: 'med-taken', category: NeedCategory.medical, status: NeedStatus.claimed),
+        need(id: 'med-far', category: NeedCategory.medical, lat: 2.40),
+      ], now);
+      expect(list.map((n) => n.id), ['med']);
+    });
+  });
+
+  group('duplicates', () {
+    List<Need> check(Need existing, {double lat = 2.24, NeedCategory c = NeedCategory.food}) =>
+        possibleDuplicates(eventId: 'e1', category: c, lat: lat, lng: 102.27, existing: [existing], now: now);
+
+    test('same kind within 50 m in the last 2 h is flagged', () {
+      expect(check(need(lat: 2.2403)), hasLength(1));
+    });
+    test('farther than 50 m is not', () {
+      expect(check(need(lat: 2.2410)), isEmpty);
+    });
+    test('another kind is not', () {
+      expect(check(need(), c: NeedCategory.water), isEmpty);
+    });
+    test('older than 2 h, or closed, is not', () {
+      expect(check(need(age: const Duration(hours: 3))), isEmpty);
+      expect(check(need(status: NeedStatus.done)), isEmpty);
+    });
+  });
+
+  group('demo data', () {
+    test('is the planned size, fictional, and round-trips through JSON', () {
+      final d = buildDemo(now);
+      expect(d.needs, hasLength(40));
+      expect(d.offers, hasLength(15));
+      expect(d.event.demo, isTrue);
+      expect(d.needs.every((n) => n.phone == null), isTrue);
+      final back = Need.fromJson(d.needs.first.toJson());
+      expect(back.toJson(), d.needs.first.toJson());
+      final o = Offer.fromJson(d.offers.first.toJson());
+      expect(o.toJson(), d.offers.first.toJson());
+    });
+    test('history never lies in the future', () {
+      final d = buildDemo(now);
+      for (final n in d.needs) {
+        for (final h in n.history) {
+          expect(h.at.isAfter(now), isFalse);
+        }
+      }
+    });
+  });
+}

@@ -1,0 +1,357 @@
+import 'package:flutter/material.dart';
+
+/// Kinds of crisis. A crisis is an [CrisisEvent]; needs and offers belong to one.
+enum CrisisType {
+  flood('Flood', Icons.water_rounded),
+  fire('Fire', Icons.local_fire_department_rounded),
+  landslide('Landslide', Icons.landslide_rounded),
+  storm('Storm', Icons.thunderstorm_rounded),
+  haze('Haze', Icons.blur_on_rounded),
+  other('Other', Icons.emergency_rounded);
+
+  const CrisisType(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+enum NeedCategory {
+  rescue('Rescue', Icons.support_rounded),
+  medical('Medical', Icons.medical_services_rounded),
+  water('Water', Icons.water_drop_rounded),
+  food('Food', Icons.restaurant_rounded),
+  shelter('Shelter', Icons.night_shelter_rounded),
+  transport('Transport', Icons.directions_car_rounded),
+  other('Other', Icons.more_horiz_rounded);
+
+  const NeedCategory(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+/// Who is at extra risk in a need.
+enum NeedFlag {
+  elderly('Elderly'),
+  disabled('Disabled'),
+  pregnant('Pregnant'),
+  child('Child'),
+  medical('Medical condition');
+
+  const NeedFlag(this.label);
+  final String label;
+}
+
+enum Capability {
+  boat('Boat', Icons.directions_boat_rounded),
+  fourByFour('4x4', Icons.directions_car_filled_rounded),
+  lorry('Lorry', Icons.local_shipping_rounded),
+  medic('Medic', Icons.medical_services_rounded),
+  cook('Cook', Icons.soup_kitchen_rounded),
+  hands('Strong hands', Icons.handyman_rounded),
+  shelter('Shelter space', Icons.house_rounded);
+
+  const Capability(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+/// open → claimed → onTheWay → done, or cancelled. Status only moves forward;
+/// a claim can be released, which sends the need back to open.
+enum NeedStatus {
+  open('Open'),
+  claimed('Claimed'),
+  onTheWay('On the way'),
+  done('Done'),
+  cancelled('Cancelled');
+
+  const NeedStatus(this.label);
+  final String label;
+
+  bool get isActive => this != done && this != cancelled;
+}
+
+T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
+  for (final v in values) {
+    if (v.name == name) return v;
+  }
+  return fallback;
+}
+
+DateTime _time(Object? ms) => DateTime.fromMillisecondsSinceEpoch((ms as num?)?.toInt() ?? 0);
+
+/// One crisis: a flood in an area, a fire, and so on.
+class CrisisEvent {
+  final String id;
+  final String name;
+  final CrisisType type;
+  final String area;
+  final double lat;
+  final double lng;
+  final DateTime startedAt;
+  final bool demo;
+
+  const CrisisEvent({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.area,
+    required this.lat,
+    required this.lng,
+    required this.startedAt,
+    this.demo = false,
+  });
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'type': type.name,
+    'area': area,
+    'lat': lat,
+    'lng': lng,
+    'startedAt': startedAt.millisecondsSinceEpoch,
+    'demo': demo,
+  };
+
+  factory CrisisEvent.fromJson(Map<String, Object?> j) => CrisisEvent(
+    id: j['id'] as String,
+    name: j['name'] as String? ?? '',
+    type: _byName(CrisisType.values, j['type'], CrisisType.other),
+    area: j['area'] as String? ?? '',
+    lat: (j['lat'] as num).toDouble(),
+    lng: (j['lng'] as num).toDouble(),
+    startedAt: _time(j['startedAt']),
+    demo: j['demo'] == true,
+  );
+}
+
+/// One step in a need's history: who changed the status, and when.
+class StatusStep {
+  final NeedStatus status;
+  final String byId;
+  final String byName;
+  final DateTime at;
+
+  const StatusStep({required this.status, required this.byId, required this.byName, required this.at});
+
+  Map<String, Object?> toJson() => {'status': status.name, 'byId': byId, 'byName': byName, 'at': at.millisecondsSinceEpoch};
+
+  factory StatusStep.fromJson(Map<String, Object?> j) => StatusStep(
+    status: _byName(NeedStatus.values, j['status'], NeedStatus.open),
+    byId: j['byId'] as String? ?? '',
+    byName: j['byName'] as String? ?? '',
+    at: _time(j['at']),
+  );
+}
+
+/// A request for help.
+class Need {
+  final String id;
+  final String eventId;
+  final NeedCategory category;
+  final int people;
+  final Set<NeedFlag> flags;
+  final double lat;
+  final double lng;
+  final String note;
+  final String? phone;
+  final NeedStatus status;
+  final String createdById;
+  final String createdByName;
+  final String? claimedById;
+  final String? claimedByName;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int version;
+  final List<StatusStep> history;
+
+  const Need({
+    required this.id,
+    required this.eventId,
+    required this.category,
+    required this.people,
+    required this.flags,
+    required this.lat,
+    required this.lng,
+    required this.note,
+    required this.phone,
+    required this.status,
+    required this.createdById,
+    required this.createdByName,
+    required this.claimedById,
+    required this.claimedByName,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    required this.history,
+  });
+
+  Need copyWith({
+    NeedStatus? status,
+    String? Function()? claimedById,
+    String? Function()? claimedByName,
+    DateTime? updatedAt,
+    int? version,
+    List<StatusStep>? history,
+  }) => Need(
+    id: id,
+    eventId: eventId,
+    category: category,
+    people: people,
+    flags: flags,
+    lat: lat,
+    lng: lng,
+    note: note,
+    phone: phone,
+    status: status ?? this.status,
+    createdById: createdById,
+    createdByName: createdByName,
+    claimedById: claimedById != null ? claimedById() : this.claimedById,
+    claimedByName: claimedByName != null ? claimedByName() : this.claimedByName,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    history: history ?? this.history,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'eventId': eventId,
+    'category': category.name,
+    'people': people,
+    'flags': [for (final f in flags) f.name],
+    'lat': lat,
+    'lng': lng,
+    'note': note,
+    'phone': phone,
+    'status': status.name,
+    'createdById': createdById,
+    'createdByName': createdByName,
+    'claimedById': claimedById,
+    'claimedByName': claimedByName,
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'updatedAt': updatedAt.millisecondsSinceEpoch,
+    'version': version,
+    'history': [for (final h in history) h.toJson()],
+  };
+
+  factory Need.fromJson(Map<String, Object?> j) => Need(
+    id: j['id'] as String,
+    eventId: j['eventId'] as String? ?? '',
+    category: _byName(NeedCategory.values, j['category'], NeedCategory.other),
+    people: (j['people'] as num?)?.toInt() ?? 1,
+    flags: {for (final f in (j['flags'] as List? ?? const [])) _byName(NeedFlag.values, f, NeedFlag.medical)},
+    lat: (j['lat'] as num).toDouble(),
+    lng: (j['lng'] as num).toDouble(),
+    note: j['note'] as String? ?? '',
+    phone: j['phone'] as String?,
+    status: _byName(NeedStatus.values, j['status'], NeedStatus.open),
+    createdById: j['createdById'] as String? ?? '',
+    createdByName: j['createdByName'] as String? ?? '',
+    claimedById: j['claimedById'] as String?,
+    claimedByName: j['claimedByName'] as String?,
+    createdAt: _time(j['createdAt']),
+    updatedAt: _time(j['updatedAt']),
+    version: (j['version'] as num?)?.toInt() ?? 1,
+    history: [for (final h in (j['history'] as List? ?? const [])) StatusStep.fromJson((h as Map).cast<String, Object?>())],
+  );
+}
+
+/// A volunteer's offer of help.
+class Offer {
+  final String id;
+  final String eventId;
+  final String userId;
+  final String name;
+  final Set<Capability> capabilities;
+  final double radiusKm;
+  final DateTime availableUntil;
+  final double lat;
+  final double lng;
+  final String note;
+  final String? phone;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int version;
+
+  const Offer({
+    required this.id,
+    required this.eventId,
+    required this.userId,
+    required this.name,
+    required this.capabilities,
+    required this.radiusKm,
+    required this.availableUntil,
+    required this.lat,
+    required this.lng,
+    required this.note,
+    required this.phone,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+  });
+
+  bool isAvailable(DateTime now) => availableUntil.isAfter(now);
+
+  Offer copyWith({DateTime? availableUntil, DateTime? updatedAt, int? version}) => Offer(
+    id: id,
+    eventId: eventId,
+    userId: userId,
+    name: name,
+    capabilities: capabilities,
+    radiusKm: radiusKm,
+    availableUntil: availableUntil ?? this.availableUntil,
+    lat: lat,
+    lng: lng,
+    note: note,
+    phone: phone,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'eventId': eventId,
+    'userId': userId,
+    'name': name,
+    'capabilities': [for (final c in capabilities) c.name],
+    'radiusKm': radiusKm,
+    'availableUntil': availableUntil.millisecondsSinceEpoch,
+    'lat': lat,
+    'lng': lng,
+    'note': note,
+    'phone': phone,
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'updatedAt': updatedAt.millisecondsSinceEpoch,
+    'version': version,
+  };
+
+  factory Offer.fromJson(Map<String, Object?> j) => Offer(
+    id: j['id'] as String,
+    eventId: j['eventId'] as String? ?? '',
+    userId: j['userId'] as String? ?? '',
+    name: j['name'] as String? ?? '',
+    capabilities: {for (final c in (j['capabilities'] as List? ?? const [])) _byName(Capability.values, c, Capability.hands)},
+    radiusKm: (j['radiusKm'] as num?)?.toDouble() ?? 5,
+    availableUntil: _time(j['availableUntil']),
+    lat: (j['lat'] as num).toDouble(),
+    lng: (j['lng'] as num).toDouble(),
+    note: j['note'] as String? ?? '',
+    phone: j['phone'] as String?,
+    createdAt: _time(j['createdAt']),
+    updatedAt: _time(j['updatedAt']),
+    version: (j['version'] as num?)?.toInt() ?? 1,
+  );
+}
+
+/// The person using this phone.
+class Profile {
+  final String id;
+  final String name;
+  final String? phone;
+
+  const Profile({required this.id, required this.name, this.phone});
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'phone': phone};
+
+  factory Profile.fromJson(Map<String, Object?> j) => Profile(id: j['id'] as String, name: j['name'] as String? ?? '', phone: j['phone'] as String?);
+}

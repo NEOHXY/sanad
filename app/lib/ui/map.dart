@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import 'theme.dart';
+
+/// OpenStreetMap base map. Tiles need a connection; with no signal the map is
+/// blank but the markers still show. TODO: cache tiles for the demo area.
+class BaseMap extends StatelessWidget {
+  final LatLng center;
+  final double zoom;
+  final List<Widget> layers;
+  final MapController? controller;
+  final bool interactive;
+  final void Function(MapCamera camera, bool hasGesture)? onMove;
+
+  const BaseMap({super.key, required this.center, this.zoom = 14, this.layers = const [], this.controller, this.interactive = true, this.onMove});
+
+  @override
+  Widget build(BuildContext context) => FlutterMap(
+    mapController: controller,
+    options: MapOptions(
+      initialCenter: center,
+      initialZoom: zoom,
+      minZoom: 4,
+      maxZoom: 18,
+      backgroundColor: const Color(0xFFE8ECEF),
+      onPositionChanged: onMove,
+      interactionOptions: InteractionOptions(flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none),
+    ),
+    children: [
+      TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'my.sanad.app'),
+      ...layers,
+      SimpleAttributionLayer.singleLink(text: '© OpenStreetMap contributors'),
+    ],
+  );
+}
+
+/// A round map pin with an icon.
+class Pin extends StatelessWidget {
+  final Color color;
+  final IconData icon;
+  final bool ring;
+  const Pin({super.key, required this.color, required this.icon, this.ring = false});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: ring ? 3 : 2),
+      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
+    ),
+    child: Icon(icon, size: 16, color: Colors.white),
+  );
+}
+
+/// The "you are here" dot.
+const meDot = DecoratedBox(
+  decoration: BoxDecoration(
+    color: K.accent,
+    shape: BoxShape.circle,
+    border: Border.fromBorderSide(BorderSide(color: Colors.white, width: 3)),
+    boxShadow: [BoxShadow(color: Color(0x550B4A8B), blurRadius: 10)],
+  ),
+);
