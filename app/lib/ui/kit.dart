@@ -9,55 +9,36 @@ import 'theme.dart';
 /// When on, screens drop blur, gradients and animation (DESIGN.md 3.3).
 final lowPower = ValueNotifier<bool>(false);
 
-/// The pale sky wash behind every main tab. Plain page colour in low-power mode.
+/// The plain white page behind every main tab.
 class SkyBackground extends StatelessWidget {
   final Widget child;
   const SkyBackground({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: lowPower,
-    builder: (context, low, _) => low
-        ? ColoredBox(color: K.surface, child: child)
-        : DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [K.skyTop, K.skyMid, K.surface],
-                stops: [0, 0.32, 0.62],
-              ),
-            ),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: RadialGradient(center: Alignment(1.1, -0.85), radius: 0.9, colors: [Color(0x40A9D2F6), Color(0x00A9D2F6)]),
-              ),
-              child: child,
-            ),
-          ),
-  );
+  Widget build(BuildContext context) => ColoredBox(color: K.surface, child: child);
 }
 
-/// Frosted white card: radius 22, hairline white edge, soft wide shadow.
+/// White card: radius 28, a faint edge and a soft wide shadow. With a
+/// [color], a flat tinted card with no shadow.
 class KCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
   final Color? borderColor;
   final VoidCallback? onTap;
-  const KCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.color, this.borderColor, this.onTap});
+  const KCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.color, this.borderColor, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final frosted = color == null;
-    final edge = borderColor ?? (frosted ? K.glassEdge : null);
+    final plain = color == null;
+    final edge = borderColor ?? (plain ? const Color(0xFFEDF0EB) : null);
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: K.rCard, boxShadow: frosted ? K.shadow : null),
+      decoration: BoxDecoration(borderRadius: K.rCard, boxShadow: plain ? K.shadow : null),
       child: Material(
-        color: color ?? K.glass,
+        color: color ?? Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: K.rCard,
-          side: edge == null ? BorderSide.none : BorderSide(color: edge),
+          side: edge == null ? BorderSide.none : BorderSide(color: edge, width: borderColor == null ? 1 : 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -92,7 +73,7 @@ class KSection extends StatelessWidget {
               children: [
                 const SizedBox(width: 4),
                 Flexible(
-                  child: Text(title, style: tt.titleSmall?.copyWith(color: K.secondary)),
+                  child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 ),
                 if (info != null) InfoButton(title: title, message: info!),
                 const Spacer(),
@@ -120,7 +101,7 @@ class SectionTitle extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: K.secondary)),
+          child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         ),
         ?trailing,
       ],
@@ -152,9 +133,9 @@ class KGroup extends StatelessWidget {
                   Flexible(
                     child: Text(title!, style: tt.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
-                  if (badge != null) ...[const SizedBox(width: 8), Pill(badge!, color: K.navy, filled: true)],
+                  if (badge != null) ...[const SizedBox(width: 8), Pill(badge!, color: K.accent, filled: true)],
                   const Spacer(),
-                  if (note != null) Text(note!, style: monoCaps()),
+                  if (note != null) Text(note!, style: metaStyle()),
                 ],
               ),
             ),
@@ -165,24 +146,24 @@ class KGroup extends StatelessWidget {
   }
 }
 
-/// Small spaced monospace capitals for labels, times and units.
-TextStyle monoCaps({Color color = K.outline, double size = 11}) =>
-    TextStyle(fontFamily: 'monospace', fontSize: size, letterSpacing: 1.2, height: 1.3, color: color);
+/// Small bold grey text for times, distances and units.
+TextStyle metaStyle({Color color = K.outline, double size = 12.5}) =>
+    TextStyle(fontFamily: K.font, fontSize: size, fontWeight: FontWeight.w700, letterSpacing: 0.1, height: 1.35, color: color);
 
-/// "350 M · 12 MIN AGO" style text.
-class MonoLine extends StatelessWidget {
+/// "350 m · 12 min ago" style text.
+class MetaLine extends StatelessWidget {
   final List<String> parts;
   final Color color;
-  const MonoLine(this.parts, {super.key, this.color = K.outline});
+  const MetaLine(this.parts, {super.key, this.color = K.outline});
   @override
   Widget build(BuildContext context) => Text(
     // Non-breaking spaces inside each part, so a line wraps only between parts.
-    parts.where((p) => p.isNotEmpty).map((p) => p.replaceAll(' ', '\u00A0')).join(' · ').toUpperCase(),
-    style: monoCaps(color: color),
+    parts.where((p) => p.isNotEmpty).map((p) => p.replaceAll(' ', '\u00A0')).join(' · '),
+    style: metaStyle(color: color),
   );
 }
 
-/// A big light number with its unit in grey ("12/40").
+/// A big bold number with its unit in grey ("12/40").
 class BigNumber extends StatelessWidget {
   final String value;
   final String? unit;
@@ -196,12 +177,12 @@ class BigNumber extends StatelessWidget {
       children: [
         TextSpan(
           text: value,
-          style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w400, letterSpacing: -1.2, color: color),
+          style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: color),
         ),
         if (unit != null)
           TextSpan(
             text: unit,
-            style: TextStyle(fontSize: size * 0.55, fontWeight: FontWeight.w400, color: K.outline),
+            style: TextStyle(fontSize: size * 0.55, fontWeight: FontWeight.w700, color: K.outline),
           ),
       ],
     ),
@@ -229,18 +210,20 @@ class StatTile extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(label.toUpperCase(), style: monoCaps())),
+            Expanded(
+              child: Text(label, style: metaStyle(color: K.onSurfaceVariant)),
+            ),
             Container(
               width: 32,
               height: 32,
-              decoration: const BoxDecoration(color: K.surfaceMid, shape: BoxShape.circle),
-              child: Icon(icon, size: 17, color: K.onSurface),
+              decoration: const BoxDecoration(color: K.accentSoft, shape: BoxShape.circle),
+              child: Icon(icon, size: 17, color: K.accentInk),
             ),
           ],
         ),
         const SizedBox(height: 8),
         BigNumber(value, unit: unit, color: valueColor),
-        if (caption != null) ...[const SizedBox(height: 4), Text(caption!.toUpperCase(), style: monoCaps(size: 10))],
+        if (caption != null) ...[const SizedBox(height: 4), Text(caption!, style: metaStyle(size: 11.5))],
       ],
     ),
   );
@@ -280,8 +263,8 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(color: filled ? color : color.withValues(alpha: 0.10), borderRadius: const BorderRadius.all(Radius.circular(99))),
+    padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(color: filled ? color : color.withValues(alpha: 0.11), borderRadius: const BorderRadius.all(Radius.circular(99))),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -291,7 +274,7 @@ class Pill extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, height: 16 / 12, color: filled ? Colors.white : color),
+            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w800, height: 16 / 12.5, color: filled ? Colors.white : color),
           ),
         ),
       ],
@@ -309,18 +292,18 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) => Pill(label, color: color, icon: icon);
 }
 
-/// An icon on a soft tint of its colour.
+/// An icon in a soft circle of its colour.
 class TintIcon extends StatelessWidget {
   final IconData icon;
   final Color color;
   final double size;
-  const TintIcon(this.icon, {super.key, this.color = K.navy, this.size = 44});
+  const TintIcon(this.icon, {super.key, this.color = K.accent, this.size = 44});
 
   @override
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(size * 0.32)),
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.11), shape: BoxShape.circle),
     child: Icon(icon, color: color, size: size * 0.5),
   );
 }
@@ -340,7 +323,7 @@ class RoundIconButton extends StatelessWidget {
     label: label,
     child: Material(
       color: Colors.white,
-      shape: CircleBorder(side: BorderSide(color: K.outlineVariant.withValues(alpha: 0.7))),
+      shape: const CircleBorder(side: BorderSide(color: K.outlineVariant)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
@@ -409,13 +392,13 @@ class PageBody extends StatelessWidget {
   );
 }
 
-/// A big light question headline.
+/// A big bold question headline.
 class Headline extends StatelessWidget {
   final String text;
   const Headline(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(top: 12, bottom: 16, start: 2),
+    padding: const EdgeInsetsDirectional.only(top: 14, bottom: 16, start: 2),
     child: Text(text, style: Theme.of(context).textTheme.headlineMedium),
   );
 }
@@ -454,7 +437,7 @@ class EmptyNote extends StatelessWidget {
   );
 }
 
-/// The Sanad mark: a navy rounded square.
+/// The Sanad mark: a green circle.
 class SanadMark extends StatelessWidget {
   final double size;
   const SanadMark({super.key, this.size = 32});
@@ -462,7 +445,7 @@ class SanadMark extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(color: K.navy, borderRadius: BorderRadius.circular(size * 0.3)),
+    decoration: const BoxDecoration(color: K.accent, shape: BoxShape.circle),
     child: Icon(Icons.volunteer_activism_rounded, color: Colors.white, size: size * 0.56),
   );
 }
@@ -477,9 +460,9 @@ class AppHeader extends StatelessWidget {
     height: 48,
     child: Row(
       children: [
-        const SanadMark(size: 28),
-        const SizedBox(width: 10),
-        Text('SANAD', style: Theme.of(context).textTheme.titleSmall?.copyWith(letterSpacing: 3.2, fontWeight: FontWeight.w600)),
+        const SanadMark(size: 30),
+        const SizedBox(width: 9),
+        Text('Sanad', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -0.4)),
         const Spacer(),
         ...actions,
       ],
@@ -487,7 +470,7 @@ class AppHeader extends StatelessWidget {
   );
 }
 
-/// "Online" / "Offline" / "Offline · 12 to share", in mono capitals.
+/// "Online" / "Offline" / "Offline · 12 to share".
 class ConnectionPill extends StatelessWidget {
   final bool? online;
   final int toShare;
@@ -503,22 +486,18 @@ class ConnectionPill extends StatelessWidget {
     return Semantics(
       label: text,
       child: Container(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: K.glass,
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: K.glassEdge),
-        ),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(color: K.surfaceMid, borderRadius: BorderRadius.circular(99)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 7,
-              height: 7,
+              width: 8,
+              height: 8,
               decoration: BoxDecoration(shape: BoxShape.circle, color: online == null ? K.outline : (on ? K.green : K.orange)),
             ),
             const SizedBox(width: 6),
-            Text(text.toUpperCase(), style: monoCaps(color: K.onSurfaceVariant, size: 10)),
+            Text(text, style: metaStyle(color: K.onSurfaceVariant, size: 12)),
           ],
         ),
       ),
@@ -547,38 +526,46 @@ class EventChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: t('Switch crisis'),
-      child: Material(
-        color: K.glass,
-        shape: StadiumBorder(side: BorderSide(color: K.outlineVariant.withValues(alpha: 0.7))),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 12, 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: const BoxDecoration(color: K.navySoft, shape: BoxShape.circle),
-                  child: Icon(e?.type.icon ?? Icons.add_rounded, size: 18, color: K.navy),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
-                      if (sub != null) Text(sub.toUpperCase(), style: monoCaps(size: 10)),
-                    ],
+      child: DecoratedBox(
+        decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(99)), boxShadow: K.shadow),
+        child: Material(
+          color: Colors.white,
+          shape: const StadiumBorder(side: BorderSide(color: Color(0xFFEDF0EB))),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 14, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: const BoxDecoration(color: K.accent, shape: BoxShape.circle),
+                    child: Icon(e?.type.icon ?? Icons.add_rounded, size: 20, color: Colors.white),
                   ),
-                ),
-                if (e?.demo ?? false) ...[const SizedBox(width: 8), Pill(t('Demo'), color: K.amber)],
-                const SizedBox(width: 4),
-                const Icon(Icons.expand_more_rounded, size: 20, color: K.onSurfaceVariant),
-              ],
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        if (sub != null) Text(sub, style: metaStyle(size: 12)),
+                      ],
+                    ),
+                  ),
+                  if (e?.demo ?? false) ...[const SizedBox(width: 8), Pill(t('Demo'), color: K.amber)],
+                  const SizedBox(width: 4),
+                  const Icon(Icons.expand_more_rounded, size: 20, color: K.onSurfaceVariant),
+                ],
+              ),
             ),
           ),
         ),

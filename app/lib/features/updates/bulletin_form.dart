@@ -86,7 +86,7 @@ class _BulletinSheetState extends State<_BulletinSheet> {
                 children: [
                   for (final c in BulletinCategory.values)
                     ChoiceChip(
-                      avatar: Icon(c.icon, size: 18, color: _category == c ? K.navy : K.onSurfaceVariant),
+                      avatar: Icon(c.icon, size: 18, color: _category == c ? K.accent : K.onSurfaceVariant),
                       label: Text(t(c.label)),
                       selected: _category == c,
                       showCheckmark: false,
@@ -130,7 +130,7 @@ class _BulletinSheetState extends State<_BulletinSheet> {
                 children: [
                   const Icon(Icons.draw_rounded, size: 16, color: K.outline),
                   const SizedBox(width: 6),
-                  Expanded(child: Text('${t('Signed as')} $signer'.toUpperCase(), style: monoCaps())),
+                  Expanded(child: Text('${t('Signed as')} $signer', style: metaStyle())),
                 ],
               ),
             ],

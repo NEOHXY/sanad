@@ -23,8 +23,8 @@ class MePage extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: K.navySoft,
-                  child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: t.titleLarge?.copyWith(color: K.navy)),
+                  backgroundColor: K.accentSoft,
+                  child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: t.titleLarge?.copyWith(color: K.accentInk, fontWeight: FontWeight.w900)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -45,7 +45,7 @@ class MePage extends StatelessWidget {
             KCard(
               child: Row(
                 children: [
-                  const Icon(Icons.handshake_outlined, color: K.navy),
+                  const Icon(Icons.handshake_outlined, color: K.accent),
                   const SizedBox(width: 12),
                   Expanded(child: Text(offer.capabilities.map((c) => c.label).join(', '), style: t.bodyLarge)),
                   TextButton(onPressed: () => store.stopOffer(offer), child: const Text('Stop')),

@@ -22,8 +22,8 @@ String agoText(DateTime at, DateTime now) {
   return t('{n} d ago', {'n': h ~/ 24});
 }
 
-/// One need in a list: a status bar on the left, the category, who is at
-/// risk, distance and time, and "I'll go" or the status on the right.
+/// One need in a list: the category in its status colour, who is at risk,
+/// distance and time, and "I'll go" or the status on the right.
 class NeedCard extends StatelessWidget {
   final Need need;
   final VoidCallback onTap;
@@ -42,47 +42,36 @@ class NeedCard extends StatelessWidget {
         : '';
     return KCard(
       onTap: onTap,
-      padding: EdgeInsets.zero,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(width: 5, color: color),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TintIcon(need.category.icon, color: closed ? K.outline : color, size: 44),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(needTitle(need), style: tt.titleMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface)),
-                          if (need.flags.isNotEmpty)
-                            Text(need.flags.map((f) => t(f.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
-                          if (need.note.isNotEmpty) Text(need.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall),
-                          const SizedBox(height: 6),
-                          MonoLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho]),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (canGo) _GoPill(need: need) else StatusChip(label: t(needStatusLabel(need, now)), icon: needStatusIcon(need, now), color: color),
-                  ],
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TintIcon(need.category.icon, color: closed ? K.outline : color, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  needTitle(need),
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: closed ? K.onSurfaceVariant : K.onSurface),
                 ),
-              ),
+                if (need.flags.isNotEmpty) Text(need.flags.map((f) => t(f.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                if (need.note.isNotEmpty) Text(need.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall),
+                const SizedBox(height: 6),
+                MetaLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho]),
+              ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          if (canGo) _GoPill(need: need) else StatusChip(label: t(needStatusLabel(need, now)), icon: needStatusIcon(need, now), color: color),
+        ],
       ),
     );
   }
 }
 
-/// Navy "I'll go" pill: claims the need in one tap.
+/// Green "I'll go" pill: claims the need in one tap.
 class _GoPill extends StatelessWidget {
   final Need need;
   const _GoPill({required this.need});
@@ -98,14 +87,14 @@ class _GoPill extends StatelessWidget {
       ),
       const SizedBox(height: 10),
       SizedBox(
-        height: 40,
+        height: 42,
         child: FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 16)),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 18)),
           onPressed: () async {
             final ok = await StoreScope.read(context).moveNeed(need, NeedStatus.claimed);
             if (context.mounted) toast(context, ok ? t('You took this. Go safely.') : t('Someone already took this.'));
           },
-          child: Text(t('I\'ll go'), style: const TextStyle(fontSize: 14)),
+          child: Text(t('I\'ll go'), style: const TextStyle(fontSize: 16)),
         ),
       ),
     ],
@@ -124,20 +113,24 @@ class OfferCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final mine = offer.userId == store.me?.id;
     return KCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TintIcon(offer.capabilities.isEmpty ? Icons.person_rounded : offer.capabilities.first.icon, size: 44),
+          TintIcon(offer.capabilities.isEmpty ? Icons.person_rounded : offer.capabilities.first.icon, color: K.accent, size: 48),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(mine ? '${offer.name} (${t('you')})' : offer.name, style: tt.titleMedium, overflow: TextOverflow.ellipsis),
+                Text(
+                  mine ? '${offer.name} (${t('you')})' : offer.name,
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  overflow: TextOverflow.ellipsis,
+                ),
                 Text(offer.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
                 const SizedBox(height: 6),
-                MonoLine([
+                MetaLine([
                   distanceLabel(store.kmTo(offer.lat, offer.lng)),
                   t('up to {n} km', {'n': offer.radiusKm.round()}),
                 ]),
@@ -221,11 +214,11 @@ class _PlaceFieldState extends State<PlaceField> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(t(_source), style: tt.bodyLarge),
-                if (_point != null) Text('${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}', style: monoCaps()),
+                if (_point != null) Text('${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}', style: metaStyle()),
               ],
             ),
           ),
-          Text(t('Change'), style: tt.labelLarge?.copyWith(color: K.blue)),
+          Text(t('Change'), style: tt.labelLarge?.copyWith(color: K.accentInk)),
         ],
       ),
     );
@@ -236,47 +229,95 @@ extension StoreDistance on AppStore {
   double kmTo(double lat, double lng) => distanceKm(originLat, originLng, lat, lng);
 }
 
-/// The segmented pill used to switch views: the chosen one is a navy pill.
+/// Filter chips to switch views, each with an optional count in a small
+/// circle. The chosen one is green. Over a map, the others turn white with a
+/// shadow so they stay readable.
 class SegmentPill<T> extends StatelessWidget {
-  final List<(T, String)> items;
+  final List<(T, String, int?)> items;
   final T value;
   final ValueChanged<T> onChanged;
-  const SegmentPill({super.key, required this.items, required this.value, required this.onChanged});
+  final bool floating;
+  const SegmentPill({super.key, required this.items, required this.value, required this.onChanged, this.floating = false});
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: K.glass,
-      borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: K.glassEdge),
-    ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: Clip.none,
     child: Row(
       children: [
-        for (final (v, label) in items)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: v == value,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(99),
-                onTap: () => onChanged(v),
-                child: AnimatedContainer(
-                  duration: K.fast,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: v == value ? K.navy : Colors.transparent, borderRadius: BorderRadius.circular(99)),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500, color: v == value ? Colors.white : K.onSurfaceVariant),
-                  ),
-                ),
-              ),
-            ),
-          ),
+        for (final (i, (v, label, count)) in items.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          _FilterChip(label: label, count: count, selected: v == value, floating: floating, onTap: () => onChanged(v)),
+        ],
       ],
     ),
   );
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final int? count;
+  final bool selected;
+  final bool floating;
+  final VoidCallback onTap;
+  const _FilterChip({required this.label, required this.count, required this.selected, required this.floating, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : K.onSurface;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: count == null ? label : '$label $count',
+      child: AnimatedContainer(
+        duration: K.fast,
+        curve: K.curve,
+        decoration: BoxDecoration(
+          color: selected ? K.accent : (floating ? Colors.white : K.surfaceMid),
+          borderRadius: BorderRadius.circular(99),
+          boxShadow: floating ? K.shadow : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(99),
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(18, 6, count == null ? 18 : 6, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      label,
+                      style: TextStyle(fontFamily: K.font, fontSize: 15.5, fontWeight: FontWeight.w800, color: fg),
+                    ),
+                  ),
+                  if (count != null) ...[
+                    const SizedBox(width: 8),
+                    ExcludeSemantics(
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 30),
+                        height: 30,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: selected ? Colors.white : (floating ? K.surfaceMid : Colors.white),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          '$count',
+                          style: TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w900, color: selected ? K.accentInk : K.onSurface),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

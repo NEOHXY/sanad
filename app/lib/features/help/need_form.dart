@@ -122,7 +122,7 @@ class _NeedSheetState extends State<NeedSheet> {
                           Text(needTitle(d), style: Theme.of(c).textTheme.titleMedium),
                           if (d.note.isNotEmpty) Text(d.note, maxLines: 2, overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 4),
-                          MonoLine([
+                          MetaLine([
                             distanceLabel(distanceKm(_place!.latitude, _place!.longitude, d.lat, d.lng)),
                             agoText(d.createdAt, store.now()),
                             t(d.status.label),
@@ -181,7 +181,7 @@ class _NeedSheetState extends State<NeedSheet> {
               child: Column(
                 children: [
                   BigNumber('$_people', size: 48),
-                  Text((_people == 1 ? t('person') : t('people')).toUpperCase(), style: monoCaps()),
+                  Text(_people == 1 ? t('person') : t('people'), style: metaStyle()),
                 ],
               ),
             ),
@@ -242,7 +242,7 @@ class _NeedSheetState extends State<NeedSheet> {
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           width: i == _step ? 20 : 7,
                           height: 7,
-                          decoration: BoxDecoration(color: i <= _step ? K.navy : K.surfaceHigh, borderRadius: BorderRadius.circular(99)),
+                          decoration: BoxDecoration(color: i <= _step ? K.accent : K.surfaceHigh, borderRadius: BorderRadius.circular(99)),
                         ),
                     ],
                   ),
@@ -293,8 +293,8 @@ class _BigChip extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? K.navySoft : Colors.white,
-      shape: StadiumBorder(side: BorderSide(color: selected ? K.navy : K.outlineVariant)),
+      color: selected ? K.accentSoft : Colors.white,
+      shape: StadiumBorder(side: BorderSide(color: selected ? K.accent : K.outlineVariant)),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -304,10 +304,10 @@ class _BigChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, color: selected ? K.navy : K.onSurfaceVariant), const SizedBox(width: 10)],
+              if (icon != null) ...[Icon(icon, color: selected ? K.accent : K.onSurfaceVariant), const SizedBox(width: 10)],
               Text(
                 label,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w500, color: selected ? K.navy : K.onSurface),
+                style: TextStyle(fontFamily: K.font, fontSize: 16, fontWeight: FontWeight.w800, color: selected ? K.accentInk : K.onSurface),
               ),
             ],
           ),

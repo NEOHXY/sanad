@@ -54,7 +54,7 @@ class _LocationPickerState extends State<LocationPicker> {
           child: FloatingActionButton.small(
             heroTag: 'gps',
             backgroundColor: Colors.white,
-            foregroundColor: K.navy,
+            foregroundColor: K.accent,
             onPressed: _gps,
             child: const Icon(Icons.my_location),
           ),

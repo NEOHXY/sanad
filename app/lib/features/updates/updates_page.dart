@@ -110,7 +110,7 @@ class _BulletinCardState extends State<BulletinCard> {
     final expired = b.isExpired(now);
     final bad = trust != null && !trust.ok;
     final text = Theme.of(context).textTheme;
-    final color = bad ? K.red : (expired ? K.outline : K.navy);
+    final color = bad ? K.red : (expired ? K.outline : K.accent);
 
     final card = KCard(
       borderColor: bad ? K.red.withValues(alpha: 0.45) : null,
@@ -138,7 +138,7 @@ class _BulletinCardState extends State<BulletinCard> {
                       style: text.bodyMedium?.copyWith(color: K.onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
-                    MonoLine([if (b.area.isNotEmpty) b.area, agoText(b.createdAt, now), expiryText(b, now)]),
+                    MetaLine([if (b.area.isNotEmpty) b.area, agoText(b.createdAt, now), expiryText(b, now)]),
                   ],
                 ),
               ),
@@ -202,7 +202,7 @@ class TrustLine extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: color),
+                  style: TextStyle(fontFamily: K.font, fontSize: 13, fontWeight: FontWeight.w600, color: color),
                 ),
               ),
               const SizedBox(width: 2),

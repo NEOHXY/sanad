@@ -68,30 +68,40 @@ class _HelpPageState extends State<HelpPage> {
     }
 
     final open = store.eventNeeds.where((n) => n.status == NeedStatus.open).length;
+    Widget chips({bool floating = false}) => SegmentPill<_View>(
+      items: [(_View.needs, t('Needs'), open), (_View.helpers, t('Helpers'), store.activeOffers.length), (_View.map, t('Map'), null)],
+      value: _view,
+      floating: floating,
+      onChanged: (v) => setState(() => _view = v),
+    );
     final header = [
       const TopBar(),
       Headline(needHelp ? t('What do you need?') : t('Who needs help?')),
       if (needHelp) const _AskHero() else const _HelperHero(),
-      const SizedBox(height: 16),
-      SegmentPill<_View>(
-        items: [(_View.needs, '${t('Needs')} $open'), (_View.helpers, '${t('Helpers')} ${store.activeOffers.length}'), (_View.map, t('Map'))],
-        value: _view,
-        onChanged: (v) => setState(() => _view = v),
-      ),
+      const SizedBox(height: 22),
+      chips(),
     ];
 
+    // The map fills the screen; the crisis chip and the view chips float on it.
     if (_view == _View.map) {
-      return SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header.first, const SizedBox(height: 12), header.last]),
+      return Stack(
+        children: [
+          Positioned.fill(child: _BoardMap(onOpen: _open)),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  EventChip(event: event, now: store.now(), onTap: () => showEventSheet(context)),
+                  const SizedBox(height: 12),
+                  chips(floating: true),
+                ],
+              ),
             ),
-            Expanded(child: _BoardMap(onOpen: _open)),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
@@ -159,7 +169,7 @@ class _AskHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Material(
-            color: K.red.withValues(alpha: 0.10),
+            color: K.red.withValues(alpha: 0.09),
             shape: const StadiumBorder(),
             child: InkWell(
               customBorder: const StadiumBorder(),
@@ -173,7 +183,7 @@ class _AskHero extends StatelessWidget {
                     const SizedBox(width: 10),
                     Text(
                       t('Post a need'),
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 17, fontWeight: FontWeight.w600, color: K.red),
+                      style: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w800, color: K.red),
                     ),
                   ],
                 ),
@@ -238,7 +248,7 @@ class _HelperHero extends StatelessWidget {
                       Text(t('You are helping'), style: tt.titleMedium),
                       Text(o.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
                       const SizedBox(height: 4),
-                      MonoLine([
+                      MetaLine([
                         t('until {time}', {'time': TimeOfDay.fromDateTime(o.availableUntil).format(context)}),
                       ]),
                     ],
@@ -281,7 +291,7 @@ class _BoardMap extends StatelessWidget {
                     point: LatLng(o.lat, o.lng),
                     width: 26,
                     height: 26,
-                    child: Pin(color: K.navy, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
+                    child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
                   ),
                 for (final n in needs)
                   () {
@@ -308,9 +318,9 @@ class _BoardMap extends StatelessWidget {
         PositionedDirectional(
           start: 12,
           end: 12,
-          bottom: 104,
+          bottom: 118,
           child: KCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Wrap(
               spacing: 14,
               runSpacing: 6,
@@ -318,7 +328,7 @@ class _BoardMap extends StatelessWidget {
                 for (final (color, icon, label) in [
                   for (final u in Urgency.values) (urgencyColor(u), urgencyIcon(u), urgencyLabel(u)),
                   (K.blue, Icons.directions_run_rounded, 'Taken'),
-                  (K.navy, Icons.person_rounded, 'Helper'),
+                  (K.accent, Icons.person_rounded, 'Helper'),
                 ])
                   Row(
                     mainAxisSize: MainAxisSize.min,

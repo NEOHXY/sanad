@@ -26,10 +26,10 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
             for (final e in store.sortedEvents)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(e.type.icon, color: e.id == store.eventId ? K.navy : K.onSurfaceVariant),
+                leading: Icon(e.type.icon, color: e.id == store.eventId ? K.accent : K.onSurfaceVariant),
                 title: Text(e.name),
                 subtitle: Text([t(e.type.label), if (e.area.isNotEmpty) e.area].join(' · ')),
-                trailing: e.id == store.eventId ? const Icon(Icons.check, color: K.navy) : null,
+                trailing: e.id == store.eventId ? const Icon(Icons.check, color: K.accent) : null,
                 onTap: () {
                   store.selectEvent(e.id);
                   Navigator.pop(c);
@@ -88,7 +88,7 @@ class _EventFormState extends State<EventForm> {
         for (final g in CrisisGroup.values) ...[
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 4, bottom: 8),
-            child: Text(t(g.label).toUpperCase(), style: monoCaps()),
+            child: Text(t(g.label), style: metaStyle(color: K.onSurfaceVariant)),
           ),
           Wrap(
             spacing: 8,
@@ -96,7 +96,7 @@ class _EventFormState extends State<EventForm> {
             children: [
               for (final c in CrisisType.values.where((x) => x.group == g))
                 ChoiceChip(
-                  avatar: Icon(c.icon, size: 18, color: _type == c ? K.navy : K.onSurfaceVariant),
+                  avatar: Icon(c.icon, size: 18, color: _type == c ? K.accent : K.onSurfaceVariant),
                   label: Text(t(c.label)),
                   selected: _type == c,
                   showCheckmark: false,

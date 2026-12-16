@@ -67,7 +67,7 @@ class _OfferFormState extends State<OfferForm> {
             children: [
               for (final c in Capability.values)
                 FilterChip(
-                  avatar: Icon(c.icon, size: 18, color: _caps.contains(c) ? K.navy : K.onSurfaceVariant),
+                  avatar: Icon(c.icon, size: 18, color: _caps.contains(c) ? K.accent : K.onSurfaceVariant),
                   label: Text(t(c.label)),
                   selected: _caps.contains(c),
                   showCheckmark: false,

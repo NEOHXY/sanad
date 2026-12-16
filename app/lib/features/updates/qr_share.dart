@@ -84,7 +84,7 @@ class _QrSharePageState extends State<QrSharePage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                if (n > 1) ...[Text('${_i + 1} / $n', style: monoCaps(color: K.onSurfaceVariant, size: 13)), const SizedBox(height: 8)],
+                if (n > 1) ...[Text('${_i + 1} / $n', style: metaStyle(color: K.onSurfaceVariant, size: 13)), const SizedBox(height: 8)],
                 Text(
                   n > 1 ? t('Keep scanning until all {n} are in.', {'n': n}) : t('Scan with Sanad on another phone. No signal needed.'),
                   textAlign: TextAlign.center,
@@ -102,7 +102,7 @@ class _QrSharePageState extends State<QrSharePage> {
                         Expanded(
                           child: Text(
                             widget.warning!,
-                            style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, color: K.red),
+                            style: const TextStyle(fontFamily: K.font, fontWeight: FontWeight.w600, color: K.red),
                           ),
                         ),
                       ],

@@ -4,36 +4,37 @@ import 'package:flutter/services.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
 
-/// Design tokens from DESIGN.md (carried over from AWASBOT): a calm grey-white
-/// page, one navy accent, and status colours as the only other strong colour.
+/// Design tokens. The look follows the user's reference shots (2026-12-16):
+/// a white page, one bright green for the main action, a rounded bold type,
+/// big soft cards, and status colours as the only other strong colour.
 class K {
-  static const surface = Color(0xFFF3F5F7);
-  static const surfaceLow = Color(0xFFF1F3F6);
-  static const surfaceMid = Color(0xFFEBEEF2);
-  static const surfaceHigh = Color(0xFFE3E7EC);
-  static const surfaceHighest = Color(0xFFDADFE5);
-  static const onSurface = Color(0xFF111418);
-  static const onSurfaceVariant = Color(0xFF59606A);
-  static const secondary = Color(0xFF6B717B);
-  static const outline = Color(0xFF8C929B);
-  static const outlineVariant = Color(0xFFDADEE3);
-  static const inverseSurface = Color(0xFF1C2026);
+  static const surface = Colors.white;
+  static const surfaceLow = Color(0xFFF7F8F6);
+  static const surfaceMid = Color(0xFFF1F3EF);
+  static const surfaceHigh = Color(0xFFE8EBE6);
+  static const surfaceHighest = Color(0xFFDDE1DA);
+  static const onSurface = Color(0xFF151A14);
+  static const onSurfaceVariant = Color(0xFF5B6359);
+  static const secondary = Color(0xFF6E766C);
+  static const outline = Color(0xFF8F978D);
+  static const outlineVariant = Color(0xFFE3E7E1);
+  static const inverseSurface = Color(0xFF1B2119);
 
   /// The accent: filled buttons, the selected tab, switches, the logo.
-  static const navy = Color(0xFF0B4A8B);
-  static const navySoft = Color(0xFFE3EDF8);
+  /// White text on it passes contrast for large bold text only (3.5:1), so
+  /// button labels stay 16 px or more and extra bold.
+  static const accent = Color(0xFF3E9C2B);
 
-  /// Links, counts, progress, and "claimed / on the way".
+  /// Green for text and small icons on white (5.4:1).
+  static const accentInk = Color(0xFF2A7A24);
+  static const accentSoft = Color(0xFFEAF5E3);
+
+  /// "Claimed / on the way".
   static const blue = Color(0xFF1D56C4);
 
-  static const skyTop = Color(0xFFD3E6FB);
-  static const skyMid = Color(0xFFE8F2FD);
-  static const glass = Color(0xE6FFFFFF);
-  static const glassEdge = Color(0xB3FFFFFF);
-
-  static const night = Color(0xFF0B1220);
-  static const nightCard = Color(0xFF131C2E);
-  static const nightLine = Color(0xFF26334D);
+  static const night = Color(0xFF0E140D);
+  static const nightCard = Color(0xFF182016);
+  static const nightLine = Color(0xFF2B3628);
 
   // Status colours only.
   static const red = Color(0xFFDC2626);
@@ -44,11 +45,16 @@ class K {
   static const error = Color(0xFFBA1A1A);
   static const errorContainer = Color(0xFFFFDAD6);
 
-  static const r8 = BorderRadius.all(Radius.circular(8));
-  static const r12 = BorderRadius.all(Radius.circular(12));
-  static const r16 = BorderRadius.all(Radius.circular(16));
-  static const rCard = BorderRadius.all(Radius.circular(22));
-  static const shadow = [BoxShadow(color: Color(0x0D111418), blurRadius: 24, offset: Offset(0, 8))];
+  static const font = 'Nunito';
+
+  static const r8 = BorderRadius.all(Radius.circular(10));
+  static const r12 = BorderRadius.all(Radius.circular(14));
+  static const r16 = BorderRadius.all(Radius.circular(18));
+  static const rCard = BorderRadius.all(Radius.circular(28));
+  static const shadow = [
+    BoxShadow(color: Color(0x0F151A14), blurRadius: 28, offset: Offset(0, 10)),
+    BoxShadow(color: Color(0x08151A14), blurRadius: 4, offset: Offset(0, 1)),
+  ];
 
   static const fast = Duration(milliseconds: 220);
   static const medium = Duration(milliseconds: 380);
@@ -105,10 +111,10 @@ Color statusColor(NeedStatus s) => switch (s) {
 ThemeData buildTheme() {
   const scheme = ColorScheme(
     brightness: Brightness.light,
-    primary: K.navy,
+    primary: K.accent,
     onPrimary: Colors.white,
-    primaryContainer: K.navySoft,
-    onPrimaryContainer: K.navy,
+    primaryContainer: K.accentSoft,
+    onPrimaryContainer: K.accentInk,
     secondary: K.secondary,
     onSecondary: Colors.white,
     secondaryContainer: K.surfaceMid,
@@ -128,27 +134,27 @@ ThemeData buildTheme() {
     outline: K.outline,
     outlineVariant: K.outlineVariant,
     inverseSurface: K.inverseSurface,
-    onInverseSurface: Color(0xFFEAF1FF),
+    onInverseSurface: Color(0xFFEFF5EC),
     surfaceTint: Colors.transparent,
   );
-  final base = ThemeData(useMaterial3: true, fontFamily: 'Inter', colorScheme: scheme);
+  final base = ThemeData(useMaterial3: true, fontFamily: K.font, colorScheme: scheme);
   final t = base.textTheme;
-  final hairline = BorderSide(color: K.outlineVariant.withValues(alpha: 0.7));
+  const hairline = BorderSide(color: K.outlineVariant);
   return base.copyWith(
     scaffoldBackgroundColor: K.surface,
     textTheme: t.copyWith(
-      displaySmall: t.displaySmall?.copyWith(fontSize: 36, height: 44 / 36, fontWeight: FontWeight.w400, letterSpacing: -1.2),
-      headlineMedium: t.headlineMedium?.copyWith(fontSize: 30, height: 36 / 30, fontWeight: FontWeight.w400, letterSpacing: -0.9),
-      headlineSmall: t.headlineSmall?.copyWith(fontSize: 24, height: 30 / 24, fontWeight: FontWeight.w400, letterSpacing: -0.5),
-      titleLarge: t.titleLarge?.copyWith(fontSize: 19, height: 24 / 19, fontWeight: FontWeight.w500, letterSpacing: -0.2),
-      titleMedium: t.titleMedium?.copyWith(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w500),
-      titleSmall: t.titleSmall?.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500),
-      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15, height: 22 / 15),
-      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14, height: 20 / 14),
-      bodySmall: t.bodySmall?.copyWith(fontSize: 13, height: 18 / 13, color: K.onSurfaceVariant),
-      labelLarge: t.labelLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
-      labelMedium: t.labelMedium?.copyWith(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500),
-      labelSmall: t.labelSmall?.copyWith(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w500, letterSpacing: 0.2),
+      displaySmall: t.displaySmall?.copyWith(fontSize: 36, height: 42 / 36, fontWeight: FontWeight.w800, letterSpacing: -0.9),
+      headlineMedium: t.headlineMedium?.copyWith(fontSize: 30, height: 35 / 30, fontWeight: FontWeight.w800, letterSpacing: -0.7),
+      headlineSmall: t.headlineSmall?.copyWith(fontSize: 24, height: 29 / 24, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+      titleLarge: t.titleLarge?.copyWith(fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w800, letterSpacing: -0.2),
+      titleMedium: t.titleMedium?.copyWith(fontSize: 16.5, height: 22 / 16.5, fontWeight: FontWeight.w700),
+      titleSmall: t.titleSmall?.copyWith(fontSize: 14.5, height: 20 / 14.5, fontWeight: FontWeight.w700),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15.5, height: 23 / 15.5),
+      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14.5, height: 21 / 14.5),
+      bodySmall: t.bodySmall?.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: K.onSurfaceVariant),
+      labelLarge: t.labelLarge?.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
+      labelMedium: t.labelMedium?.copyWith(fontSize: 12.5, height: 16 / 12.5, fontWeight: FontWeight.w700),
+      labelSmall: t.labelSmall?.copyWith(fontSize: 11.5, height: 14 / 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.1),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()}),
     appBarTheme: const AppBarTheme(
@@ -158,7 +164,7 @@ ThemeData buildTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w500, letterSpacing: -0.3, color: K.onSurface),
+      titleTextStyle: TextStyle(fontFamily: K.font, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.2, color: K.onSurface),
     ),
     cardTheme: const CardThemeData(
       elevation: 0,
@@ -168,79 +174,88 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: K.navy,
+        backgroundColor: K.accent,
         foregroundColor: Colors.white,
         disabledBackgroundColor: K.surfaceHigh,
         disabledForegroundColor: K.outline,
-        minimumSize: const Size(0, 54),
-        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w500),
+        minimumSize: const Size(0, 58),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        iconSize: 22,
+        textStyle: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w800),
         shape: const StadiumBorder(),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 50),
+        minimumSize: const Size(0, 52),
         backgroundColor: Colors.white,
         foregroundColor: K.onSurface,
         side: hairline,
-        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500),
+        textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w700),
         shape: const StadiumBorder(),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: K.blue,
-        textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500),
+        foregroundColor: K.accentInk,
+        textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w700),
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
       shape: const StadiumBorder(),
-      // A navy edge on the selected chip, so the choice is clear at a glance.
-      side: WidgetStateBorderSide.resolveWith((states) => states.contains(WidgetState.selected) ? const BorderSide(color: K.navy, width: 1.5) : hairline),
+      // A green edge and tint on the selected chip, so the choice is clear at a glance.
+      side: WidgetStateBorderSide.resolveWith((states) => states.contains(WidgetState.selected) ? const BorderSide(color: K.accent, width: 1.6) : hairline),
       backgroundColor: Colors.white,
-      selectedColor: K.navySoft,
-      labelStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500, color: K.onSurface),
+      selectedColor: K.accentSoft,
+      checkmarkColor: K.accentInk,
+      labelStyle: const TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w700, color: K.onSurface),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     ),
-    inputDecorationTheme: InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: K.r16, borderSide: hairline),
-      enabledBorder: OutlineInputBorder(borderRadius: K.r16, borderSide: hairline),
-      focusedBorder: const OutlineInputBorder(
+    inputDecorationTheme: const InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: K.r16, borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: K.r16, borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(
         borderRadius: K.r16,
-        borderSide: BorderSide(color: K.onSurface, width: 1.2),
+        borderSide: BorderSide(color: K.accent, width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: K.r16,
-        borderSide: BorderSide(color: K.error.withValues(alpha: 0.5)),
+        borderSide: BorderSide(color: K.error),
       ),
-      focusedErrorBorder: const OutlineInputBorder(
+      focusedErrorBorder: OutlineInputBorder(
         borderRadius: K.r16,
-        borderSide: BorderSide(color: K.error, width: 1.5),
+        borderSide: BorderSide(color: K.error, width: 1.6),
       ),
       filled: true,
-      fillColor: Colors.white,
-      hintStyle: const TextStyle(color: K.outline),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      fillColor: K.surfaceMid,
+      hintStyle: TextStyle(color: K.outline, fontWeight: FontWeight.w600),
+      contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 17),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      dragHandleColor: K.surfaceHighest,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(36))),
     ),
     dialogTheme: const DialogThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(24))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28))),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: K.inverseSurface, shape: StadiumBorder()),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: K.blue, linearTrackColor: K.surfaceHigh),
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: K.inverseSurface,
+      contentTextStyle: TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
+      shape: StadiumBorder(),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: K.accent, linearTrackColor: K.surfaceHigh),
     switchTheme: SwitchThemeData(
       thumbColor: const WidgetStatePropertyAll(Colors.white),
-      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? K.navy : K.outlineVariant),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? K.accent : K.surfaceHighest),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
-    sliderTheme: const SliderThemeData(activeTrackColor: K.navy, thumbColor: K.navy, inactiveTrackColor: K.surfaceHigh),
-    dividerTheme: DividerThemeData(color: K.outlineVariant.withValues(alpha: 0.5), space: 1),
+    sliderTheme: const SliderThemeData(activeTrackColor: K.accent, thumbColor: K.accent, inactiveTrackColor: K.surfaceHigh),
+    dividerTheme: const DividerThemeData(color: K.surfaceHigh, space: 1),
   );
 }

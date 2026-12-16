@@ -28,7 +28,7 @@ class _KeySheet extends StatelessWidget {
         ? const SizedBox.shrink()
         : FutureBuilder<String>(
             future: fingerprint(root),
-            builder: (_, snap) => Text('${t('Crisis key')} ${snap.data ?? '…'}'.toUpperCase(), style: monoCaps(color: K.onSurfaceVariant)),
+            builder: (_, snap) => Text('${t('Crisis key')} ${snap.data ?? '…'}', style: metaStyle(color: K.onSurfaceVariant)),
           );
 
     final List<Widget> body;
@@ -87,8 +87,8 @@ class _KeySheet extends StatelessWidget {
         Text(c.org, style: text.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
         const SizedBox(height: 8),
         Text(
-          t('Valid until {date}', {'date': MaterialLocalizations.of(context).formatMediumDate(c.expiresAt)}).toUpperCase(),
-          style: monoCaps(color: K.onSurfaceVariant),
+          t('Valid until {date}', {'date': MaterialLocalizations.of(context).formatMediumDate(c.expiresAt)}),
+          style: metaStyle(color: K.onSurfaceVariant),
         ),
         const SizedBox(height: 4),
         fp,

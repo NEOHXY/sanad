@@ -99,7 +99,8 @@ class _HomeShellState extends State<HomeShell> {
   );
 }
 
-/// The floating frosted pill bar: four tabs as icons and a red SOS.
+/// The floating pill bar: four tabs with labels, and a round red SOS
+/// button beside it.
 class PillNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
@@ -114,56 +115,37 @@ class PillNav extends StatelessWidget {
     (Icons.person_outline_rounded, Icons.person_rounded, 'Me'),
   ];
 
+  static const _lift = [
+    BoxShadow(color: Color(0x1C151A14), blurRadius: 32, spreadRadius: 1, offset: Offset(0, 12)),
+    BoxShadow(color: Color(0x0D151A14), blurRadius: 6, offset: Offset(0, 2)),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final low = lowPower.value;
     final bar = Container(
-      height: 64,
-      padding: const EdgeInsets.all(8),
+      height: 70,
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: low ? Colors.white : null,
-        gradient: low
-            ? null
-            : LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.white.withValues(alpha: 0.78), Colors.white.withValues(alpha: 0.55)],
-              ),
+        color: Colors.white.withValues(alpha: low ? 1 : 0.9),
         borderRadius: const BorderRadius.all(Radius.circular(36)),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.2),
+        border: Border.all(color: const Color(0xFFEDF0EB)),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           for (final (i, it) in _items.indexed)
-            _NavItem(
-              icon: i == index ? it.$2 : it.$1,
-              label: t(it.$3),
-              selected: i == index,
-              dot: dots.contains(i),
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap(i);
-              },
-            ),
-          Semantics(
-            button: true,
-            label: t('SOS, emergency help'),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(24),
-              onTap: onSos,
-              child: SizedBox(
-                width: 60,
-                height: 48,
-                child: Center(
-                  child: Text(
-                    'SOS',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 1, color: K.red),
-                  ),
-                ),
+            Expanded(
+              child: _NavItem(
+                icon: i == index ? it.$2 : it.$1,
+                label: t(it.$3),
+                selected: i == index,
+                dot: dots.contains(i),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onTap(i);
+                },
               ),
             ),
-          ),
         ],
       ),
     );
@@ -171,19 +153,47 @@ class PillNav extends StatelessWidget {
       top: false,
       minimum: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(36)),
-            boxShadow: [
-              BoxShadow(color: Color(0x14111418), blurRadius: 40, spreadRadius: 2, offset: Offset(0, 14)),
-              BoxShadow(color: Color(0x0A111418), blurRadius: 6, offset: Offset(0, 2)),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.all(Radius.circular(36)),
-            child: low ? bar : BackdropFilter(filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24), child: bar),
-          ),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: DecoratedBox(
+                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(36)), boxShadow: _lift),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.all(Radius.circular(36)),
+                  child: low ? bar : BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: bar),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Semantics(
+              button: true,
+              label: t('SOS, emergency help'),
+              child: Material(
+                color: K.red,
+                shape: const CircleBorder(side: BorderSide(color: Colors.white, width: 3)),
+                elevation: 0,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onSos,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: _lift),
+                    child: SizedBox.square(
+                      dimension: 66,
+                      child: Center(
+                        child: ExcludeSemantics(
+                          child: Text(
+                            'SOS',
+                            style: TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -204,28 +214,58 @@ class _NavItem extends StatelessWidget {
     selected: selected,
     label: label,
     child: InkWell(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(30),
       onTap: onTap,
       child: AnimatedContainer(
         duration: K.fast,
         curve: K.curve,
-        width: 60,
-        height: 48,
-        decoration: BoxDecoration(color: selected ? K.navy : Colors.transparent, borderRadius: BorderRadius.circular(24)),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(icon, color: selected ? Colors.white : K.secondary, size: 24),
-            if (dot)
-              const PositionedDirectional(
-                top: 10,
-                end: 16,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: K.red, shape: BoxShape.circle),
-                  child: SizedBox(width: 8, height: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 1),
+        decoration: BoxDecoration(color: selected ? K.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(30)),
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedContainer(
+                    duration: K.fast,
+                    curve: K.curve,
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(color: selected ? K.accent : Colors.transparent, shape: BoxShape.circle),
+                    child: Icon(icon, color: selected ? Colors.white : K.secondary, size: selected ? 19 : 24),
+                  ),
+                  if (dot)
+                    const PositionedDirectional(
+                      top: -1,
+                      end: -2,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: K.red,
+                          shape: BoxShape.circle,
+                          border: Border.fromBorderSide(BorderSide(color: Colors.white, width: 2)),
+                        ),
+                        child: SizedBox(width: 11, height: 11),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.fade,
+                softWrap: false,
+                style: TextStyle(
+                  fontFamily: K.font,
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                  color: selected ? K.accentInk : K.secondary,
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

@@ -88,7 +88,7 @@ class _VerifySheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       ok ? t('Checked on this phone. No internet needed.') : t('Unverified — do not forward'),
-                      style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, color: ok ? K.green : K.red),
+                      style: TextStyle(fontFamily: K.font, fontWeight: FontWeight.w600, color: ok ? K.green : K.red),
                     ),
                   ),
                 ],
@@ -193,7 +193,7 @@ class _Node extends StatelessWidget {
                       future: fingerprint(fingerprintOf!),
                       builder: (_, snap) => Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text('${t('Crisis key')} ${snap.data ?? '…'}'.toUpperCase(), style: monoCaps(color: K.onSurfaceVariant)),
+                        child: Text('${t('Crisis key')} ${snap.data ?? '…'}', style: metaStyle(color: K.onSurfaceVariant)),
                       ),
                     ),
                 ],

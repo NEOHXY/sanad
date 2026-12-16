@@ -53,7 +53,7 @@ class _WelcomePageState extends State<WelcomePage> {
                   const SizedBox(height: 40),
                   _RoleCard(icon: Icons.front_hand_rounded, color: K.red, title: t('I need help'), onTap: () => setState(() => _role = Role.needHelp)),
                   const SizedBox(height: 12),
-                  _RoleCard(icon: Icons.volunteer_activism_rounded, color: K.navy, title: t('I can help'), onTap: () => setState(() => _role = Role.canHelp)),
+                  _RoleCard(icon: Icons.volunteer_activism_rounded, color: K.accent, title: t('I can help'), onTap: () => setState(() => _role = Role.canHelp)),
                   const SizedBox(height: 16),
                   Text(t('You can change this later.'), textAlign: TextAlign.center, style: tt.bodySmall),
                 ] else ...[
@@ -132,7 +132,7 @@ class LanguageButton extends StatelessWidget {
               for (final l in Lang.values)
                 ListTile(
                   title: Text(l.label),
-                  trailing: l == lang ? const Icon(Icons.check_rounded, color: K.navy) : null,
+                  trailing: l == lang ? const Icon(Icons.check_rounded, color: K.accent) : null,
                   onTap: () {
                     s.setLang(l);
                     Navigator.pop(context);
