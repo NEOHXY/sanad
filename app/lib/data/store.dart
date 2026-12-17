@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:uuid/uuid.dart';
 
+import '../ai/gemini.dart';
+import '../ai/need_reader.dart';
 import '../domain/bulletins.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
@@ -93,6 +95,8 @@ class AppStore extends ChangeNotifier {
     final l = await _db.getKv('lang');
     lang = Lang.values.firstWhere((x) => x.name == l, orElse: () => Lang.en);
     lowPower.value = await _db.getKv('lowPower') == '1';
+    aiOn = await _db.getKv('aiOn') == '1';
+    _myKey = await _db.getKv('aiKey') ?? '';
     eventId = await _db.getKv('eventId');
     if (eventId == null || !events.containsKey(eventId)) {
       eventId = events.isEmpty ? null : sortedEvents.first.id;
@@ -182,6 +186,74 @@ class AppStore extends ChangeNotifier {
     lowPower.value = on;
     await _db.setKv('lowPower', on ? '1' : '0');
     notifyListeners();
+  }
+
+  // ------------------------------------------------------------ AI
+
+  /// Gemini is off until the person turns it on. With it off, nothing leaves
+  /// the phone and the rules still read typed requests.
+  bool aiOn = false;
+
+  /// A key pasted on this phone. It stays in the local database only.
+  String _myKey = '';
+  bool get hasMyKey => _myKey.isNotEmpty;
+  bool get hasBuildKey => geminiBuildKey.isNotEmpty;
+  String get _aiKey => hasMyKey ? _myKey : geminiBuildKey;
+
+  /// Why Gemini can't be asked now (English, for t()), or null when it can.
+  String? get noAiReason {
+    if (!aiOn) return 'AI is off';
+    if (_aiKey.isEmpty) return 'No key';
+    if (online == false) return 'No signal';
+    return null;
+  }
+
+  Gemini? get _gemini => noAiReason == null ? Gemini(_aiKey) : null;
+
+  Future<void> setAiOn(bool on) async {
+    aiOn = on;
+    await _db.setKv('aiOn', on ? '1' : '0');
+    notifyListeners();
+  }
+
+  Future<void> setAiKey(String key) async {
+    _myKey = key.trim();
+    await _db.setKv('aiKey', _myKey);
+    summary = null;
+    notifyListeners();
+  }
+
+  /// Reads a typed request: the rules first, then Gemini when it is on.
+  Future<ReadResult> readNeedText(String text) {
+    final g = _gemini;
+    return readNeed(text, ai: g == null ? null : GeminiParser(g), noAi: noAiReason);
+  }
+
+  /// The last summary of verified updates, kept until the app closes.
+  UpdateSummary? summary;
+  bool summing = false;
+  String? summaryError;
+
+  /// Sums up the verified, unexpired updates of this crisis with Gemini.
+  Future<void> sumUpUpdates() async {
+    final g = _gemini;
+    final list = shareableBulletins;
+    if (g == null || list.isEmpty || summing) return;
+    summing = true;
+    summaryError = null;
+    notifyListeners();
+    try {
+      final lines = await sumUp(g, list, lang, now());
+      summary = UpdateSummary(lines, {for (final b in list) b.id}, eventId, lang);
+      if (lines.isEmpty) summaryError = 'Unclear answer';
+    } on GeminiError catch (e) {
+      summaryError = e.short;
+    } catch (_) {
+      summaryError = 'No answer, try again';
+    } finally {
+      summing = false;
+      notifyListeners();
+    }
   }
 
   // ------------------------------------------------------------ connection
@@ -884,4 +956,17 @@ class ImportResult {
   const ImportResult({required this.events, required this.bulletins, required this.verified, this.key, this.donations = const []});
 
   bool get isEmpty => events.isEmpty && bulletins.isEmpty && key == null && donations.isEmpty;
+}
+
+/// A Gemini summary and the updates it was made from.
+class UpdateSummary {
+  final List<String> lines;
+  final Set<String> ids;
+  final String? eventId;
+  final Lang language;
+  const UpdateSummary(this.lines, this.ids, this.eventId, this.language);
+
+  /// True when it still covers exactly [list], in the language in use.
+  bool covers(String? event, Iterable<Bulletin> list) =>
+      event == eventId && language == lang && ids.length == list.length && list.every((b) => ids.contains(b.id));
 }

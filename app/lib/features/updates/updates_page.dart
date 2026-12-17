@@ -10,6 +10,7 @@ import 'bulletin_form.dart';
 import 'key_sheet.dart';
 import 'qr_share.dart';
 import 'scan_page.dart';
+import 'summary_card.dart';
 import 'verify_sheet.dart';
 
 /// "expires in 5 h" / "expired 1 h ago".
@@ -68,6 +69,7 @@ class UpdatesPage extends StatelessWidget {
               const SizedBox(height: 10),
             ],
             actions,
+            if (s.aiOn && shareable.isNotEmpty) ...[const SizedBox(height: 12), const SummaryCard()],
             const SizedBox(height: 8),
             if (list.isEmpty)
               EmptyNote(icon: Icons.campaign_outlined, title: t('No updates yet'))

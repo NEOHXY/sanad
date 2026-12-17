@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# The Gemini key for builds (see secrets.example.json). Never commit it.
+secrets.json

@@ -7,6 +7,7 @@ import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'cards.dart';
+import 'describe_sheet.dart';
 import 'need_detail.dart';
 
 /// "Post a need" as a bottom sheet, one step per screen. Built to take under
@@ -56,6 +57,23 @@ class _NeedSheetState extends State<NeedSheet> {
     } else {
       await _post();
     }
+  }
+
+  /// Fills the form from typed words, then walks the person through each
+  /// filled step so they check it before posting.
+  Future<void> _describe() async {
+    final r = await showDescribeSheet(context);
+    if (r == null || !mounted) return;
+    final (words, d) = r;
+    setState(() {
+      if (d.category != null) _category = d.category;
+      if (d.people != null) _people = d.people!;
+      _flags
+        ..clear()
+        ..addAll(d.flags);
+      _note.text = words.length > 200 ? words.substring(0, 200) : words;
+      _step = _category == null ? 0 : 1;
+    });
   }
 
   Future<void> _post() async {
@@ -156,20 +174,27 @@ class _NeedSheetState extends State<NeedSheet> {
       _ => t('Anything else?'),
     };
     final body = switch (_step) {
-      0 => Wrap(
-        spacing: 10,
-        runSpacing: 10,
+      0 => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final c in NeedCategory.orderedFor(store.event?.type))
-            _BigChip(
-              icon: c.icon,
-              label: t(c.label),
-              selected: _category == c,
-              onTap: () => setState(() {
-                _category = c;
-                _step = 1;
-              }),
-            ),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final c in NeedCategory.orderedFor(store.event?.type))
+                _BigChip(
+                  icon: c.icon,
+                  label: t(c.label),
+                  selected: _category == c,
+                  onTap: () => setState(() {
+                    _category = c;
+                    _step = 1;
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(onPressed: _describe, icon: const Icon(Icons.auto_awesome_rounded), label: Text(t('Say it in words'))),
         ],
       ),
       1 => KCard(

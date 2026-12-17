@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'ai_card.dart';
 
 class MePage extends StatelessWidget {
   const MePage({super.key});
@@ -58,6 +59,8 @@ class MePage extends StatelessWidget {
               ),
             ),
           ],
+          const SectionTitle('AI'),
+          const AiCard(),
           const SectionTitle('Demo'),
           KCard(
             child: Column(

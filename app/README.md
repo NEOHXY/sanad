@@ -15,3 +15,13 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Gemini (optional)
+
+Sanad works without AI. Typed requests are read on the phone first, with word lists in English, Malay and Arabic.
+
+To turn on Gemini, either:
+- paste a key on the Me tab (it stays on the phone), or
+- copy `secrets.example.json` to `secrets.json`, put the key in it, and build with `flutter build apk --dart-define-from-file=secrets.json`.
+
+`secrets.json` is ignored by git. Never commit a key.
