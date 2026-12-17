@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/store.dart';
 import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
@@ -21,17 +22,9 @@ class _SosPageState extends State<SosPage> {
   Future<void> _call() => launchUrl(Uri(scheme: 'tel', path: '999'));
 
   Future<void> _sms() async {
-    final s = StoreScope.read(context);
     setState(() => _finding = true);
-    await s.locate();
-    if (!mounted) return;
-    setState(() => _finding = false);
-    final p = s.gps;
-    final where = p == null
-        ? t('My location is not available.')
-        : '${p.$1.toStringAsFixed(5)}, ${p.$2.toStringAsFixed(5)}\nhttps://www.openstreetmap.org/?mlat=${p.$1.toStringAsFixed(5)}&mlon=${p.$2.toStringAsFixed(5)}#map=17';
-    final body = '${t('I need help. I am not safe.')}\n$where${s.me == null ? '' : '\n- ${s.me!.name}'}';
-    await launchUrl(Uri(scheme: 'sms', queryParameters: {'body': body}));
+    await textMyPlace(StoreScope.read(context), t('I need help. I am not safe.'));
+    if (mounted) setState(() => _finding = false);
   }
 
   @override
@@ -84,6 +77,21 @@ class _SosPageState extends State<SosPage> {
       ),
     );
   }
+}
+
+/// [message], then my place (with a map link) and my name, for an SMS.
+String placeMessage(String message, (double, double)? gps, String? name) {
+  final where = gps == null
+      ? t('My location is not available.')
+      : '${gps.$1.toStringAsFixed(5)}, ${gps.$2.toStringAsFixed(5)}\nhttps://www.openstreetmap.org/?mlat=${gps.$1.toStringAsFixed(5)}&mlon=${gps.$2.toStringAsFixed(5)}#map=17';
+  return '$message\n$where${name == null ? '' : '\n- $name'}';
+}
+
+/// Opens the phone's SMS app with [message] and my place filled in. The
+/// person picks who gets it and sends it; Sanad never sends by itself.
+Future<void> textMyPlace(AppStore s, String message) async {
+  await s.locate();
+  await launchUrl(Uri(scheme: 'sms', queryParameters: {'body': placeMessage(message, s.gps, s.me?.name)}));
 }
 
 class _BigButton extends StatelessWidget {

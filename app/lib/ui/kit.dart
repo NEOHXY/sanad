@@ -429,8 +429,10 @@ class InfoButton extends StatelessWidget {
 
 Future<void> showInfoSheet(BuildContext context, String title, String message) => showModalBottomSheet(
   context: context,
+  // Scrolls, so a long message never overflows a small screen.
+  isScrollControlled: true,
   builder: (context) => SafeArea(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
