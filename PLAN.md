@@ -24,6 +24,11 @@
 - **Languages:** English, Malay and Arabic, with right-to-left layout for Arabic. Build in English with every string going through one lookup, then add Malay and Arabic. A native speaker should check the translations (TODO verify).
 - **Team:** the user is building alone, so keep the scope realistic for one person.
 - **Not known yet:** the exact deadline date (assume about 23 Dec 2026) and the judging criteria (treat the five in section 1 as equal).
+- **2026-12-17, from the user** (details in NEEDS.md):
+  - The demo is shown on the emulator screen, not on real phones. The QR hand-off uses two emulators side by side.
+  - Mesh sync (M4) is cut to the roadmap.
+  - Malay and Arabic cover the demo path only.
+  - Build with Claude Code; no Kiro work.
 
 ---
 
