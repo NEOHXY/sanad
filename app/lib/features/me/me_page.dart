@@ -63,7 +63,7 @@ class MePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('A made-up flood in Melaka with 40 needs and 15 volunteers.', style: t.bodyMedium),
+                Text('A made-up flood and fire in Melaka, with needs, volunteers and relief centres.', style: t.bodyMedium),
                 const SizedBox(height: 12),
                 Row(
                   children: [

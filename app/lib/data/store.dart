@@ -9,10 +9,12 @@ import 'package:uuid/uuid.dart';
 import '../domain/bulletins.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
+import '../domain/supplies.dart';
 import '../l10n/strings.dart';
 import '../ui/kit.dart' show lowPower;
 import 'db.dart';
 import 'demo_bulletins.dart';
+import 'demo_supplies.dart';
 import 'seed.dart';
 
 const _uuid = Uuid();
@@ -28,6 +30,9 @@ class AppStore extends ChangeNotifier {
   final Map<String, Need> needs = {};
   final Map<String, Offer> offers = {};
   final Map<String, Bulletin> bulletins = {};
+  final Map<String, Centre> centres = {};
+  final Map<String, StockMove> moves = {};
+  final Map<String, Donation> donations = {};
 
   /// Keys this phone can sign bulletins with, one per crisis at most.
   final List<SignKey> keys = [];
@@ -68,6 +73,18 @@ class AppStore extends ChangeNotifier {
     for (final j in await _db.all('bulletin')) {
       final b = Bulletin.fromJson(j);
       bulletins[b.id] = b;
+    }
+    for (final j in await _db.all('centre')) {
+      final c = Centre.fromJson(j);
+      centres[c.id] = c;
+    }
+    for (final j in await _db.all('stock')) {
+      final m = StockMove.fromJson(j);
+      moves[m.id] = m;
+    }
+    for (final j in await _db.all('donation')) {
+      final d = Donation.fromJson(j);
+      donations[d.id] = d;
     }
     final k = await _db.getKv('keys');
     if (k != null) keys.addAll([for (final x in jsonDecode(k) as List) SignKey.fromJson((x as Map).cast<String, Object?>())]);
@@ -510,15 +527,236 @@ class AppStore extends ChangeNotifier {
       await _db.put('bulletin', b.id, b.toJson(), version: 1, updatedAt: t, actorId: me!.id, diff: {'via': 'qr'});
     }
     await _checkAll(added);
+    for (final c in bundle.centres) {
+      final old = centres[c.id];
+      if (old != null && old.version >= c.version) continue;
+      centres[c.id] = c;
+      await _db.put('centre', c.id, c.toJson(), version: c.version, updatedAt: t, actorId: me!.id, diff: {'via': 'qr'});
+    }
+    final pledges = <Donation>[];
+    for (final d in bundle.donations) {
+      final old = donations[d.id];
+      pledges.add(old ?? d);
+      if (old != null && old.version >= d.version) continue;
+      donations[d.id] = d;
+      pledges.last = d;
+      await _db.put('donation', d.id, d.toJson(), version: d.version, updatedAt: t, actorId: me!.id, diff: {'via': 'qr'});
+    }
     if (eventId == null && events.isNotEmpty) {
       await selectEvent(newEvents.isNotEmpty ? newEvents.first.id : sortedEvents.first.id);
     }
     notifyListeners();
-    return ImportResult(events: newEvents, bulletins: added, verified: added.where((b) => _trust[b.id]?.ok ?? false).length, key: bundle.key);
+    return ImportResult(
+      events: newEvents,
+      bulletins: added,
+      verified: added.where((b) => _trust[b.id]?.ok ?? false).length,
+      key: bundle.key,
+      donations: pledges,
+    );
   }
 
   /// For the demo flood only: sign as its fictional village head.
   Future<void> useDemoKey() async => addKey(await demoCoordinatorKey(now()));
+
+  // ------------------------------------------------------------ supplies
+
+  /// Centres, stock and open donations of the current crisis, worked out.
+  Ledger get ledger => Ledger.from(
+    centres.values.where((c) => c.eventId == eventId),
+    moves.values.where((m) => m.eventId == eventId),
+    donations.values.where((d) => d.eventId == eventId),
+  );
+
+  /// Open ones first, then newest first.
+  List<Donation> get eventDonations => donations.values.where((d) => d.eventId == eventId).toList()
+    ..sort((a, b) {
+      final o = (a.status.isOpen ? 0 : 1).compareTo(b.status.isOpen ? 0 : 1);
+      return o != 0 ? o : b.updatedAt.compareTo(a.updatedAt);
+    });
+
+  /// A centre's stock changes, newest first: the audit trail.
+  List<StockMove> movesOf(String centreId) => moves.values.where((m) => m.centreId == centreId).toList()..sort((a, b) => b.at.compareTo(a.at));
+
+  /// An open donation with this receipt code, in any crisis.
+  Donation? donationByCode(String code) {
+    final c = normaliseCode(code);
+    if (c.length != 6) return null;
+    for (final d in donations.values) {
+      if (d.code == c && d.status.isOpen) return d;
+    }
+    return null;
+  }
+
+  Future<Centre> addCentre({required String name, required CentreKind kind, required double lat, required double lng, required String contact}) async {
+    final t = now();
+    final c = Centre(id: _uuid.v4(), eventId: eventId!, name: name.trim(), kind: kind, lat: lat, lng: lng, contact: contact.trim(), updatedAt: t);
+    centres[c.id] = c;
+    notifyListeners();
+    await _db.put('centre', c.id, c.toJson(), version: 1, updatedAt: t, actorId: me!.id);
+    return c;
+  }
+
+  /// Sets how much of an item a centre wants to hold. 0 stops tracking it.
+  Future<void> setNeeded(Centre c, SupplyItem item, int qty) async {
+    final current = centres[c.id] ?? c;
+    final t = now();
+    final needed = {...current.needed}..remove(item);
+    if (qty > 0) needed[item] = qty;
+    final updated = current.copyWith(needed: needed, updatedAt: t, version: current.version + 1);
+    centres[c.id] = updated;
+    notifyListeners();
+    await _db.put('centre', c.id, updated.toJson(), version: updated.version, updatedAt: t, actorId: me!.id, diff: {'needed': item.name, 'qty': qty});
+  }
+
+  Future<void> _addMove(String centreId, String eventId, SupplyItem item, int delta, MoveReason reason, {String? donationId}) async {
+    if (delta == 0) return;
+    final t = now();
+    final m = StockMove(
+      id: _uuid.v4(),
+      eventId: eventId,
+      centreId: centreId,
+      item: item,
+      delta: delta,
+      reason: reason,
+      byId: me!.id,
+      byName: me!.name,
+      at: t,
+      donationId: donationId,
+    );
+    moves[m.id] = m;
+    await _db.put('stock', m.id, m.toJson(), version: 1, updatedAt: t, actorId: me!.id);
+  }
+
+  /// A fresh count: stored as the difference from what the ledger says.
+  Future<void> countStock(Centre c, SupplyItem item, int counted) async {
+    await _addMove(c.id, c.eventId, item, counted - ledger.onHand(c.id, item), MoveReason.counted);
+    notifyListeners();
+  }
+
+  Future<void> giveOut(Centre c, SupplyItem item, int qty) async {
+    await _addMove(c.id, c.eventId, item, -qty, MoveReason.givenOut);
+    notifyListeners();
+  }
+
+  Donation _newDonation({
+    required String centreId,
+    String? fromCentreId,
+    required String donorName,
+    required Map<SupplyItem, int> items,
+    required DonationStatus status,
+  }) {
+    final t = now();
+    return Donation(
+      id: _uuid.v4(),
+      eventId: eventId!,
+      centreId: centreId,
+      fromCentreId: fromCentreId,
+      donorId: me!.id,
+      donorName: donorName,
+      items: {
+        for (final e in items.entries)
+          if (e.value > 0) e.key: e.value,
+      },
+      status: status,
+      code: newDonationCode(),
+      createdAt: t,
+      updatedAt: t,
+      version: 1,
+      history: [
+        DonationStep(status: DonationStatus.pledged, byName: me!.name, at: t),
+        if (status == DonationStatus.inTransit) DonationStep(status: DonationStatus.inTransit, byName: me!.name, at: t),
+      ],
+    );
+  }
+
+  /// A pledge of goods to a centre.
+  Future<Donation> pledge({required String centreId, required Map<SupplyItem, int> items}) async {
+    final d = _newDonation(centreId: centreId, donorName: me!.name, items: items, status: DonationStatus.pledged);
+    donations[d.id] = d;
+    notifyListeners();
+    await _db.put('donation', d.id, d.toJson(), version: 1, updatedAt: d.createdAt, actorId: me!.id);
+    return d;
+  }
+
+  /// Moves spare stock from one centre to another: it leaves the first
+  /// centre now and is on the way until the second one receives it.
+  Future<Donation> startTransfer(Transfer tr, {int? qty}) async {
+    final n = qty ?? tr.qty;
+    final d = _newDonation(centreId: tr.to.id, fromCentreId: tr.from.id, donorName: tr.from.name, items: {tr.item: n}, status: DonationStatus.inTransit);
+    donations[d.id] = d;
+    await _addMove(tr.from.id, tr.from.eventId, tr.item, -n, MoveReason.sent, donationId: d.id);
+    notifyListeners();
+    await _db.put('donation', d.id, d.toJson(), version: 1, updatedAt: d.createdAt, actorId: me!.id);
+    return d;
+  }
+
+  Future<bool> _moveDonation(Donation d, DonationStatus to, {Map<SupplyItem, int>? received}) async {
+    final current = donations[d.id] ?? d;
+    if (!canMoveDonation(current.status, to)) return false;
+    final t = now();
+    final updated = current.copyWith(
+      status: to,
+      received: received,
+      updatedAt: t,
+      version: current.version + 1,
+      history: [
+        ...current.history,
+        DonationStep(status: to, byName: me!.name, at: t),
+      ],
+    );
+    donations[d.id] = updated;
+    await _db.put(
+      'donation',
+      d.id,
+      updated.toJson(),
+      version: updated.version,
+      updatedAt: t,
+      actorId: me!.id,
+      diff: {'status': to.name, 'from': current.status.name},
+    );
+    return true;
+  }
+
+  Future<bool> setOnTheWay(Donation d) async {
+    final ok = await _moveDonation(d, DonationStatus.inTransit);
+    notifyListeners();
+    return ok;
+  }
+
+  /// Cancels a donation. A transfer already on its way goes back to stock
+  /// at the centre it left.
+  Future<bool> cancelDonation(Donation d) async {
+    final current = donations[d.id] ?? d;
+    final wasSent = current.isTransfer && current.status == DonationStatus.inTransit;
+    final ok = await _moveDonation(current, DonationStatus.cancelled);
+    if (ok && wasSent) {
+      for (final e in current.items.entries) {
+        await _addMove(current.fromCentreId!, current.eventId, e.key, e.value, MoveReason.returned, donationId: current.id);
+      }
+    }
+    notifyListeners();
+    return ok;
+  }
+
+  /// The centre got the goods: what arrived goes into its stock.
+  Future<bool> receiveDonation(Donation d, Map<SupplyItem, int> got) async {
+    final clean = {
+      for (final e in got.entries)
+        if (e.value > 0) e.key: e.value,
+    };
+    final ok = await _moveDonation(d, DonationStatus.received, received: clean);
+    if (ok) {
+      for (final e in clean.entries) {
+        await _addMove(d.centreId, d.eventId, e.key, e.value, MoveReason.received, donationId: d.id);
+      }
+    }
+    notifyListeners();
+    return ok;
+  }
+
+  /// The QR code for a donation: it carries the crisis and the centre too,
+  /// so the centre's phone can take it in with no signal.
+  String donationCode(Donation d) => encodeBundle(Bundle(events: [?events[d.eventId]], centres: [?centres[d.centreId]], donations: [d]));
 
   // ------------------------------------------------------------ demo data
 
@@ -559,6 +797,19 @@ class AppStore extends ChangeNotifier {
       await _db.putMany('need', [for (final n in d.needs) (n.id, n.version, n.updatedAt, n.toJson())]);
       await _db.putMany('offer', [for (final o in d.offers) (o.id, o.version, o.updatedAt, o.toJson())]);
     }
+    final sup = buildDemoSupplies(t);
+    for (final c in sup.centres) {
+      centres[c.id] = c;
+    }
+    for (final m in sup.moves) {
+      moves[m.id] = m;
+    }
+    for (final d in sup.donations) {
+      donations[d.id] = d;
+    }
+    await _db.putMany('centre', [for (final c in sup.centres) (c.id, c.version, c.updatedAt, c.toJson())]);
+    await _db.putMany('stock', [for (final m in sup.moves) (m.id, 1, m.at, m.toJson())]);
+    await _db.putMany('donation', [for (final d in sup.donations) (d.id, d.version, d.updatedAt, d.toJson())]);
     final demoBulletins = await buildDemoBulletins(t);
     for (final b in demoBulletins) {
       bulletins[b.id] = b;
@@ -586,6 +837,19 @@ class AppStore extends ChangeNotifier {
       for (final b in bulletins.values)
         if (_demoIds.contains(b.eventId)) b.id,
     ];
+    List<String> inDemo<T>(Map<String, T> m, String Function(T) ev) => [
+      for (final e in m.entries)
+        if (_demoIds.contains(ev(e.value))) e.key,
+    ];
+    final centreIds = inDemo(centres, (c) => c.eventId);
+    final moveIds = inDemo(moves, (m) => m.eventId);
+    final donationIds = inDemo(donations, (d) => d.eventId);
+    centreIds.forEach(centres.remove);
+    moveIds.forEach(moves.remove);
+    donationIds.forEach(donations.remove);
+    await _db.deleteMany('centre', centreIds);
+    await _db.deleteMany('stock', moveIds);
+    await _db.deleteMany('donation', donationIds);
     needIds.forEach(needs.remove);
     offerIds.forEach(offers.remove);
     bulletinIds.forEach(bulletins.remove);
@@ -614,7 +878,10 @@ class ImportResult {
   final List<Bulletin> bulletins;
   final int verified;
   final SignKey? key;
-  const ImportResult({required this.events, required this.bulletins, required this.verified, this.key});
 
-  bool get isEmpty => events.isEmpty && bulletins.isEmpty && key == null;
+  /// Pledges in the code, as this phone now has them.
+  final List<Donation> donations;
+  const ImportResult({required this.events, required this.bulletins, required this.verified, this.key, this.donations = const []});
+
+  bool get isEmpty => events.isEmpty && bulletins.isEmpty && key == null && donations.isEmpty;
 }

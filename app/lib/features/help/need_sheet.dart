@@ -97,10 +97,11 @@ class _NeedCard extends StatelessWidget {
                       child: canGo
                           ? FilledButton(
                               onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final nav = Navigator.of(context);
                                 final ok = await StoreScope.read(context).moveNeed(n, NeedStatus.claimed);
-                                if (!context.mounted) return;
-                                Navigator.of(context).pop();
-                                toast(context, ok ? t('You took this. Go safely.') : t('Someone already took this.'));
+                                nav.pop();
+                                toastOn(messenger, ok ? t('You took this. Go safely.') : t('Someone already took this.'));
                               },
                               child: ButtonLabel(Icons.directions_run_rounded, t('I\'ll go')),
                             )

@@ -138,11 +138,16 @@ class KSection extends StatelessWidget {
             child: Row(
               children: [
                 const SizedBox(width: 4),
-                Flexible(
-                  child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      ),
+                      if (info != null) InfoButton(title: title, message: info!),
+                    ],
+                  ),
                 ),
-                if (info != null) InfoButton(title: title, message: info!),
-                const Spacer(),
                 ?trailing,
               ],
             ),
@@ -713,8 +718,10 @@ class ButtonLabel extends StatelessWidget {
   );
 }
 
-void toast(BuildContext context, String text) {
-  final m = ScaffoldMessenger.of(context);
+void toast(BuildContext context, String text) => toastOn(ScaffoldMessenger.of(context), text);
+
+/// For use after the screen that asked has closed: get the messenger first.
+void toastOn(ScaffoldMessengerState m, String text) {
   m.hideCurrentSnackBar();
   m.showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 3)));
 }

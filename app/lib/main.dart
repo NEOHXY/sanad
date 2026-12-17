@@ -7,10 +7,10 @@ import 'features/help/help_page.dart';
 import 'features/me/me_page.dart';
 import 'features/me/welcome_page.dart';
 import 'features/sos/sos_page.dart';
+import 'features/supplies/supplies_page.dart';
 import 'features/updates/updates_page.dart';
 import 'l10n/strings.dart';
 import 'ui/theme.dart';
-import 'ui/top_bar.dart';
 import 'ui/widgets.dart';
 
 Future<void> main() async {
@@ -75,15 +75,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) => Scaffold(
     extendBody: true,
     body: SkyBackground(
-      child: IndexedStack(
-        index: _tab,
-        children: const [
-          HelpPage(),
-          _Soon(title: 'What\'s short?', icon: Icons.inventory_2_outlined),
-          UpdatesPage(),
-          MePage(),
-        ],
-      ),
+      child: IndexedStack(index: _tab, children: const [HelpPage(), SuppliesPage(), UpdatesPage(), MePage()]),
     ),
     bottomNavigationBar: PillNav(
       index: _tab,
@@ -254,23 +246,6 @@ class _NavItem extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _Soon extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  const _Soon({required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: PageBody(
-      children: [
-        const TopBar(),
-        Headline(t(title)),
-        EmptyNote(icon: icon, title: t('Coming soon')),
-      ],
     ),
   );
 }

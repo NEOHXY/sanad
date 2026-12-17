@@ -6,6 +6,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 
 import 'models.dart';
+import 'supplies.dart';
 
 /// Verified Bulletins: short official updates signed with Ed25519.
 ///
@@ -407,19 +408,24 @@ Future<Trust> verifyBulletin(Bulletin b, String? rootKey, DateTime now) async {
 
 const bundlePrefix = 'SANAD1:';
 
-/// What one QR code carries: crises (with their keys), bulletins, and
-/// sometimes a coordinator key being handed over.
+/// What one QR code carries: crises (with their keys), bulletins,
+/// sometimes a coordinator key being handed over, and pledges of supplies
+/// with the centre they go to.
 class Bundle {
   final List<CrisisEvent> events;
   final List<Bulletin> bulletins;
   final SignKey? key;
+  final List<Centre> centres;
+  final List<Donation> donations;
 
-  const Bundle({this.events = const [], this.bulletins = const [], this.key});
+  const Bundle({this.events = const [], this.bulletins = const [], this.key, this.centres = const [], this.donations = const []});
 
   Map<String, Object?> toJson() => {
     if (events.isNotEmpty) 'events': [for (final e in events) e.toJson()],
     if (bulletins.isNotEmpty) 'bulletins': [for (final b in bulletins) b.toWire()],
     if (key != null) 'key': key!.toJson(),
+    if (centres.isNotEmpty) 'centres': [for (final c in centres) c.toJson()],
+    if (donations.isNotEmpty) 'donations': [for (final d in donations) d.toJson()],
   };
 }
 
@@ -437,6 +443,8 @@ Bundle? decodeBundle(String text, {required DateTime receivedAt}) {
       events: [for (final e in (j['events'] as List? ?? const [])) CrisisEvent.fromJson(m(e))],
       bulletins: [for (final b in (j['bulletins'] as List? ?? const [])) Bulletin.fromJson(m(b), receivedAt: receivedAt, via: 'qr')],
       key: j['key'] == null ? null : SignKey.fromJson(m(j['key'])),
+      centres: [for (final c in (j['centres'] as List? ?? const [])) Centre.fromJson(m(c))],
+      donations: [for (final d in (j['donations'] as List? ?? const [])) Donation.fromJson(m(d))],
     );
   } catch (_) {
     return null;

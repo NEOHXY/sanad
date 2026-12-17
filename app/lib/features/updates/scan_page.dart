@@ -7,11 +7,16 @@ import '../../domain/bulletins.dart';
 import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import '../supplies/donation_page.dart';
 
 /// Scans Sanad codes with the camera, or from a photo of one. Keeps going so
 /// a series of codes can be scanned one after another.
+///
+/// A pledge code opens that pledge, so the centre can take it in. With
+/// [pickDonation], the page instead closes and returns the pledge's id.
 class ScanPage extends StatefulWidget {
-  const ScanPage({super.key});
+  final bool pickDonation;
+  const ScanPage({super.key, this.pickDonation = false});
 
   @override
   State<ScanPage> createState() => _ScanPageState();
@@ -61,6 +66,25 @@ class _ScanPageState extends State<ScanPage> {
     final r = await s.importBundle(bundle);
     if (!mounted) return;
     if (r.key != null) return _offerKey(s, r.key!);
+    if (r.donations.isNotEmpty) {
+      final id = r.donations.first.id;
+      final nav = Navigator.of(context);
+      if (widget.pickDonation) {
+        nav.pop(id);
+      } else {
+        nav
+          ..pop()
+          ..push(MaterialPageRoute<void>(builder: (_) => DonationPage(donationId: id)));
+      }
+      return;
+    }
+    if (widget.pickDonation) {
+      setState(() {
+        _status = t('Not a pledge code');
+        _statusBad = true;
+      });
+      return;
+    }
     _updates += r.bulletins.length;
     _verified += r.verified;
     _crises.addAll(r.events.map((e) => e.name));
