@@ -470,7 +470,7 @@ String placeMessage(String message, (double, double)? gps, String? name) {
 /// person picks who gets it and sends it; Sanad never sends by itself.
 Future<void> textMyPlace(AppStore s, String message) async {
   await s.locate();
-  await launchUrl(Uri(scheme: 'sms', queryParameters: {'body': placeMessage(message, s.gps, s.me?.name)}));
+  await launchUrl(smsUri(placeMessage(message, s.gps, s.me?.name)));
 }
 
 class _BigButton extends StatelessWidget {

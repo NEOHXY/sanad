@@ -137,6 +137,8 @@ All of this runs on the phone. The weights are a first design guess, not researc
   - **Call** and **SMS** buttons for the helper, when the poster gave a phone;
   - the best helpers, and a history of every change with who made it and when, with the request's reference code (such as "SND-FRWVQK") beside it.
 - **The helper's buttons:** **On the way**, then **Mark done**. **I can't go** gives the request back ("Released. Others can take it.").
+- **About how long?** Tapping **On the way** asks for a rough time: 10, 20, 30 or 60 min, or Not sure. While the helper is on the way, the request shows "On the way · about 20 min · with Nadia" and counts down; once the time has passed it says "Should be there now". The same "about 20 min" shows on the card in the list. Any other move clears the time.
+- **Text them:** if the request has a phone, the helper gets a **Text them** button that opens the SMS app with "I'm on my way. About 20 min.", the reference code and their name. There is no live tracking: the time is the helper's own guess.
 - **The poster's buttons:** **I got help** closes it. **Cancel request** asks first.
 - **Status only moves forward:** Open, Claimed, On the way, Done, or Cancelled. The one way back is a helper giving a request back to Open.
 
@@ -347,7 +349,7 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
    - Or tap **Say it in words**, type it as you would say it, tap **Read it**, check the result, then **Use this**.
 3. If Sanad asks "Same request?", open the one already there or post yours.
 4. **Post.** Your request appears under "Yours", and on the map rounded to about 200 m.
-5. **Watch its status:** when a helper takes it, the card shows "with {name}"; then On the way; then Done.
+5. **Watch its status:** when a helper takes it, the card shows "with {name}"; then On the way, with "about N min" if they gave a time; then Done.
 6. Tap **I got help** to close it, or **Cancel request** if you no longer need it.
 
 ### Flow C. Help someone (volunteer)
@@ -355,7 +357,7 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 2. Sanad says how many requests fit. They show under "Fits what you can do".
 3. Pick one (from the list, or a pin on the map), then tap **I'll go**. Tapped by mistake? **Undo** within 6 seconds.
 4. Open the request to see the exact place and, if given, **Call** or **SMS** the person.
-5. Tap **On the way**, then **Mark done** when finished. If you can't make it, tap **I can't go** so others can take it.
+5. Tap **On the way** and pick about how long you will take; **Text them** if there is a phone. Then **Mark done** when finished. If you can't make it, tap **I can't go** so others can take it.
 
 ### Flow D. Start a crisis and name coordinators (event admin)
 1. Tap the crisis chip, then **New crisis**. Pick what happened, a name, the area and its centre on the map, then **Start**. This phone now holds the crisis key.

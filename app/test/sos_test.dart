@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sanad/domain/models.dart';
+import 'package:sanad/features/help/cards.dart';
 import 'package:sanad/features/sos/sos_page.dart';
 
 void main() {
@@ -30,5 +31,10 @@ void main() {
       expect(MedicalInfo.fromJson({'bloodType': 'Z'}).bloodType, isNull);
       expect(MedicalInfo.fromJson({}).isEmpty, isTrue);
     });
+  });
+
+  test('the on-my-way SMS has the time, the reference and the name', () {
+    expect(onMyWayMessage(minutes: 20, ref: 'SND-FRWVQK', name: 'Nadia'), "I'm on my way. About 20 min.\nRef SND-FRWVQK\n- Nadia");
+    expect(onMyWayMessage(minutes: null, ref: 'SND-FRWVQK', name: ''), "I'm on my way.\nRef SND-FRWVQK");
   });
 }

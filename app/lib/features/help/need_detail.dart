@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../domain/codes.dart';
 import '../../domain/models.dart';
 import '../../domain/rules.dart';
 import '../../domain/triage.dart';
@@ -157,6 +158,7 @@ class NeedDetail extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   KCard(child: _Timeline(need: n)),
+                  if (etaText(n, now) case final eta?) ...[const SizedBox(height: 12), _EtaCard(need: n, eta: eta, helping: helping && exact)],
                   const SizedBox(height: 12),
                   KCard(
                     padding: const EdgeInsets.all(14),
@@ -354,7 +356,11 @@ class _Actions extends StatelessWidget {
         buttons.add(
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: big),
-            onPressed: () => go(NeedStatus.onTheWay, t('Marked on the way')),
+            onPressed: () async {
+              final minutes = await askEta(context);
+              if (minutes == null || !context.mounted) return;
+              if (await store.moveNeed(need, NeedStatus.onTheWay, etaMinutes: minutes) && context.mounted) toast(context, t('Marked on the way'));
+            },
             child: ButtonLabel(Icons.near_me_rounded, t('On the way')),
           ),
         );
@@ -433,6 +439,89 @@ class _Actions extends StatelessWidget {
             if (links.isNotEmpty) Wrap(alignment: WrapAlignment.center, spacing: 8, children: links),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "About how long?": 10, 20, 30 or 60 minutes, or 0 for "Not sure". Null
+/// when the sheet is closed without a pick.
+Future<int?> askEta(BuildContext context) => showModalBottomSheet<int>(
+  context: context,
+  showDragHandle: true,
+  builder: (context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t('About how long?'), style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final m in const [10, 20, 30, 60]) ActionChip(label: Text(t('{n} min', {'n': m})), onPressed: () => Navigator.pop(context, m)),
+              ActionChip(label: Text(t('Not sure')), onPressed: () => Navigator.pop(context, 0)),
+            ],
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+/// While a helper is on the way with a time: "On the way", "about 20 min ·
+/// with Nadia", and for the helper a button to text the person.
+class _EtaCard extends StatelessWidget {
+  final Need need;
+  final String eta;
+  final bool helping;
+  const _EtaCard({required this.need, required this.eta, required this.helping});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final tt = Theme.of(context).textTheme;
+    final phone = need.phone;
+    return KCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.near_me_rounded, color: K.blue),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t('On the way'), style: tt.titleSmall),
+                    MetaLine([
+                      eta,
+                      if (need.claimedByName != null) helping ? t('with you') : t('with {name}', {'name': need.claimedByName}),
+                    ]),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (helping && phone != null) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => launchUrl(
+                smsUri(
+                  onMyWayMessage(minutes: etaMinutesLeft(need, store.now()), ref: refCode(need.id), name: store.me?.name ?? ''),
+                  to: phone,
+                ),
+              ),
+              icon: const Icon(Icons.sms_rounded),
+              label: Text(t('Text them')),
+            ),
+          ],
+        ],
       ),
     );
   }

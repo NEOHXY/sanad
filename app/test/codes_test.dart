@@ -28,4 +28,10 @@ void main() {
       expect(refCode('n1'), isNot(refCode('n2')));
     });
   });
+
+  test('an SMS link keeps spaces and new lines', () {
+    final u = smsUri("I'm on my way.\nRef SND-FRWVQK", to: '0123').toString();
+    expect(u, "sms:0123?body=I'm%20on%20my%20way.%0ARef%20SND-FRWVQK");
+    expect(smsUri('a b').toString(), 'sms:?body=a%20b');
+  });
 }

@@ -11,6 +11,21 @@ import 'location_picker.dart';
 
 String needTitle(Need n) => '${t(n.category.label)} · ${peopleText(n.people)}';
 
+/// "about 20 min" while a helper is on the way with a time, then "Should
+/// be there now"; null otherwise.
+String? etaText(Need n, DateTime now) => switch (etaMinutesLeft(n, now)) {
+  null => null,
+  0 => t('Should be there now'),
+  final m => t('about {n} min', {'n': m}),
+};
+
+/// The SMS a helper sends the person they are going to.
+String onMyWayMessage({required int? minutes, required String ref, required String name}) => [
+  minutes != null && minutes > 0 ? t("I'm on my way. About {n} min.", {'n': minutes}) : t("I'm on my way."),
+  t('Ref {code}', {'code': ref}),
+  if (name.isNotEmpty) '- $name',
+].join('\n');
+
 String peopleText(int n) => n == 1 ? t('1 person') : t('{n} people', {'n': n});
 
 String agoText(DateTime at, DateTime now) {
@@ -94,7 +109,7 @@ class NeedCard extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 6),
-                MetaLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho]),
+                MetaLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho, etaText(need, now) ?? '']),
               ],
             ),
           ),

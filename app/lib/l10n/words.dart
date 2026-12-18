@@ -794,5 +794,12 @@ const words = <(String, String, String)>[
   ('You called {number}', 'Anda hubungi {number}', 'اتصلت بـ{number}'),
   ('Ref {code}', 'Rujukan {code}', 'المرجع {code}'),
   ('Copied {code}', '{code} disalin', 'تم نسخ {code}'),
+  ('About how long?', 'Lebih kurang berapa lama?', 'كم من الوقت تقريباً؟'),
+  ('{n} min', '{n} min', '{n} دقيقة'),
+  ('about {n} min', 'lebih kurang {n} min', 'حوالي {n} دقيقة'),
+  ('Should be there now', 'Sepatutnya sudah sampai', 'يُفترض أن يصل الآن'),
+  ("I'm on my way. About {n} min.", 'Saya dalam perjalanan. Lebih kurang {n} min.', 'أنا في الطريق. حوالي {n} دقيقة.'),
+  ("I'm on my way.", 'Saya dalam perjalanan.', 'أنا في الطريق.'),
+  ('Text them', 'Hantar SMS', 'أرسل رسالة'),
   ('Call now', 'Hubungi sekarang', 'اتصل الآن'),
 ];

@@ -225,6 +225,9 @@ class Need {
   /// Danger signs found when the request came in by phone ("Take a call").
   final Set<DangerSign> signs;
 
+  /// When the helper expects to arrive, set when they mark "On the way".
+  final DateTime? etaAt;
+
   const Need({
     required this.id,
     required this.eventId,
@@ -245,6 +248,7 @@ class Need {
     required this.version,
     required this.history,
     this.signs = const {},
+    this.etaAt,
   });
 
   Need copyWith({
@@ -254,6 +258,7 @@ class Need {
     DateTime? updatedAt,
     int? version,
     List<StatusStep>? history,
+    DateTime? Function()? etaAt,
   }) => Need(
     id: id,
     eventId: eventId,
@@ -274,6 +279,7 @@ class Need {
     version: version ?? this.version,
     history: history ?? this.history,
     signs: signs,
+    etaAt: etaAt != null ? etaAt() : this.etaAt,
   );
 
   Map<String, Object?> toJson() => {
@@ -296,6 +302,7 @@ class Need {
     'version': version,
     'history': [for (final h in history) h.toJson()],
     if (signs.isNotEmpty) 'signs': [for (final s in signs) s.name],
+    if (etaAt != null) 'etaAt': etaAt!.millisecondsSinceEpoch,
   };
 
   factory Need.fromJson(Map<String, Object?> j) => Need(
@@ -321,6 +328,7 @@ class Need {
       for (final s in DangerSign.values)
         if ((j['signs'] as List? ?? const []).contains(s.name)) s,
     },
+    etaAt: j['etaAt'] == null ? null : _time(j['etaAt']),
   );
 }
 

@@ -433,10 +433,13 @@ class AppStore extends ChangeNotifier {
     if (current != null && current.status.isActive && current.claimedById == me?.id) await moveNeed(current, NeedStatus.open);
   }
 
-  Future<bool> moveNeed(Need n, NeedStatus to) async {
+  /// [etaMinutes] is how long the helper expects to take, for "On the way";
+  /// any other move clears it.
+  Future<bool> moveNeed(Need n, NeedStatus to, {int? etaMinutes}) async {
     final current = needs[n.id] ?? n;
     if (!canMove(current.status, to)) return false;
     final t = now();
+    final eta = to == NeedStatus.onTheWay && etaMinutes != null && etaMinutes > 0 ? t.add(Duration(minutes: etaMinutes)) : null;
     final claim = to == NeedStatus.claimed;
     final release = to == NeedStatus.open;
     final updated = current.copyWith(
@@ -449,6 +452,7 @@ class AppStore extends ChangeNotifier {
         ...current.history,
         StatusStep(status: to, byId: me!.id, byName: me!.name, at: t),
       ],
+      etaAt: () => eta,
     );
     needs[n.id] = updated;
     notifyListeners();
@@ -459,7 +463,7 @@ class AppStore extends ChangeNotifier {
       version: updated.version,
       updatedAt: t,
       actorId: me!.id,
-      diff: {'status': to.name, 'from': current.status.name},
+      diff: {'status': to.name, 'from': current.status.name, 'etaMinutes': ?etaMinutes},
     );
     return true;
   }

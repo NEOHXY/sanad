@@ -351,4 +351,29 @@ void main() {
       expect(items.single.kind, HistoryKind.called);
     });
   });
+
+  group('on the way', () {
+    Need going(DateTime? eta) => need(status: NeedStatus.onTheWay, claimedBy: 'me').copyWith(etaAt: () => eta);
+
+    test('counts the minutes left, rounding up', () {
+      expect(etaMinutesLeft(going(now.add(const Duration(minutes: 19, seconds: 10))), now), 20);
+      expect(etaMinutesLeft(going(now.add(const Duration(seconds: 1))), now), 1);
+    });
+
+    test('says 0 once the time has passed', () {
+      expect(etaMinutesLeft(going(now.subtract(const Duration(minutes: 5))), now), 0);
+    });
+
+    test('is null with no time, or when not on the way', () {
+      expect(etaMinutesLeft(going(null), now), isNull);
+      expect(etaMinutesLeft(need(status: NeedStatus.done).copyWith(etaAt: () => now.add(const Duration(minutes: 9))), now), isNull);
+    });
+
+    test('the time travels with the request, and old requests have none', () {
+      final n = going(now.add(const Duration(minutes: 30)));
+      expect(Need.fromJson(n.toJson()).etaAt, n.etaAt);
+      expect(Need.fromJson(need().toJson()).etaAt, isNull);
+      expect(need().toJson().containsKey('etaAt'), isFalse);
+    });
+  });
 }

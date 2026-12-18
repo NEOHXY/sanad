@@ -40,3 +40,7 @@ String refCode(String id) {
   }
   return 'SND-$s';
 }
+
+/// An SMS link with the text filled in, for the phone's own SMS app. Spaces
+/// are written as %20, not +, which some SMS apps would show as is.
+Uri smsUri(String body, {String? to}) => Uri(scheme: 'sms', path: to ?? '', query: 'body=${Uri.encodeComponent(body)}');

@@ -267,3 +267,11 @@ List<HistoryItem> myHistory({required Iterable<Need> needs, required Iterable<Of
   out.sort((a, b) => b.at.compareTo(a.at));
   return out;
 }
+
+/// Minutes until the helper on the way expects to arrive: 0 once that time
+/// has passed, null when no one is on the way or they gave no time.
+int? etaMinutesLeft(Need n, DateTime now) {
+  if (n.status != NeedStatus.onTheWay || n.etaAt == null) return null;
+  final s = n.etaAt!.difference(now).inSeconds;
+  return s <= 0 ? 0 : (s / 60).ceil();
+}
