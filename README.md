@@ -8,6 +8,8 @@ Built for Conf Muslim Hack 2026, track "Community-Led Crisis Response".
 
 ## What it does
 
+Every feature and every user flow, step by step, is in [FEATURES.md](FEATURES.md).
+
 - **Help board.** Post a need: what kind, how many people, who is at extra risk, and where. Helpers say what they can do (boat, 4x4, medic, cook...). The most urgent needs come first, and each need lists the nearest helpers with the right skills. A helper taps "I'll go". The exact place and phone number show only to that helper.
 - **Verified updates.** The crisis admin gives coordinators a key. A coordinator signs an update ("Bridge closed"), and it passes from phone to phone by QR code. Each phone checks the signature itself (Ed25519), with no internet. A changed or unsigned update shows "Unverified. Do not forward.".
 - **Supplies.** Relief centres count their stock. Sanad shows what is short and suggests moving spare stock from one centre to another. Donors pledge supplies and get a receipt code; the centre scans it when the goods arrive. Every stock change is kept.
