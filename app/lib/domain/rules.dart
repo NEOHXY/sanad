@@ -238,3 +238,32 @@ int freeHelpers(Iterable<Offer> offers, Map<String, int> busy) => offers.where((
   }
   return (posted: posted, helped: helped);
 }
+
+enum HistoryKind { asked, helped, offered, called }
+
+/// One line of my history. For a request, [id] is the need's id on both
+/// phones, so its reference code is the same for the asker and the helper.
+typedef HistoryItem = ({HistoryKind kind, String id, DateTime at, Need? need, Offer? offer, CallLog? call});
+
+/// What I asked for, the requests I took, my offers and my calls, newest
+/// first. Calls are only ever on this phone, so they all count.
+List<HistoryItem> myHistory({required Iterable<Need> needs, required Iterable<Offer> offers, required Iterable<CallLog> calls, required String? meId}) {
+  final out = <HistoryItem>[];
+  if (meId != null) {
+    for (final n in needs) {
+      if (n.createdById == meId) out.add((kind: HistoryKind.asked, id: n.id, at: n.createdAt, need: n, offer: null, call: null));
+      if (n.claimedById == meId) {
+        final took = n.history.where((h) => h.status == NeedStatus.claimed && h.byId == meId).lastOrNull?.at ?? n.updatedAt;
+        out.add((kind: HistoryKind.helped, id: n.id, at: took, need: n, offer: null, call: null));
+      }
+    }
+    for (final o in offers) {
+      if (o.userId == meId) out.add((kind: HistoryKind.offered, id: o.id, at: o.createdAt, need: null, offer: o, call: null));
+    }
+  }
+  for (final c in calls) {
+    out.add((kind: HistoryKind.called, id: c.id, at: c.at, need: null, offer: null, call: c));
+  }
+  out.sort((a, b) => b.at.compareTo(a.at));
+  return out;
+}

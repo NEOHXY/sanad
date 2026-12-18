@@ -135,7 +135,7 @@ All of this runs on the phone. The weights are a first design guess, not researc
   - a status bar (Open, Claimed, On the way, Done);
   - the place: "Exact place" for the poster and the helper, "Within 200 m" for everyone else;
   - **Call** and **SMS** buttons for the helper, when the poster gave a phone;
-  - the best helpers, and a history of every change with who made it and when.
+  - the best helpers, and a history of every change with who made it and when, with the request's reference code (such as "SND-FRWVQK") beside it.
 - **The helper's buttons:** **On the way**, then **Mark done**. **I can't go** gives the request back ("Released. Others can take it.").
 - **The poster's buttons:** **I got help** closes it. **Cancel request** asks first.
 - **Status only moves forward:** Open, Claimed, On the way, Done, or Cancelled. The one way back is a helper giving a request back to Open.
@@ -294,6 +294,7 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 - **Profile:** a big initial, name and phone; tap to **Edit profile**.
 - **Counts:** Posted (requests you made, calls you logged included), Helped (requests you took that are done) and Changes (the phone's change log).
 - **Medical info:** blood type (or "Don't know"), allergies, conditions and medicines, and an emergency contact's name and phone. All of it is optional. "Stays on this phone. Shown on the SOS page." It is never put in a QR or sent anywhere. The row shows your blood type once it is set.
+- **History:** what you asked for, the requests you took, your offers and your 999 calls, newest first. Each line shows its status and a reference code such as "SND-FRWVQK"; tap the code to copy it, or the line to open the request. A request has the same code on the asker's phone and the helper's, so both can quote it. With nothing yet: "Your requests, help and calls show here."
 - **My offer:** your current offer, with **Stop**.
 - **Language:** English, Malay or Arabic. Arabic switches the whole app right to left.
 - **Low power:** Help shows the list only, with no map, so no map tiles are drawn or downloaded. A small "Low power: map off" line says so.

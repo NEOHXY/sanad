@@ -15,6 +15,8 @@ Need need({
   NeedStatus status = NeedStatus.open,
   Duration age = Duration.zero,
   String by = 'poster',
+  String? claimedBy,
+  List<StatusStep> history = const [],
 }) => Need(
   id: id,
   eventId: 'e1',
@@ -28,12 +30,12 @@ Need need({
   status: status,
   createdById: by,
   createdByName: by,
-  claimedById: null,
-  claimedByName: null,
+  claimedById: claimedBy,
+  claimedByName: claimedBy,
   createdAt: now.subtract(age),
   updatedAt: now.subtract(age),
   version: 1,
-  history: const [],
+  history: history,
 );
 
 Offer offer({
@@ -304,6 +306,49 @@ void main() {
 
     test('no profile yet: zeros', () {
       expect(myCounts([need(by: 'me')], null), (posted: 0, helped: 0));
+    });
+  });
+
+  group('my history', () {
+    test('lists what I asked, took, offered and called, newest first', () {
+      final took = now.subtract(const Duration(minutes: 30));
+      final items = myHistory(
+        needs: [
+          need(id: 'mine', by: 'me', age: const Duration(hours: 2)),
+          need(
+            id: 'took',
+            by: 'other',
+            age: const Duration(hours: 3),
+            status: NeedStatus.claimed,
+            claimedBy: 'me',
+            history: [StatusStep(status: NeedStatus.claimed, byId: 'me', byName: 'me', at: took)],
+          ),
+          need(id: 'not mine', by: 'other'),
+        ],
+        offers: [
+          offer(id: 'boat', user: 'me'),
+          offer(id: 'theirs', user: 'other'),
+        ],
+        calls: [CallLog(id: 'c1', service: EmergencyService.ambulance, at: now.subtract(const Duration(hours: 1)))],
+        meId: 'me',
+      );
+      expect(items.map((i) => (i.kind, i.id)), [
+        (HistoryKind.offered, 'boat'),
+        (HistoryKind.helped, 'took'),
+        (HistoryKind.called, 'c1'),
+        (HistoryKind.asked, 'mine'),
+      ]);
+      expect(items[1].at, took, reason: 'help is dated when I took it');
+    });
+
+    test('with no profile, only calls show', () {
+      final items = myHistory(
+        needs: [need(by: 'me')],
+        offers: const [],
+        calls: [CallLog(id: 'c1', service: EmergencyService.general, at: now)],
+        meId: null,
+      );
+      expect(items.single.kind, HistoryKind.called);
     });
   });
 }

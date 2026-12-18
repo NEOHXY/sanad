@@ -8,6 +8,7 @@ import '../../domain/rules.dart';
 import '../../domain/triage.dart';
 import '../../l10n/strings.dart';
 import '../../ui/map.dart';
+import '../../ui/ref_tag.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'cards.dart';
@@ -203,6 +204,7 @@ class NeedDetail extends StatelessWidget {
                   if (n.status == NeedStatus.open && !helping) KSection(t('Best helpers'), children: _matches(context, n)),
                   KSection(
                     t('History'),
+                    trailing: RefTag(n.id),
                     children: [
                       KGroup(
                         children: [

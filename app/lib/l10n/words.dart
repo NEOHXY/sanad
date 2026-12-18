@@ -786,5 +786,13 @@ const words = <(String, String, String)>[
   ('Home fires', 'Kebakaran rumah', 'حرائق المنازل'),
   ('Reminders only. In danger, call 999.', 'Peringatan sahaja. Jika dalam bahaya, hubungi 999.', 'للتذكير فقط. عند الخطر اتصل بـ999.'),
   ('Links', 'Pautan', 'روابط'),
+  ('Nothing here yet', 'Belum ada apa-apa', 'لا شيء هنا بعد'),
+  ('Your requests, help and calls show here.', 'Permintaan, bantuan dan panggilan anda dipapar di sini.', 'تظهر هنا طلباتك ومساعدتك ومكالماتك.'),
+  ('You asked', 'Anda minta', 'طلبت'),
+  ('You helped', 'Anda bantu', 'ساعدت'),
+  ('You offered', 'Anda tawarkan', 'عرضت'),
+  ('You called {number}', 'Anda hubungi {number}', 'اتصلت بـ{number}'),
+  ('Ref {code}', 'Rujukan {code}', 'المرجع {code}'),
+  ('Copied {code}', '{code} disalin', 'تم نسخ {code}'),
   ('Call now', 'Hubungi sekarang', 'اتصل الآن'),
 ];

@@ -6,6 +6,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../sos/sos_page.dart';
 import 'ai_card.dart';
+import 'history_page.dart';
 import 'medical_page.dart';
 import 'welcome_page.dart';
 
@@ -101,6 +102,8 @@ class MePage extends StatelessWidget {
             trailing: store.medical.bloodType == null ? null : Text(store.medical.bloodType!, style: tt.titleMedium),
             onTap: () => openMedical(context),
           ),
+          const SizedBox(height: 8),
+          OutlineRow(icon: Icons.receipt_long_rounded, label: t('History'), onTap: () => openHistory(context)),
           if (offer != null) ...[
             SectionTitle(t('My offer')),
             KCard(
