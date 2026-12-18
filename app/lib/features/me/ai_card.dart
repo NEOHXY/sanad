@@ -56,7 +56,7 @@ class AiCard extends StatelessWidget {
                     const Icon(Icons.key_rounded, size: 20, color: K.onSurfaceVariant),
                     const SizedBox(width: 12),
                     Expanded(child: Text(t('Key'), style: tt.bodyLarge)),
-                    Text(keyText, style: metaStyle(color: s.hasMyKey || s.hasBuildKey ? K.accentInk : K.amber, size: 13.5)),
+                    Text(keyText, style: metaStyle(color: s.hasMyKey || s.hasBuildKey ? K.accentInk : ink(K.amber), size: 13.5)),
                     const Icon(Icons.chevron_right_rounded, color: K.outline),
                   ],
                 ),

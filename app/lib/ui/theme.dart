@@ -16,14 +16,15 @@ class K {
   static const onSurface = Color(0xFF151A14);
   static const onSurfaceVariant = Color(0xFF5B6359);
   static const secondary = Color(0xFF6E766C);
-  static const outline = Color(0xFF8F978D);
+
+  /// Hints and grey meta text: 4.5:1 on white.
+  static const outline = Color(0xFF70796E);
   static const outlineVariant = Color(0xFFE3E7E1);
   static const inverseSurface = Color(0xFF1B2119);
 
   /// The accent: filled buttons, the selected tab, switches, the logo.
-  /// White text on it passes contrast for large bold text only (3.5:1), so
-  /// button labels stay 16 px or more and extra bold.
-  static const accent = Color(0xFF3E9C2B);
+  /// White text on it is 4.6:1, so labels of any size pass.
+  static const accent = Color(0xFF358625);
 
   /// Green for text and small icons on white (5.4:1).
   static const accentInk = Color(0xFF2A7A24);
@@ -57,8 +58,8 @@ class K {
   ];
 
   /// Smoky frosted glass over the map, light enough to see through and dark
-  /// enough for white text on light map tiles.
-  static const glassDark = Color(0x99192018);
+  /// enough for white text even over white map tiles (6.2:1).
+  static const glassDark = Color(0xB3192018);
   static const glassLight = Color(0xC7FFFFFF);
 
   static const fast = Duration(milliseconds: 220);
@@ -67,6 +68,10 @@ class K {
 }
 
 // ---------------------------------------------------------------- status
+
+/// [c] darkened for words and small icons on white or on a pale tint of [c],
+/// so coloured text passes 4.5:1 (checked for every status colour).
+Color ink(Color c) => Color.lerp(c, Colors.black, 0.25)!;
 
 Color urgencyColor(Urgency u) => switch (u) {
   Urgency.critical => K.red,
@@ -154,12 +159,12 @@ ThemeData buildTheme() {
       titleLarge: t.titleLarge?.copyWith(fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w800, letterSpacing: -0.2),
       titleMedium: t.titleMedium?.copyWith(fontSize: 16.5, height: 22 / 16.5, fontWeight: FontWeight.w700),
       titleSmall: t.titleSmall?.copyWith(fontSize: 14.5, height: 20 / 14.5, fontWeight: FontWeight.w700),
-      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15.5, height: 23 / 15.5, fontWeight: FontWeight.w600),
-      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14.5, height: 21 / 14.5, fontWeight: FontWeight.w600),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 17, height: 25 / 17, fontWeight: FontWeight.w600),
+      bodyMedium: t.bodyMedium?.copyWith(fontSize: 16, height: 23 / 16, fontWeight: FontWeight.w600),
       bodySmall: t.bodySmall?.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: K.onSurfaceVariant),
       labelLarge: t.labelLarge?.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
       labelMedium: t.labelMedium?.copyWith(fontSize: 12.5, height: 16 / 12.5, fontWeight: FontWeight.w700),
-      labelSmall: t.labelSmall?.copyWith(fontSize: 11.5, height: 14 / 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.1),
+      labelSmall: t.labelSmall?.copyWith(fontSize: 12, height: 15 / 12, fontWeight: FontWeight.w700, letterSpacing: 0.1),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()}),
     appBarTheme: const AppBarTheme(

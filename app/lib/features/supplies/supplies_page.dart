@@ -173,7 +173,7 @@ class _FromTo extends StatelessWidget {
           Text(label, style: metaStyle(color: c)),
           Text(
             name,
-            maxLines: 2,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
           ),

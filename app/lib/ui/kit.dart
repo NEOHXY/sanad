@@ -339,13 +339,13 @@ class Pill extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[Icon(icon, size: 14, color: filled ? Colors.white : color), const SizedBox(width: 4)],
+        if (icon != null) ...[Icon(icon, size: 14, color: filled ? Colors.white : ink(color)), const SizedBox(width: 4)],
         Flexible(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w800, height: 16 / 12.5, color: filled ? Colors.white : color),
+            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w800, height: 16 / 12.5, color: filled ? Colors.white : ink(color)),
           ),
         ),
       ],
@@ -675,7 +675,7 @@ class EventChip extends StatelessWidget {
                       children: [
                         Text(
                           text,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                         ),

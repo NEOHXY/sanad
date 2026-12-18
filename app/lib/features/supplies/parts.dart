@@ -133,7 +133,7 @@ class _Step extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: SizedBox.square(dimension: 44, child: Icon(icon, size: 22, color: onTap == null ? K.outline : K.accentInk)),
+        child: SizedBox.square(dimension: 48, child: Icon(icon, size: 22, color: onTap == null ? K.outline : K.accentInk)),
       ),
     ),
   );

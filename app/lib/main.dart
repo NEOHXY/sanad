@@ -235,12 +235,19 @@ class _NavItem extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 2),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-                style: TextStyle(fontFamily: K.font, fontSize: 12, fontWeight: FontWeight.w700, color: selected ? K.onSurface : Colors.white),
+              // Shrinks to fit inside the tab's rounded pill when the phone's
+              // text size is large.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(fontFamily: K.font, fontSize: 12, fontWeight: FontWeight.w700, color: selected ? K.onSurface : Colors.white),
+                  ),
+                ),
               ),
             ],
           ),

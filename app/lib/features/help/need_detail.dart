@@ -39,8 +39,8 @@ class NeedDetail extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         leading: Padding(
-          padding: const EdgeInsets.all(6),
-          child: RoundIconButton(icon: Icons.arrow_back_rounded, label: t('Back'), size: 44, onTap: () => Navigator.pop(context)),
+          padding: const EdgeInsets.all(4),
+          child: RoundIconButton(icon: Icons.arrow_back_rounded, label: t('Back'), size: 48, onTap: () => Navigator.pop(context)),
         ),
       ),
       body: ListView(

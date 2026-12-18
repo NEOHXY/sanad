@@ -277,7 +277,7 @@ class _FilterChip extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(18, 6, count == null ? 18 : 6, 6),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 32),
+            constraints: const BoxConstraints(minHeight: 36),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

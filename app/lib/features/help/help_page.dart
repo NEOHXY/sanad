@@ -376,18 +376,22 @@ class _BoardMap extends StatelessWidget {
         label: needTitle(n),
         child: GestureDetector(
           onTap: () => showNeedCard(context, n.id),
+          // A plain pin looks 34 dp but takes taps across 48 dp. The label's
+          // marker is wide, so only the label and pin themselves take taps.
+          behavior: labelled.contains(n.id) ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
           child: labelled.contains(n.id)
               ? _Callout(
+                  point: LatLng(lat, lng),
                   title: needTitle(n),
                   sub: n.note.isNotEmpty ? n.note : agoText(n.createdAt, now),
                   pin: SizedBox.square(dimension: 34, child: pin),
                 )
-              : pin,
+              : Center(child: SizedBox.square(dimension: 34, child: pin)),
         ),
       );
       return labelled.contains(n.id)
-          ? Marker(point: LatLng(lat, lng), width: 220, height: 104, alignment: const Alignment(0, -0.68), child: tap)
-          : Marker(point: LatLng(lat, lng), width: 34, height: 34, child: tap);
+          ? Marker(point: LatLng(lat, lng), width: 2 * _Callout.room, height: 104, alignment: const Alignment(0, -0.68), child: tap)
+          : Marker(point: LatLng(lat, lng), width: 48, height: 48, child: tap);
     }
 
     return BaseMap(
@@ -447,42 +451,66 @@ class _BoardMap extends StatelessWidget {
 }
 
 /// A frosted label over a pin, with a short title and one line under it.
+/// How far to slide a label [width] wide so it stays on screen when its pin,
+/// at [pinX], is near an edge. The pin itself never moves.
+double labelSlide(double pinX, double screenWidth, double width) {
+  final half = width / 2 + 8;
+  if (screenWidth < 2 * half) return 0;
+  return pinX < half ? half - pinX : (pinX > screenWidth - half ? screenWidth - half - pinX : 0);
+}
+
 class _Callout extends StatelessWidget {
+  final LatLng point;
   final String title;
   final String sub;
   final Widget pin;
-  const _Callout({required this.title, required this.sub, required this.pin});
+  const _Callout({required this.point, required this.title, required this.sub, required this.pin});
+
+  /// The label is at most [width] wide; the marker is [room] each side of
+  /// the pin, so a label slid sideways still takes taps.
+  static const width = 220.0;
+  static const room = 240.0;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisAlignment: MainAxisAlignment.end,
-    children: [
-      Glass(
-        radius: BorderRadius.circular(18),
-        shadow: K.shadow,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    final pinX = camera.projectAtZoom(point).dx - camera.pixelOrigin.dx;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Transform.translate(
+          offset: Offset(labelSlide(pinX, camera.size.width, width), 0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: width),
+            child: Glass(
+              radius: BorderRadius.circular(18),
+              shadow: K.shadow,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+                    ),
+                    Text(
+                      sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: metaStyle(color: Colors.white70, size: 12),
+                    ),
+                  ],
+                ),
               ),
-              Text(
-                sub,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: metaStyle(color: Colors.white70, size: 12),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
-      const SizedBox(height: 6),
-      pin,
-    ],
-  );
+        const SizedBox(height: 6),
+        pin,
+      ],
+    );
+  }
 }

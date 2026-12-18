@@ -197,18 +197,18 @@ class TrustLine extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: color),
+              Icon(icon, size: 16, color: ink(color)),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   label,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: K.font, fontSize: 13, fontWeight: FontWeight.w600, color: color),
+                  style: TextStyle(fontFamily: K.font, fontSize: 13, fontWeight: FontWeight.w600, color: ink(color)),
                 ),
               ),
               const SizedBox(width: 2),
-              Icon(Icons.chevron_right_rounded, size: 18, color: color),
+              Icon(Icons.chevron_right_rounded, size: 18, color: ink(color)),
             ],
           ),
         ),

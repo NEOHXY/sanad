@@ -70,7 +70,7 @@ class SummaryCard extends StatelessWidget {
           ],
           if (why != null || s.summaryError != null) ...[
             const SizedBox(height: 8),
-            Text(why == 'No key' ? t('Add a key on the Me tab.') : t(why ?? s.summaryError!), style: metaStyle(color: K.amber)),
+            Text(why == 'No key' ? t('Add a key on the Me tab.') : t(why ?? s.summaryError!), style: metaStyle(color: ink(K.amber))),
           ],
         ],
       ),

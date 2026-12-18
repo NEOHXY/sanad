@@ -72,7 +72,7 @@ class BaseMap extends StatelessWidget {
         padding: EdgeInsets.only(bottom: creditGap),
         child: SimpleAttributionLayer.singleLink(
           text: '© OpenStreetMap contributors · HOT style, OSM France',
-          textStyle: const TextStyle(fontSize: 11, decoration: TextDecoration.underline),
+          textStyle: const TextStyle(fontSize: 12, decoration: TextDecoration.underline),
           onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
         ),
       ),
