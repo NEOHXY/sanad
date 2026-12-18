@@ -1,7 +1,5 @@
 import 'dart:math' as math;
 
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 
 import '../domain/models.dart';
@@ -22,72 +20,8 @@ class SkyBackground extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(color: K.surface, child: child);
 }
 
-/// Frosted glass, as in the reference: a blurred, tinted panel with a thin
-/// light edge. Dark glass carries white text over the map; light glass carries
-/// dark text. In low-power mode it is a flat tint with no blur.
-class Glass extends StatelessWidget {
-  final Widget child;
-  final BorderRadius radius;
-  final bool dark;
-  final List<BoxShadow>? shadow;
-  const Glass({super.key, required this.child, this.radius = const BorderRadius.all(Radius.circular(99)), this.dark = true, this.shadow});
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: lowPower,
-    builder: (context, low, _) {
-      final panel = DecoratedBox(
-        decoration: BoxDecoration(
-          color: dark ? (low ? const Color(0xE6192018) : K.glassDark) : (low ? Colors.white : K.glassLight),
-          borderRadius: radius,
-          border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.22 : 0.8)),
-        ),
-        child: child,
-      );
-      return DecoratedBox(
-        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadow),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: low ? panel : BackdropFilter(filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14), child: panel),
-        ),
-      );
-    },
-  );
-}
-
-/// A round frosted button for map controls.
-class GlassCircleButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool dark;
-  final double size;
-  const GlassCircleButton({super.key, required this.icon, required this.label, required this.onTap, this.dark = true, this.size = 52});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: Glass(
-      dark: dark,
-      radius: BorderRadius.circular(size),
-      shadow: K.shadow,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: size,
-            child: Icon(icon, size: size * 0.44, color: dark ? Colors.white : K.onSurface),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// White card: radius 28 and a soft wide shadow, with no edge (one or the
-/// other, never both). With a [color], a flat tinted card with no shadow.
+/// White card: radius 24 and a hairline edge, no shadow (one or the other,
+/// never both). With a [color], a flat tinted card with neither.
 /// [borderColor] marks one card out, such as an unverified bulletin.
 class KCard extends StatelessWidget {
   final Widget child;
@@ -589,17 +523,20 @@ class RoundIconButton extends StatelessWidget {
   final VoidCallback? onTap;
   final Color color;
   final double size;
-  const RoundIconButton({super.key, required this.icon, required this.label, this.onTap, this.color = K.onSurface, this.size = 52});
+
+  /// Over the map: a soft shadow and no edge. On a page: a hairline, no shadow.
+  final bool floating;
+  const RoundIconButton({super.key, required this.icon, required this.label, this.onTap, this.color = K.onSurface, this.size = 52, this.floating = false});
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: label,
     child: DecoratedBox(
-      decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: K.shadow),
+      decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: floating ? K.shadow : null),
       child: Material(
         color: Colors.white,
-        shape: const CircleBorder(side: BorderSide(color: Color(0xFFEDF0EB))),
+        shape: CircleBorder(side: floating ? BorderSide.none : const BorderSide(color: K.outlineVariant)),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
@@ -754,13 +691,13 @@ class ConnectionPill extends StatelessWidget {
   final bool? online;
   final int toShare;
 
-  /// Frosted, with white text, for use over the map.
-  final bool glass;
+  /// Solid white with a soft shadow, for use over the map.
+  final bool floating;
 
   /// Over the map: a round wifi button with no words when there is nothing
   /// to share, so the crisis name keeps its room.
   final bool compact;
-  const ConnectionPill({super.key, required this.online, this.toShare = 0, this.glass = false, this.compact = false});
+  const ConnectionPill({super.key, required this.online, this.toShare = 0, this.floating = false, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -771,29 +708,31 @@ class ConnectionPill extends StatelessWidget {
     ].join(' · ');
     // The same wifi icon everywhere, with the word beside it (no status dot).
     final wifi = online == false ? Icons.wifi_off_rounded : Icons.wifi_rounded;
-    if (glass && compact && toShare == 0) {
+    final iconColor = online == null ? K.outline : ink(on ? K.green : K.orange);
+    if (floating && compact && toShare == 0) {
       return Semantics(
         label: text,
-        child: Glass(
-          shadow: K.shadow,
-          child: SizedBox.square(dimension: 50, child: Icon(wifi, size: 22, color: online == false ? const Color(0xFFFDBA74) : Colors.white)),
+        child: Container(
+          width: 50,
+          height: 50,
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: K.shadow),
+          child: Icon(wifi, size: 22, color: iconColor),
         ),
       );
     }
-    if (glass) {
+    if (floating) {
       return Semantics(
         label: text,
-        child: Glass(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(wifi, size: 15, color: online == null ? Colors.white70 : (on ? const Color(0xFF4ADE80) : const Color(0xFFFDBA74))),
-                const SizedBox(width: 6),
-                Text(text, style: metaStyle(color: Colors.white, size: 12)),
-              ],
-            ),
+        child: Container(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99), boxShadow: K.shadow),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(wifi, size: 15, color: iconColor),
+              const SizedBox(width: 6),
+              Text(text, style: metaStyle(color: K.onSurfaceVariant, size: 12)),
+            ],
           ),
         ),
       );
@@ -806,7 +745,7 @@ class ConnectionPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(wifi, size: 15, color: online == null ? K.outline : ink(on ? K.green : K.orange)),
+            Icon(wifi, size: 15, color: iconColor),
             const SizedBox(width: 6),
             Text(text, style: metaStyle(color: K.onSurfaceVariant, size: 12)),
           ],
@@ -821,7 +760,10 @@ class EventChip extends StatelessWidget {
   final CrisisEvent? event;
   final VoidCallback onTap;
   final DateTime now;
-  const EventChip({super.key, required this.event, required this.onTap, required this.now});
+
+  /// Over the map: a soft shadow and no edge. On a page: a hairline, no shadow.
+  final bool floating;
+  const EventChip({super.key, required this.event, required this.onTap, required this.now, this.floating = false});
 
   @override
   Widget build(BuildContext context) {
@@ -838,10 +780,10 @@ class EventChip extends StatelessWidget {
       button: true,
       label: t('Switch crisis'),
       child: DecoratedBox(
-        decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(99)), boxShadow: K.shadow),
+        decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(99)), boxShadow: floating ? K.shadow : null),
         child: Material(
           color: Colors.white,
-          shape: const StadiumBorder(side: BorderSide(color: Color(0xFFEDF0EB))),
+          shape: StadiumBorder(side: floating ? BorderSide.none : const BorderSide(color: K.outlineVariant)),
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: onTap,

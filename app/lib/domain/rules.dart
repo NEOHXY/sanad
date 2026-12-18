@@ -210,3 +210,18 @@ String ago(DateTime t, DateTime now) {
   if (d.inDays < 1) return '${d.inHours} h ago';
   return '${d.inDays} d ago';
 }
+
+/// The Help map's card row: my own active requests first, then the most
+/// urgent open ones, all passing the filter, with no repeats, at most [max].
+List<Need> stripNeeds({required List<Need> mine, required List<Need> sorted, required bool Function(Need) shows, int max = 5}) {
+  final out = <Need>[];
+  final seen = <String>{};
+  for (final n in [...mine, ...sorted.where((n) => n.status == NeedStatus.open)]) {
+    if (out.length >= max) break;
+    if (shows(n) && seen.add(n.id)) out.add(n);
+  }
+  return out;
+}
+
+/// Helpers on offer who are on no request right now.
+int freeHelpers(Iterable<Offer> offers, Map<String, int> busy) => offers.where((o) => (busy[o.userId] ?? 0) == 0).length;

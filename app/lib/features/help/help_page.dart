@@ -19,8 +19,9 @@ import 'offer_form.dart';
 
 enum _Filter { all, critical, urgent, helpers }
 
-/// The Help Board, map first as in the reference: the map fills the screen,
-/// frosted chips filter it, and a white sheet slides up with the list.
+/// The Help Board, map first: the map fills the screen, white chips filter
+/// it, a row of request cards rides above the sheet, and a white sheet slides
+/// up with the list.
 class HelpPage extends StatefulWidget {
   const HelpPage({super.key});
 
@@ -29,11 +30,18 @@ class HelpPage extends StatefulWidget {
 }
 
 class _HelpPageState extends State<HelpPage> {
-  static const _sheetStart = 0.40;
+  static const _sheetStart = 0.32;
 
   _Filter _filter = _Filter.all;
   bool _showClosed = false;
   final _map = MapController();
+  final _sheet = DraggableScrollableController();
+
+  @override
+  void dispose() {
+    _sheet.dispose();
+    super.dispose();
+  }
 
   void _open(Need n) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => NeedDetail(needId: n.id)));
 
@@ -89,6 +97,10 @@ class _HelpPageState extends State<HelpPage> {
     int count(Urgency u) => open.where((n) => _urgency(n, now) == u).length;
     final height = MediaQuery.sizeOf(context).height;
     final top = MediaQuery.paddingOf(context).top;
+    final strip = _filter == _Filter.helpers ? const <Need>[] : stripNeeds(mine: store.myActiveNeeds, sorted: store.sortedNeeds, shows: (n) => _shows(n, now));
+    // Keep pins clear of the chips on top, the buttons on the end side, and
+    // the sheet and card row below.
+    final mapPadding = EdgeInsetsDirectional.fromSTEB(40, top + 150, 76, height * _sheetStart + (strip.isEmpty ? 16 : 180)).resolve(Directionality.of(context));
 
     return Stack(
       fit: StackFit.expand,
@@ -98,7 +110,7 @@ class _HelpPageState extends State<HelpPage> {
           showNeeds: _filter != _Filter.helpers,
           showHelpers: _filter == _Filter.all || _filter == _Filter.helpers,
           shows: (n) => _shows(n, now),
-          padding: EdgeInsetsDirectional.fromSTEB(40, top + 150, 76, height * _sheetStart + 16).resolve(Directionality.of(context)),
+          padding: mapPadding,
         ),
         // The crisis chip, connection and filter chips float on the map.
         SafeArea(
@@ -111,10 +123,10 @@ class _HelpPageState extends State<HelpPage> {
                 Row(
                   children: [
                     Flexible(
-                      child: EventChip(event: event, now: now, onTap: () => showEventSheet(context)),
+                      child: EventChip(event: event, now: now, floating: true, onTap: () => showEventSheet(context)),
                     ),
                     const SizedBox(width: 8),
-                    ConnectionPill(online: store.online, glass: true, compact: true),
+                    ConnectionPill(online: store.online, floating: true, compact: true),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -134,25 +146,21 @@ class _HelpPageState extends State<HelpPage> {
                   alignment: AlignmentDirectional.centerEnd,
                   child: Column(
                     children: [
-                      GlassCircleButton(
+                      RoundIconButton(
                         icon: Icons.near_me_rounded,
                         label: t('Go to my place'),
+                        floating: true,
                         onTap: () => _map.move(LatLng(store.originLat, store.originLng), 15),
                       ),
                       const SizedBox(height: 10),
-                      GlassCircleButton(
+                      RoundIconButton(
                         icon: Icons.zoom_out_map_rounded,
                         label: t('Show all'),
-                        dark: false,
+                        floating: true,
                         onTap: () {
                           final pts = [for (final n in store.sortedNeeds.where((n) => n.status.isActive)) LatLng(n.lat, n.lng)];
                           if (pts.length > 1) {
-                            _map.fitCamera(
-                              CameraFit.coordinates(
-                                coordinates: pts,
-                                padding: EdgeInsetsDirectional.fromSTEB(40, top + 150, 76, height * _sheetStart + 16).resolve(Directionality.of(context)),
-                              ),
-                            );
+                            _map.fitCamera(CameraFit.coordinates(coordinates: pts, padding: mapPadding));
                           }
                         },
                       ),
@@ -163,7 +171,32 @@ class _HelpPageState extends State<HelpPage> {
             ),
           ),
         ),
+        // The card row rides just above the sheet and fades out as the sheet
+        // is pulled up past its start height.
+        AnimatedBuilder(
+          animation: _sheet,
+          builder: (context, _) {
+            final size = _sheet.isAttached ? _sheet.size : _sheetStart;
+            final fade = 1 - ((size - _sheetStart) / 0.08).clamp(0.0, 1.0);
+            return Positioned(
+              left: 0,
+              right: 0,
+              bottom: size * height,
+              child: IgnorePointer(
+                ignoring: fade < 0.5,
+                child: Opacity(
+                  opacity: fade,
+                  child: NeedStrip(
+                    needs: strip,
+                    card: (n) => MiniNeedCard(need: n, distance: distanceLabel(store.kmTo(n.lat, n.lng)), now: now, onTap: () => showNeedCard(context, n.id)),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
         DraggableScrollableSheet(
+          controller: _sheet,
           initialChildSize: _sheetStart,
           minChildSize: 0.18,
           maxChildSize: 0.94,
@@ -187,7 +220,7 @@ class _HelpPageState extends State<HelpPage> {
                     decoration: BoxDecoration(color: K.surfaceHighest, borderRadius: BorderRadius.circular(9)),
                   ),
                 ),
-                ..._sheet(context),
+                ..._sheetItems(context, open.length),
               ],
             ),
           ),
@@ -196,16 +229,45 @@ class _HelpPageState extends State<HelpPage> {
     );
   }
 
-  List<Widget> _sheet(BuildContext context) {
+  List<Widget> _sheetItems(BuildContext context, int openCount) {
     final store = StoreScope.of(context);
     final needHelp = store.me?.role == Role.needHelp;
     final tt = Theme.of(context).textTheme;
     return [
       Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 4, 14),
-        child: Text(needHelp ? t('What do you need?') : t('Who needs help?'), style: tt.headlineSmall),
+        child: needHelp
+            ? Text(t('What do you need?'), style: tt.headlineSmall)
+            : Row(
+                children: [
+                  Flexible(child: Text(t('Who needs help?'), style: tt.headlineSmall)),
+                  const SizedBox(width: 8),
+                  Text('$openCount', style: tt.headlineSmall?.copyWith(color: K.outline)),
+                ],
+              ),
       ),
       if (needHelp) const _AskHero() else const _HelperHero(),
+      const SizedBox(height: 16),
+      // Real counts; a tap jumps to the list each one counts.
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: PastelTile(value: '$openCount', label: t('open requests'), color: K.pastelAmber, onTap: () => setState(() => _filter = _Filter.all)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: PastelTile(
+                value: '${freeHelpers(store.activeOffers, store.busyCounts)}',
+                label: t('helpers free'),
+                color: K.pastelGreen,
+                onTap: () => setState(() => _filter = _Filter.helpers),
+              ),
+            ),
+          ],
+        ),
+      ),
       ...(_filter == _Filter.helpers ? _helpers(context) : _needs(context)),
     ];
   }
@@ -482,7 +544,7 @@ class _BoardMap extends StatelessWidget {
   }
 }
 
-/// A frosted label over a pin, with a short title and one line under it.
+/// A white label over a pin, with a short title and one line under it.
 /// How far to slide a label [width] wide so it stays on screen when its pin,
 /// at [pinX], is near an edge. The pin itself never moves.
 double labelSlide(double pinX, double screenWidth, double width) {
@@ -514,9 +576,8 @@ class _Callout extends StatelessWidget {
           offset: Offset(labelSlide(pinX, camera.size.width, width), 0),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: width),
-            child: Glass(
-              radius: BorderRadius.circular(18),
-              shadow: K.shadow,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: K.shadow),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
                 child: Column(
@@ -526,14 +587,9 @@ class _Callout extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w600, color: K.onSurface),
                     ),
-                    Text(
-                      sub,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: metaStyle(color: Colors.white70, size: 12),
-                    ),
+                    Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: metaStyle(size: 12)),
                   ],
                 ),
               ),

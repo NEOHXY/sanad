@@ -269,6 +269,103 @@ extension StoreDistance on AppStore {
   double kmTo(double lat, double lng) => distanceKm(originLat, originLng, lat, lng);
 }
 
+/// A small request card for the row over the Help map: the need type and its
+/// status (icon and word), the note, and "distance · people". It takes the
+/// distance as text, so it needs no store.
+class MiniNeedCard extends StatelessWidget {
+  final Need need;
+  final String distance;
+  final DateTime now;
+  final VoidCallback onTap;
+  const MiniNeedCard({super.key, required this.need, required this.distance, required this.now, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final color = needColor(need, now);
+    return SizedBox(
+      width: 240,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(borderRadius: K.rCard, boxShadow: K.shadow),
+        child: Material(
+          color: Colors.white,
+          borderRadius: K.rCard,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      TintIcon(need.category.icon, color: color, size: 38),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(t(need.category.label), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleSmall),
+                            Row(
+                              children: [
+                                Icon(needStatusIcon(need, now), size: 14, color: ink(color)),
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    t(needStatusLabel(need, now)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: metaStyle(color: ink(color)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(need.note.isEmpty ? needTitle(need) : need.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
+                  const SizedBox(height: 6),
+                  Text('$distance · ${peopleText(need.people)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: metaStyle()),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The sideways row of request cards. All cards share the tallest one's
+/// height, which grows with the phone's text size. Empty: nothing at all.
+class NeedStrip extends StatelessWidget {
+  final List<Need> needs;
+  final Widget Function(Need) card;
+  const NeedStrip({super.key, required this.needs, required this.card});
+
+  @override
+  Widget build(BuildContext context) {
+    if (needs.isEmpty) return const SizedBox.shrink();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      clipBehavior: Clip.none,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, n) in needs.indexed) ...[if (i > 0) const SizedBox(width: 12), card(n)],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Filter chips to switch views, each with an optional count in a small
 /// circle. The chosen one is a dark pill with white words. The others are
 /// white: with a hairline on a page, or with a soft shadow over the map.

@@ -708,4 +708,7 @@ const words = <(String, String, String)>[
   ('Keep their medicine and papers with them.', 'Simpan ubat dan dokumen mereka bersama.', 'احتفظوا بأدويتهم وأوراقهم معهم.'),
   ('Keep a recent photo of them ready.', 'Sediakan gambar terkini mereka.', 'جهّزوا صورة حديثة له.'),
   ('Keep away from fallen wires.', 'Jauhi wayar yang jatuh.', 'ابتعدوا عن الأسلاك الساقطة.'),
+  // New look (2026-12-18).
+  ('open requests', 'permintaan terbuka', 'طلبات مفتوحة'),
+  ('helpers free', 'sukarelawan lapang', 'متطوعون متاحون'),
 ];

@@ -271,4 +271,22 @@ void main() {
       }
     });
   });
+
+  group('Help card row', () {
+    test('mine first, no repeats, open only, filter kept, at most five', () {
+      final mine = [need(id: 'm1'), need(id: 'a')];
+      final sorted = [need(id: 'a'), need(id: 'b'), need(id: 'c', status: NeedStatus.done), need(id: 'd'), for (var i = 0; i < 5; i++) need(id: 'x$i')];
+      final got = stripNeeds(mine: mine, sorted: sorted, shows: (n) => n.id != 'd');
+      expect(got.map((n) => n.id), ['m1', 'a', 'b', 'x0', 'x1']);
+    });
+
+    test('nothing in, nothing out', () {
+      expect(stripNeeds(mine: const [], sorted: const [], shows: (_) => true), isEmpty);
+    });
+
+    test('free helpers are on no request now', () {
+      final offers = [offer(user: 'u1'), offer(id: 'o2', user: 'u2'), offer(id: 'o3', user: 'u3')];
+      expect(freeHelpers(offers, {'u1': 1, 'u2': 0}), 2);
+    });
+  });
 }

@@ -65,11 +65,6 @@ class K {
     BoxShadow(color: Color(0x08151A14), blurRadius: 4, offset: Offset(0, 1)),
   ];
 
-  /// Smoky frosted glass over the map, light enough to see through and dark
-  /// enough for white text even over white map tiles (6.2:1).
-  static const glassDark = Color(0xB3192018);
-  static const glassLight = Color(0xC7FFFFFF);
-
   static const fast = Duration(milliseconds: 220);
   static const medium = Duration(milliseconds: 380);
   static const curve = Curves.easeOutCubic;

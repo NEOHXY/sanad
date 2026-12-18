@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sanad/domain/models.dart';
+import 'package:sanad/features/help/cards.dart';
 import 'package:sanad/ui/kit.dart';
 import 'package:sanad/ui/theme.dart';
 
@@ -12,6 +14,31 @@ Widget host(Widget child, {double scale = 1}) => MaterialApp(
     ),
   ),
 );
+
+final now = DateTime(2026, 12, 18, 12);
+
+Need need(String id, {String note = ''}) => Need(
+  id: id,
+  eventId: 'e1',
+  category: NeedCategory.food,
+  people: 1,
+  flags: const {},
+  lat: 2.24,
+  lng: 102.27,
+  note: note,
+  phone: null,
+  status: NeedStatus.open,
+  createdById: 'p',
+  createdByName: 'P',
+  claimedById: null,
+  claimedByName: null,
+  createdAt: now,
+  updatedAt: now,
+  version: 1,
+  history: const [],
+);
+
+Widget mini(Need n) => MiniNeedCard(need: n, distance: '2.4 km', now: now, onTap: () {});
 
 void main() {
   test('cover percent rounds down and stays within 0 to 100', () {
@@ -62,5 +89,35 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a mini card with no note shows its title', (tester) async {
+    final n = need('a');
+    await tester.pumpWidget(host(mini(n)));
+    expect(find.text(needTitle(n)), findsOneWidget);
+  });
+
+  testWidgets('a mini card with a long note does not overflow with large text', (tester) async {
+    await tester.pumpWidget(host(SizedBox(width: 240, child: mini(need('a', note: 'Water rising fast near the school. ' * 9))), scale: 1.3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('in Arabic the card row starts on the right', (tester) async {
+    await tester.pumpWidget(
+      host(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: NeedStrip(needs: [need('a'), need('b')], card: mini),
+        ),
+      ),
+    );
+    final first = tester.getTopLeft(find.byType(MiniNeedCard).at(0));
+    final second = tester.getTopLeft(find.byType(MiniNeedCard).at(1));
+    expect(first.dx, greaterThan(second.dx));
+  });
+
+  testWidgets('an empty card row builds nothing', (tester) async {
+    await tester.pumpWidget(host(NeedStrip(needs: const [], card: mini)));
+    expect(find.byType(SingleChildScrollView), findsNothing);
   });
 }
