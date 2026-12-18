@@ -270,9 +270,8 @@ extension StoreDistance on AppStore {
 }
 
 /// Filter chips to switch views, each with an optional count in a small
-/// circle. On a page the chosen one is green. Over a map they follow the
-/// reference: the chosen one is solid white, the rest are smoky glass with
-/// white text.
+/// circle. The chosen one is a dark pill with white words. The others are
+/// white: with a hairline on a page, or with a soft shadow over the map.
 class SegmentPill<T> extends StatelessWidget {
   final List<(T, String, int?)> items;
   final T value;
@@ -305,10 +304,8 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onGlass = floating && !selected;
-    final fg = onGlass ? Colors.white : (selected && !floating ? Colors.white : K.onSurface);
-    final badgeBg = onGlass || (selected && !floating) ? Colors.white : (floating ? K.surfaceMid : Colors.white);
-    final badgeFg = selected && !floating ? K.accentInk : K.onSurface;
+    final fg = selected ? Colors.white : K.onSurface;
+    final badgeBg = selected ? Colors.white.withValues(alpha: 0.2) : K.surfaceMid;
     final content = Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -323,7 +320,7 @@ class _FilterChip extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontFamily: K.font, fontSize: 16, fontWeight: FontWeight.w700, color: fg),
+                  style: TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w500, color: fg),
                 ),
                 if (count != null) ...[
                   const SizedBox(width: 8),
@@ -335,7 +332,7 @@ class _FilterChip extends StatelessWidget {
                     decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(99)),
                     child: Text(
                       '$count',
-                      style: TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w700, color: badgeFg),
+                      style: TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w600, color: fg),
                     ),
                   ),
                 ],
@@ -349,19 +346,19 @@ class _FilterChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: count == null ? label : '$label $count',
+      onTap: onTap,
       child: ExcludeSemantics(
-        child: onGlass
-            ? Glass(child: content)
-            : AnimatedContainer(
-                duration: K.fast,
-                curve: K.curve,
-                decoration: BoxDecoration(
-                  color: selected ? (floating ? Colors.white : K.accent) : K.surfaceMid,
-                  borderRadius: BorderRadius.circular(99),
-                  boxShadow: floating ? K.shadow : null,
-                ),
-                child: content,
-              ),
+        child: AnimatedContainer(
+          duration: K.fast,
+          curve: K.curve,
+          decoration: BoxDecoration(
+            color: selected ? K.inverseSurface : Colors.white,
+            borderRadius: BorderRadius.circular(99),
+            border: floating || selected ? null : Border.all(color: K.outlineVariant),
+            boxShadow: floating ? K.shadow : null,
+          ),
+          child: content,
+        ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -261,68 +263,267 @@ class BigNumber extends StatelessWidget {
   );
 }
 
-/// One figure in a 2-column grid.
-class StatTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final String? unit;
-  final String? caption;
-  final IconData icon;
-  final Color valueColor;
-  final VoidCallback? onTap;
-  const StatTile({super.key, required this.label, required this.value, required this.icon, this.unit, this.caption, this.valueColor = K.onSurface, this.onTap});
+/// The share 0..1 as a whole percent, rounded down so a centre that is still
+/// short never shows "100%". The tiny nudge keeps 0.29 at 29, not 28.
+int coverPercent(double share) => (share.clamp(0.0, 1.0) * 100 + 1e-9).floor();
+
+/// A ring filled to [share], with the percent in the middle and an optional
+/// word under it. It sweeps clockwise from the top, or the other way in RTL.
+class CoverRing extends StatelessWidget {
+  final double share;
+  final double size;
+  final Color color;
+  final String? label;
+  const CoverRing({super.key, required this.share, required this.size, required this.color, this.label});
 
   @override
-  Widget build(BuildContext context) => KCard(
-    onTap: onTap,
-    padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(label, style: metaStyle(color: K.onSurfaceVariant)),
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final big = size >= 90;
+    final pct = '${coverPercent(share)}%';
+    return Semantics(
+      label: label == null ? pct : '$pct $label',
+      child: ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _RingPainter(share.clamp(0.0, 1.0), color, size * (big ? 0.1 : 0.12), Directionality.of(context) == TextDirection.rtl),
+            child: Padding(
+              padding: EdgeInsets.all(size * 0.2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(pct, style: (big ? tt.headlineMedium : tt.titleSmall)?.copyWith(fontWeight: FontWeight.w700)),
+                    if (label != null) Text(label!, style: tt.labelSmall?.copyWith(color: K.onSurfaceVariant)),
+                  ],
+                ),
+              ),
             ),
-            Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(color: K.accentSoft, shape: BoxShape.circle),
-              child: Icon(icon, size: 17, color: K.accentInk),
-            ),
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
-        BigNumber(value, unit: unit, color: valueColor),
-        if (caption != null) ...[const SizedBox(height: 4), Text(caption!, style: metaStyle(size: 11.5))],
-      ],
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  final double share;
+  final Color color;
+  final double stroke;
+  final bool rtl;
+  _RingPainter(this.share, this.color, this.stroke, this.rtl);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0, 2 * math.pi, false, pen..color = K.surfaceMid);
+    if (share > 0) canvas.drawArc(rect, -math.pi / 2, (rtl ? -1 : 1) * 2 * math.pi * share, false, pen..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.share != share || old.color != color || old.stroke != stroke || old.rtl != rtl;
+}
+
+/// A settings line in its own outlined box: icon, label, and a control or an
+/// arrow in a small circle on the far end.
+class OutlineRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  const OutlineRow({super.key, required this.icon, required this.label, this.trailing, this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: K.rRow,
+      side: BorderSide(color: K.outlineVariant),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: K.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyLarge)),
+              trailing ??
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(color: K.surfaceMid, shape: BoxShape.circle),
+                    child: const Icon(Icons.chevron_right_rounded, size: 18, color: K.onSurfaceVariant),
+                  ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }
 
-class StatGrid extends StatelessWidget {
-  final List<Widget> tiles;
-  const StatGrid(this.tiles, {super.key});
+/// One real count: an icon in a soft circle, the number, and a small label.
+class StatChip extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+  const StatChip({super.key, required this.icon, required this.value, required this.label});
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < tiles.length; i += 2) ...[
-        if (i > 0) const SizedBox(height: 10),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: tiles[i]),
-              const SizedBox(width: 10),
-              Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox()),
-            ],
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Semantics(
+      label: '$value $label',
+      child: ExcludeSemantics(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(color: K.accentSoft, shape: BoxShape.circle),
+              child: Icon(icon, size: 20, color: K.accentInk),
+            ),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            ),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: tt.labelSmall?.copyWith(color: K.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A big number on a soft colour with a label under it. Tapping it can jump
+/// to the list it counts.
+class PastelTile extends StatelessWidget {
+  final String value;
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+  const PastelTile({super.key, required this.value, required this.label, required this.color, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Semantics(
+      button: onTap != null,
+      label: '$value $label',
+      child: ExcludeSemantics(
+        child: Material(
+          color: color,
+          borderRadius: K.rCard,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(value, style: tt.headlineMedium?.copyWith(color: K.onSurface)),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.bodySmall?.copyWith(color: K.onSurface),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      ],
-    ],
-  );
+      ),
+    );
+  }
+}
+
+/// Equal tabs in a white pill; the chosen one is filled green. Each tab shows
+/// its count in brackets.
+class ViewSwitch<T> extends StatelessWidget {
+  final List<(T, String, int)> items;
+  final T value;
+  final ValueChanged<T> onChanged;
+  const ViewSwitch({super.key, required this.items, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: K.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          for (final (v, label, count) in items)
+            Expanded(
+              child: Semantics(
+                container: true,
+                button: true,
+                selected: v == value,
+                label: '$label $count',
+                onTap: () => onChanged(v),
+                child: ExcludeSemantics(
+                  child: AnimatedContainer(
+                    duration: K.fast,
+                    curve: K.curve,
+                    decoration: BoxDecoration(color: v == value ? K.accent : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(99),
+                        onTap: () => onChanged(v),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('$label ($count)', maxLines: 1, style: style?.copyWith(color: v == value ? Colors.white : K.onSurfaceVariant)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Small rounded label.

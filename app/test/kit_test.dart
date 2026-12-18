@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sanad/ui/kit.dart';
+import 'package:sanad/ui/theme.dart';
+
+Widget host(Widget child, {double scale = 1}) => MaterialApp(
+  theme: buildTheme(),
+  home: Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+      child: Scaffold(body: Center(child: child)),
+    ),
+  ),
+);
+
+void main() {
+  test('cover percent rounds down and stays within 0 to 100', () {
+    expect(coverPercent(0.625), 62);
+    expect(coverPercent(0.996), 99);
+    expect(coverPercent(1.4), 100);
+    expect(coverPercent(-0.1), 0);
+    expect(coverPercent(0.29), 29, reason: '0.29 * 100 is 28.999... in floating point');
+  });
+
+  testWidgets('the ring shows the percent and its label', (tester) async {
+    await tester.pumpWidget(host(const CoverRing(share: 0.5, size: 120, color: K.green, label: 'covered')));
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.text('covered'), findsOneWidget);
+  });
+
+  testWidgets('the view switch reports taps and marks the chosen one', (tester) async {
+    int? picked;
+    await tester.pumpWidget(
+      host(ViewSwitch<int>(items: const [(0, 'Short', 3), (1, 'Centres', 4), (2, 'Pledges', 0)], value: 0, onChanged: (v) => picked = v)),
+    );
+    await tester.tap(find.textContaining('Centres'));
+    expect(picked, 1);
+    expect(tester.getSemantics(find.textContaining('Short')), isSemantics(isSelected: true, isButton: true));
+    expect(tester.getSemantics(find.textContaining('Pledges')), isSemantics(isSelected: false));
+  });
+
+  testWidgets('an outline row with no trailing shows an arrow and is tall enough', (tester) async {
+    await tester.pumpWidget(host(OutlineRow(icon: Icons.info_outline_rounded, label: 'Limits', onTap: () {})));
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+    expect(tester.getSize(find.byType(OutlineRow)).height, greaterThanOrEqualTo(56));
+  });
+
+  testWidgets('stat chips and tiles do not overflow with large text', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const SizedBox(
+          width: 96,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StatChip(icon: Icons.history_rounded, value: '12345', label: 'Changes logged here'),
+              PastelTile(value: '2307', label: 'helpers free right now', color: K.pastelGreen),
+            ],
+          ),
+        ),
+        scale: 1.3,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
