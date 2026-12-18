@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/rules.dart';
 import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
@@ -16,40 +17,66 @@ class MePage extends StatelessWidget {
     final me = store.me!;
     final offer = store.myOffer;
     final tt = Theme.of(context).textTheme;
+    final counts = myCounts(store.needs.values, me.id);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: ListView(
         // Clear of the status bar on top and the floating nav bar below.
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 16, 120),
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, 120),
         children: [
-          Headline(t('Me')),
-          KCard(
-            onTap: () => _editProfile(context),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: K.accentSoft,
-                  child: Text(
-                    me.name.isEmpty ? '?' : me.name[0].toUpperCase(),
-                    style: tt.titleLarge?.copyWith(color: K.accentInk, fontWeight: FontWeight.w700),
-                  ),
+          // The profile: a big initial, the name and phone. Tap to edit.
+          Semantics(
+            button: true,
+            label: t('Edit profile'),
+            child: InkWell(
+              borderRadius: K.rCard,
+              onTap: () => _editProfile(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 44,
+                      backgroundColor: K.accentSoft,
+                      child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: tt.headlineMedium?.copyWith(color: K.accentInk)),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(me.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.edit_rounded, size: 18, color: K.onSurfaceVariant),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(me.phone ?? t('No phone'), style: tt.bodySmall),
+                  ],
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(me.name, style: tt.titleMedium),
-                      Text(me.phone ?? t('No phone'), style: tt.bodySmall),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.edit_rounded, color: K.onSurfaceVariant, size: 20),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: StatChip(icon: Icons.campaign_rounded, value: '${counts.posted}', label: t('Posted')),
+              ),
+              Expanded(
+                child: StatChip(icon: Icons.volunteer_activism_rounded, value: '${counts.helped}', label: t('Helped')),
+              ),
+              Expanded(
+                child: FutureBuilder<int>(
+                  future: store.changeCount(),
+                  builder: (context, snap) => StatChip(icon: Icons.history_rounded, value: '${snap.data ?? 0}', label: t('Changes')),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 58)),
             onPressed: () {
@@ -72,22 +99,16 @@ class MePage extends StatelessWidget {
             ),
           ],
           SectionTitle(t('Settings')),
-          KGroup(
-            children: [
-              _Row(icon: Icons.language_rounded, label: t('Language'), trailing: const LanguageButton(), onTap: () => showLanguageSheet(context)),
-              _Row(
-                icon: Icons.battery_saver_rounded,
-                label: t('Low power'),
-                trailing: Switch(value: lowPower.value, onChanged: store.setLowPower),
-              ),
-              _Row(
-                icon: Icons.info_outline_rounded,
-                label: t('Limits'),
-                trailing: const Icon(Icons.chevron_right_rounded, color: K.outline),
-                onTap: () => showInfoSheet(context, t('Limits'), limitsText()),
-              ),
-            ],
+          OutlineRow(icon: Icons.language_rounded, label: t('Language'), trailing: const LanguageButton(), onTap: () => showLanguageSheet(context)),
+          const SizedBox(height: 8),
+          OutlineRow(
+            icon: Icons.battery_saver_rounded,
+            label: t('Low power'),
+            trailing: Switch(value: lowPower.value, onChanged: store.setLowPower),
+            onTap: () => store.setLowPower(!lowPower.value),
           ),
+          const SizedBox(height: 8),
+          OutlineRow(icon: Icons.info_outline_rounded, label: t('Limits'), onTap: () => showInfoSheet(context, t('Limits'), limitsText())),
           const SectionTitle('AI'),
           const AiCard(),
           SectionTitle(t('Demo')),
@@ -130,11 +151,7 @@ class MePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          FutureBuilder<int>(
-            future: store.changeCount(),
-            builder: (context, snap) =>
-                Text(t('Sanad 1.0 · works offline · {n} changes logged', {'n': snap.data ?? 0}), style: tt.bodySmall, textAlign: TextAlign.center),
-          ),
+          Text(t('Sanad 1.0 · works offline'), style: tt.bodySmall, textAlign: TextAlign.center),
         ],
       ),
     );
@@ -184,31 +201,3 @@ String limitsText() => [
   t('Gemini is optional, needs signal and can be wrong.'),
   t('The demo crisis, people and places are made up.'),
 ].map((l) => '•  $l').join('\n\n');
-
-/// One settings line: icon, label, and a control on the right.
-class _Row extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Widget trailing;
-  final VoidCallback? onTap;
-  const _Row({required this.icon, required this.label, required this.trailing, this.onTap});
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: K.onSurfaceVariant),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyLarge)),
-            trailing,
-          ],
-        ),
-      ),
-    ),
-  );
-}

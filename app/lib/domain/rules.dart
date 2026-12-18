@@ -225,3 +225,16 @@ List<Need> stripNeeds({required List<Need> mine, required List<Need> sorted, req
 
 /// Helpers on offer who are on no request right now.
 int freeHelpers(Iterable<Offer> offers, Map<String, int> busy) => offers.where((o) => (busy[o.userId] ?? 0) == 0).length;
+
+/// For the Me page, across every crisis: requests I created (calls I logged
+/// for others included), and requests I took that are now done.
+({int posted, int helped}) myCounts(Iterable<Need> needs, String? meId) {
+  if (meId == null) return (posted: 0, helped: 0);
+  var posted = 0;
+  var helped = 0;
+  for (final n in needs) {
+    if (n.createdById == meId) posted++;
+    if (n.claimedById == meId && n.status == NeedStatus.done) helped++;
+  }
+  return (posted: posted, helped: helped);
+}

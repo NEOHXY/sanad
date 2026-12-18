@@ -289,4 +289,21 @@ void main() {
       expect(freeHelpers(offers, {'u1': 1, 'u2': 0}), 2);
     });
   });
+
+  group('my counts', () {
+    test('posted counts what I made; helped counts what I took and finished', () {
+      final needs = [
+        need(id: 'a', by: 'me'),
+        need(id: 'b', by: 'me'),
+        need(id: 'c').copyWith(claimedById: () => 'me', status: NeedStatus.done),
+        need(id: 'd').copyWith(claimedById: () => 'me', status: NeedStatus.onTheWay),
+        need(id: 'e').copyWith(claimedById: () => 'someone', status: NeedStatus.done),
+      ];
+      expect(myCounts(needs, 'me'), (posted: 2, helped: 1));
+    });
+
+    test('no profile yet: zeros', () {
+      expect(myCounts([need(by: 'me')], null), (posted: 0, helped: 0));
+    });
+  });
 }

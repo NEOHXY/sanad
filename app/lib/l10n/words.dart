@@ -268,11 +268,6 @@ const words = <(String, String, String)>[
   ('Demo crisis loaded', 'Krisis demo dimuatkan', 'تم تحميل الأزمة التجريبية'),
   ('Reload', 'Muat semula', 'إعادة التحميل'),
   ('Demo removed', 'Demo dibuang', 'تمت إزالة العرض التجريبي'),
-  (
-    'Sanad 1.0 · works offline · {n} changes logged',
-    'Sanad 1.0 · berfungsi tanpa talian · {n} perubahan direkod',
-    'Sanad 1.0 · يعمل دون اتصال · {n} تغييرات مسجلة',
-  ),
   ('Edit profile', 'Ubah profil', 'تعديل الملف الشخصي'),
   ('Sanad does not replace 999 or Bomba.', 'Sanad tidak menggantikan 999 atau Bomba.', 'Sanad لا يغني عن 999 أو الإطفاء (Bomba).'),
   (
@@ -716,4 +711,8 @@ const words = <(String, String, String)>[
   ('{n} items short', '{n} barang kurang', 'نقص في {n} مواد'),
   ('at 1 centre', 'di 1 pusat', 'في مركز واحد'),
   ('at {n} centres', 'di {n} pusat', 'في {n} مراكز'),
+  ('Posted', 'Dihantar', 'نُشرت'),
+  ('Helped', 'Dibantu', 'ساعدت'),
+  ('Changes', 'Perubahan', 'تغييرات'),
+  ('Sanad 1.0 · works offline', 'Sanad 1.0 · berfungsi tanpa talian', 'Sanad 1.0 · يعمل دون اتصال'),
 ];
