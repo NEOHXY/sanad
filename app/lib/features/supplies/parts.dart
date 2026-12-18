@@ -244,6 +244,7 @@ class CentreCard extends StatelessWidget {
     final gaps = s.ledger.gapsOf(centre);
     final short = gaps.where((g) => g.short > 0).toList();
     final spare = gaps.where((g) => g.spare > 0).toList();
+    final share = s.ledger.coverOf(centre);
     return KCard(
       onTap: () => openCentre(context, centre.id),
       child: Column(
@@ -251,7 +252,7 @@ class CentreCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              TintIcon(centre.kind.icon, size: 44),
+              if (share == null) TintIcon(centre.kind.icon, size: 56) else CoverRing(share: share, size: 56, color: levelColor(coverLevel(share))),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

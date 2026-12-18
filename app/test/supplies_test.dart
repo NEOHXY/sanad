@@ -198,4 +198,42 @@ void main() {
     expect(l.onHand('demo-centre-school', SupplyItem.water), 520);
     expect(l.onHand('demo-centre-mosque', SupplyItem.water), 20);
   });
+
+  group('cover share', () {
+    test('counts what is there and on the way, against the need', () {
+      final a = centre('a', needed: {SupplyItem.water: 100});
+      final l = Ledger.from([a], [move('a', SupplyItem.water, 40)], [
+        donation('a', {SupplyItem.water: 20}),
+      ]);
+      expect(l.coverOf(a), closeTo(0.6, 1e-9));
+    });
+
+    test('spare stock of one item does not cover another', () {
+      final a = centre('a', needed: {SupplyItem.water: 100, SupplyItem.rice: 100});
+      final l = Ledger.from([a], [move('a', SupplyItem.water, 150)], []);
+      expect(l.coverOf(a), closeTo(0.5, 1e-9));
+    });
+
+    test('a centre that needs nothing has no share', () {
+      final a = centre('a');
+      expect(Ledger.from([a], [move('a', SupplyItem.water, 10)], []).coverOf(a), isNull);
+    });
+
+    test('all centres together, weighted by need', () {
+      final a = centre('a', needed: {SupplyItem.water: 100});
+      final b = centre('b', needed: {SupplyItem.water: 300});
+      final l = Ledger.from([a, b], [move('a', SupplyItem.water, 100), move('b', SupplyItem.water, 100)], []);
+      expect(l.coverAll(), closeTo(0.5, 1e-9));
+    });
+
+    test('nothing needed anywhere: no share', () {
+      expect(Ledger.from([centre('a')], [], []).coverAll(), isNull);
+    });
+
+    test('levels match the item levels', () {
+      expect(coverLevel(0.49), Level.short);
+      expect(coverLevel(0.99), Level.low);
+      expect(coverLevel(1.0), Level.ok);
+    });
+  });
 }

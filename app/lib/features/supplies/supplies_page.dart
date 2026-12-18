@@ -6,7 +6,7 @@ import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/top_bar.dart';
 import '../../ui/widgets.dart';
-import '../help/cards.dart' show SegmentPill, StoreDistance;
+import '../help/cards.dart' show StoreDistance;
 import 'centre_page.dart';
 import 'donation_page.dart';
 import 'parts.dart';
@@ -57,7 +57,7 @@ class _SuppliesPageState extends State<SuppliesPage> {
           ],
         ),
         const SizedBox(height: 22),
-        SegmentPill<_View>(
+        ViewSwitch<_View>(
           items: [(_View.short, t('Short'), shortages.length), (_View.centres, t('Centres'), ledger.centres.length), (_View.pledges, t('Pledges'), open)],
           value: _view,
           onChanged: (v) => setState(() => _view = v),
@@ -74,9 +74,17 @@ class _SuppliesPageState extends State<SuppliesPage> {
   }
 
   List<Widget> _short(BuildContext context, Ledger ledger, List<Gap> shortages) {
-    if (shortages.isEmpty) return [EmptyNote(icon: Icons.check_circle_outline_rounded, title: t('Nothing short'))];
+    final share = ledger.coverAll();
+    final summary = share == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 18),
+            child: _CoverSummary(share: share, items: shortages.length, centres: ledger.centres.where((c) => ledger.shortCount(c) > 0).length),
+          );
+    if (shortages.isEmpty) return [?summary, EmptyNote(icon: Icons.check_circle_outline_rounded, title: t('Nothing short'))];
     final moves = ledger.transfers();
     return [
+      ?summary,
       if (moves.isNotEmpty)
         KSection(
           t('Suggested moves'),
@@ -112,6 +120,40 @@ class _SuppliesPageState extends State<SuppliesPage> {
     return [
       KSection(t('Open first'), children: [for (final d in list) DonationCard(donation: d)]),
     ];
+  }
+}
+
+/// The big ring: how much of everything needed is there or on the way, with
+/// how many items and centres are still short beside it.
+class _CoverSummary extends StatelessWidget {
+  final double share;
+  final int items;
+  final int centres;
+  const _CoverSummary({required this.share, required this.items, required this.centres});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return KCard(
+      child: Row(
+        children: [
+          CoverRing(share: share, size: 120, color: levelColor(coverLevel(share)), label: t('covered')),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(items == 1 ? t('1 item short') : t('{n} items short', {'n': items}), style: tt.titleMedium),
+                if (centres > 0) ...[
+                  const SizedBox(height: 4),
+                  Text(centres == 1 ? t('at 1 centre') : t('at {n} centres', {'n': centres}), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

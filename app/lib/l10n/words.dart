@@ -711,4 +711,9 @@ const words = <(String, String, String)>[
   // New look (2026-12-18).
   ('open requests', 'permintaan terbuka', 'طلبات مفتوحة'),
   ('helpers free', 'sukarelawan lapang', 'متطوعون متاحون'),
+  ('covered', 'dipenuhi', 'مغطّى'),
+  ('1 item short', '1 barang kurang', 'نقص في مادة واحدة'),
+  ('{n} items short', '{n} barang kurang', 'نقص في {n} مواد'),
+  ('at 1 centre', 'di 1 pusat', 'في مركز واحد'),
+  ('at {n} centres', 'di {n} pusat', 'في {n} مراكز'),
 ];

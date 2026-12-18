@@ -382,6 +382,13 @@ class Gap {
   }
 }
 
+/// The level of a cover share, with the same cut-offs as one item's level.
+Level coverLevel(double share) => share >= 1
+    ? Level.ok
+    : share < 0.5
+    ? Level.short
+    : Level.low;
+
 /// A suggested move of spare stock to a centre that is short.
 class Transfer {
   final SupplyItem item;
@@ -473,6 +480,27 @@ class Ledger {
   ]..sort(_byNeed);
 
   int shortCount(Centre c) => gapsOf(c).where((g) => g.short > 0).length;
+
+  /// How much of what [c] needs is there or on the way (open pledges count,
+  /// as on the cover bars). Spare of one item never covers another. Null when
+  /// the centre needs nothing.
+  double? coverOf(Centre c) => _cover([c]);
+
+  /// The same over every centre, weighted by how much each needs.
+  double? coverAll() => _cover(centres);
+
+  double? _cover(Iterable<Centre> list) {
+    var need = 0;
+    var have = 0;
+    for (final c in list) {
+      for (final e in c.needed.entries) {
+        if (e.value <= 0) continue;
+        need += e.value;
+        have += math.min(onHand(c.id, e.key) + incoming(c.id, e.key), e.value);
+      }
+    }
+    return need == 0 ? null : have / need;
+  }
 
   /// Spare stock matched to the centres that lack it, nearest spare first.
   /// Each centre's spare is shared out once, worst shortage first.
