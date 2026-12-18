@@ -59,7 +59,9 @@ At the top of each tab:
 - **Pins:** each request is a coloured pin with its kind of need as the icon. The most urgent open request shows a label, for example "Medical · 1 person, Needs insulin". Free helpers show as green outlined pins.
 - **Filters above the map:** All, Critical, Urgent (each with a count), and Helpers.
 - **Map buttons:** "Go to my place" and "Show all".
-- **The sheet, for someone who can help:** "Who needs help?", a big **Offer help** button and an **I need help** link.
+- **Card row:** up to 5 request cards slide sideways just above the sheet: your own requests first, then the most urgent open ones that pass the filter. Each shows the kind of need, its status (icon and word), the note, distance and people. Tap one to open it. The row fades out when you pull the sheet up.
+- **The sheet, for someone who can help:** "Who needs help?" with the open count, a big **Offer help** button, and **I need help** and **Take a call** links.
+- **Count tiles** (pull the sheet up): "{n} open requests" (tap: All) and "{n} helpers free" (helpers on no request now; tap: Helpers).
 - **The sheet, for someone who needs help:** "What do you need?", a red **Post a need** button and quick buttons for the six likeliest needs.
 - **The list:** "Yours" (your requests and the ones you took), "Fits what you can do" (when you have an offer), then "Most urgent first". Closed requests are hidden behind "Show closed".
 - **The Helpers filter** shows free helpers, nearest first, each marked "Free" or "Busy · {n}".
@@ -179,10 +181,12 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 ### 3.4 Supply Ledger
 
 **The Supplies tab** has three views and two buttons: **Pledge** and **Receive**.
+- The three views switch with a green tab bar.
 - **Short ("What's short?"):**
+  - **Cover ring:** how much of everything needed is there or on the way, for example "76% covered", with "{n} items short at {n} centres". It rounds down, so a centre that is still short never shows 100%. Hidden when nothing is needed.
   - **Suggested moves:** spare stock at one centre, sent to a centre that is short. Nearest giver first, and each move has a **Send** button.
   - **Short now:** each item a centre is short of.
-- **Centres:** every relief centre, nearest first, each marked "All good" or "{n} short", plus **Add a centre**.
+- **Centres:** every relief centre, nearest first, each with its own cover ring and marked "All good" or "{n} short", plus **Add a centre**.
 - **Pledges:** every pledge and transfer, open ones first.
 
 **Items and levels**
@@ -270,14 +274,15 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 - In both cases, you pick who gets the message and send it yourself. Sanad never sends by itself.
 
 ### 3.7 Me and settings
-- **Profile:** name and phone, with **Edit profile**.
+- **Profile:** a big initial, name and phone; tap to **Edit profile**.
+- **Counts:** Posted (requests you made, calls you logged included), Helped (requests you took that are done) and Changes (the phone's change log).
 - **My offer:** your current offer, with **Stop**.
 - **Language:** English, Malay or Arabic. Arabic switches the whole app right to left.
 - **Low power:** the frosted glass turns flat, with no blur.
 - **Limits:** an honest list of what Sanad cannot do (see section 6).
 - **AI:** Gemini on or off, and your own Gemini key. The key stays on the phone, and "When on, only typed requests, call notes and verified updates go to Google."
 - **Demo:** Load demo, Reload, Remove.
-- **Footer:** "Sanad 1.0 · works offline · {n} changes logged". Every change is logged on the phone.
+- **Footer:** "Sanad 1.0 · works offline". Every change is logged on the phone; the count shows in Changes above.
 
 ### 3.8 AI (Gemini, optional)
 - **Off by default.** Everything works without it.
