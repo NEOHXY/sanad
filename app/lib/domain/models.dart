@@ -475,3 +475,37 @@ class CallLog {
     lng: (j['lng'] as num?)?.toDouble(),
   );
 }
+
+/// Medical info for helpers in an emergency, like a phone's medical ID. It
+/// stays on this phone and is never shared by QR.
+class MedicalInfo {
+  static const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+  final String? bloodType;
+  final String allergies;
+  final String conditions;
+  final String contactName;
+  final String contactPhone;
+
+  const MedicalInfo({this.bloodType, this.allergies = '', this.conditions = '', this.contactName = '', this.contactPhone = ''});
+
+  static const empty = MedicalInfo();
+
+  bool get isEmpty => bloodType == null && allergies.isEmpty && conditions.isEmpty && contactName.isEmpty && contactPhone.isEmpty;
+
+  Map<String, Object?> toJson() => {
+    'bloodType': bloodType,
+    'allergies': allergies,
+    'conditions': conditions,
+    'contactName': contactName,
+    'contactPhone': contactPhone,
+  };
+
+  factory MedicalInfo.fromJson(Map<String, Object?> j) => MedicalInfo(
+    bloodType: bloodTypes.contains(j['bloodType']) ? j['bloodType'] as String : null,
+    allergies: j['allergies'] as String? ?? '',
+    conditions: j['conditions'] as String? ?? '',
+    contactName: j['contactName'] as String? ?? '',
+    contactPhone: j['contactPhone'] as String? ?? '',
+  );
+}

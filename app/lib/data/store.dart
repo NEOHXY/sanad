@@ -30,6 +30,9 @@ class AppStore extends ChangeNotifier {
   final Db _db;
 
   Profile? me;
+
+  /// Medical info for the SOS page; stays on this phone.
+  MedicalInfo medical = MedicalInfo.empty;
   final Map<String, CrisisEvent> events = {};
   final Map<String, Need> needs = {};
   final Map<String, Offer> offers = {};
@@ -65,6 +68,8 @@ class AppStore extends ChangeNotifier {
   Future<void> _load() async {
     final p = await _db.getKv('profile');
     if (p != null) me = Profile.fromJson((jsonDecode(p) as Map).cast<String, Object?>());
+    final med = await _db.getKv('medical');
+    if (med != null) medical = MedicalInfo.fromJson((jsonDecode(med) as Map).cast<String, Object?>());
     for (final j in await _db.all('event')) {
       final e = CrisisEvent.fromJson(j);
       events[e.id] = e;
@@ -182,6 +187,12 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> setRole(Role r) => saveProfile(me!.name, me!.phone, role: r);
+
+  Future<void> saveMedical(MedicalInfo m) async {
+    medical = m;
+    await _db.setKv('medical', jsonEncode(m.toJson()));
+    notifyListeners();
+  }
 
   // ------------------------------------------------------------ settings
 

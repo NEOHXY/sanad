@@ -273,6 +273,7 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
   - **Calling screen:** rings round a red circle and "Calling 999 in 3". **Cancel** (or Back) stops it; **Call now** skips the wait. At zero it opens the phone's dialer with 999 and notes the call for History. The rings stand still when the phone asks for less motion, or in low power.
   - **You are here:** the place as a Plus Code in big letters, such as "8FVC 9G8F+6X", with "Read this code to the call taker.", the nearest relief centre within 5 km ("Near SK Sungai Rimbun hall · 350 m") and the coordinates. With location off: "Location is off" and **Try again**.
   - **SMS my location** opens the phone's SMS app with "I need help. I am not safe.", your coordinates, a map link and your name filled in.
+  - **Medical info:** your name, blood type, allergies, and conditions and medicines, for whoever is helping you, with **Call {contact}** for your emergency contact. If none is filled in, an **Add medical info** link shows instead.
   - It always shows "Sanad does not replace 999 or Bomba."
 - **I'm safe** (on Me) opens the SMS app with "I am safe." and your place.
 - In both cases, you pick who gets the message and send it yourself. Sanad never sends by itself.
@@ -280,6 +281,7 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 ### 3.7 Me and settings
 - **Profile:** a big initial, name and phone; tap to **Edit profile**.
 - **Counts:** Posted (requests you made, calls you logged included), Helped (requests you took that are done) and Changes (the phone's change log).
+- **Medical info:** blood type (or "Don't know"), allergies, conditions and medicines, and an emergency contact's name and phone. All of it is optional. "Stays on this phone. Shown on the SOS page." It is never put in a QR or sent anywhere. The row shows your blood type once it is set.
 - **My offer:** your current offer, with **Stop**.
 - **Language:** English, Malay or Arabic. Arabic switches the whole app right to left.
 - **Low power:** Help shows the list only, with no map, so no map tiles are drawn or downloaded. A small "Low power: map off" line says so.
@@ -379,7 +381,8 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 ### Flow I. Emergency
 1. Tap the red **SOS** button.
 2. **Call 999**, or **SMS my location** to someone who can help. The SMS app opens with your place filled in; pick who gets it and send.
-3. **Once safe:** on Me, tap **I'm safe** to text family the same way.
+3. **Ahead of time:** on Me, fill in **Medical info**, so a helper can read it on the SOS page and call your emergency contact.
+4. **Once safe:** on Me, tap **I'm safe** to text family the same way.
 
 ### Flow J. Settings
 - **On Me:**

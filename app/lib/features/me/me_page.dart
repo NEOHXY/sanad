@@ -6,6 +6,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../sos/sos_page.dart';
 import 'ai_card.dart';
+import 'medical_page.dart';
 import 'welcome_page.dart';
 
 class MePage extends StatelessWidget {
@@ -92,6 +93,13 @@ class MePage extends StatelessWidget {
               textMyPlace(store, t('I am safe.'));
             },
             child: ButtonLabel(Icons.health_and_safety_rounded, t("I'm safe")),
+          ),
+          const SizedBox(height: 12),
+          OutlineRow(
+            icon: Icons.medical_information_rounded,
+            label: t('Medical info'),
+            trailing: store.medical.bloodType == null ? null : Text(store.medical.bloodType!, style: tt.titleMedium),
+            onTap: () => openMedical(context),
           ),
           if (offer != null) ...[
             SectionTitle(t('My offer')),

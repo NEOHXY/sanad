@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sanad/domain/models.dart';
 import 'package:sanad/features/sos/sos_page.dart';
 
 void main() {
@@ -11,5 +12,23 @@ void main() {
 
   test('with no GPS fix, it says so', () {
     expect(placeMessage('I am safe.', null, null), 'I am safe.\nMy location is not available.');
+  });
+
+  group('medical info', () {
+    test('starts empty', () {
+      expect(MedicalInfo.empty.isEmpty, isTrue);
+      expect(const MedicalInfo(allergies: 'Penicillin').isEmpty, isFalse);
+    });
+
+    test('keeps every field through JSON', () {
+      const m = MedicalInfo(bloodType: 'O+', allergies: 'Penicillin', conditions: 'Asthma, inhaler', contactName: 'Aisyah', contactPhone: '012-000 0000');
+      final back = MedicalInfo.fromJson(m.toJson());
+      expect(back.toJson(), m.toJson());
+    });
+
+    test('drops a blood type it does not know', () {
+      expect(MedicalInfo.fromJson({'bloodType': 'Z'}).bloodType, isNull);
+      expect(MedicalInfo.fromJson({}).isEmpty, isTrue);
+    });
   });
 }
