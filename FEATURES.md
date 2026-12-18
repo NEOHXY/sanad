@@ -268,7 +268,10 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 
 ### 3.6 SOS and "I'm safe"
 - **SOS** opens a dark "Get help now" page:
-  - **Call 999** opens the phone's dialer with 999.
+  - **A big 999 button** with a soft red glow.
+  - **Pick who you need:** Ambulance, Fire and Rescue, Police. Every one dials 999 (Malaysia's one number for all three; TODO verify), and the calling screen says "Ask for: Ambulance". "Only for real emergencies."
+  - **Calling screen:** rings round a red circle and "Calling 999 in 3". **Cancel** (or Back) stops it; **Call now** skips the wait. At zero it opens the phone's dialer with 999 and notes the call for History. The rings stand still when the phone asks for less motion, or in low power.
+  - **You are here:** the place as a Plus Code in big letters, such as "8FVC 9G8F+6X", with "Read this code to the call taker.", the nearest relief centre within 5 km ("Near SK Sungai Rimbun hall · 350 m") and the coordinates. With location off: "Location is off" and **Try again**.
   - **SMS my location** opens the phone's SMS app with "I need help. I am not safe.", your coordinates, a map link and your name filled in.
   - It always shows "Sanad does not replace 999 or Bomba."
 - **I'm safe** (on Me) opens the SMS app with "I am safe." and your place.

@@ -717,4 +717,18 @@ const words = <(String, String, String)>[
   ('Helped', 'Dibantu', 'ساعدت'),
   ('Changes', 'Perubahan', 'تغييرات'),
   ('Sanad 1.0 · works offline', 'Sanad 1.0 · berfungsi tanpa talian', 'Sanad 1.0 · يعمل دون اتصال'),
+  // ResQCall features (2026-12-19).
+  ('Ambulance', 'Ambulans', 'إسعاف'),
+  ('Fire and Rescue', 'Bomba dan Penyelamat', 'الإطفاء والإنقاذ'),
+  ('Police', 'Polis', 'الشرطة'),
+  ('Pick who you need', 'Pilih bantuan yang anda perlukan', 'اختر من تحتاج'),
+  ('Only for real emergencies.', 'Hanya untuk kecemasan sebenar.', 'للطوارئ الحقيقية فقط.'),
+  ('You are here', 'Anda di sini', 'أنت هنا'),
+  ('Read this code to the call taker.', 'Bacakan kod ini kepada operator.', 'اقرأ هذا الرمز لموظف الطوارئ.'),
+  ('Near {place}', 'Berhampiran {place}', 'قرب {place}'),
+  ('Location is off', 'Lokasi dimatikan', 'الموقع متوقف'),
+  ('Try again', 'Cuba lagi', 'حاول مجددًا'),
+  ('Calling 999 in {n}', 'Menghubungi 999 dalam {n}', 'الاتصال بـ 999 خلال {n}'),
+  ('Ask for: {service}', 'Minta: {service}', 'اطلب: {service}'),
+  ('Call now', 'Hubungi sekarang', 'اتصل الآن'),
 ];

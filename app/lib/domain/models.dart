@@ -436,3 +436,42 @@ class Profile {
   factory Profile.fromJson(Map<String, Object?> j) =>
       Profile(id: j['id'] as String, name: j['name'] as String? ?? '', phone: j['phone'] as String?, role: _byName(Role.values, j['role'], Role.canHelp));
 }
+
+/// Malaysia's emergency number for police, ambulance and fire and rescue.
+/// TODO verify: Wikipedia's list of emergency numbers (read 2026-12-19) gives
+/// 999 for all three, and 112 from mobiles; the direct Bomba line 994 may
+/// have been retired, so Sanad dials 999 for every service.
+const emergencyNumber = '999';
+
+/// Who to ask for on the emergency call. Every one dials [emergencyNumber].
+enum EmergencyService {
+  general('Emergency', Icons.sos_rounded),
+  ambulance('Ambulance', Icons.emergency_rounded),
+  fire('Fire and Rescue', Icons.local_fire_department_rounded),
+  police('Police', Icons.local_police_rounded);
+
+  const EmergencyService(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+/// An emergency call started from Sanad, kept on this phone for History.
+class CallLog {
+  final String id;
+  final EmergencyService service;
+  final DateTime at;
+  final double? lat;
+  final double? lng;
+
+  const CallLog({required this.id, required this.service, required this.at, this.lat, this.lng});
+
+  Map<String, Object?> toJson() => {'id': id, 'service': service.name, 'at': at.millisecondsSinceEpoch, 'lat': lat, 'lng': lng};
+
+  factory CallLog.fromJson(Map<String, Object?> j) => CallLog(
+    id: j['id'] as String,
+    service: _byName(EmergencyService.values, j['service'], EmergencyService.general),
+    at: _time(j['at']),
+    lat: (j['lat'] as num?)?.toDouble(),
+    lng: (j['lng'] as num?)?.toDouble(),
+  );
+}

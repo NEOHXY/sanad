@@ -38,6 +38,9 @@ class AppStore extends ChangeNotifier {
   final Map<String, StockMove> moves = {};
   final Map<String, Donation> donations = {};
 
+  /// Emergency calls started from Sanad, for History.
+  final Map<String, CallLog> calls = {};
+
   /// Keys this phone can sign bulletins with, one per crisis at most.
   final List<SignKey> keys = [];
   String? eventId;
@@ -89,6 +92,10 @@ class AppStore extends ChangeNotifier {
     for (final j in await _db.all('donation')) {
       final d = Donation.fromJson(j);
       donations[d.id] = d;
+    }
+    for (final j in await _db.all('call')) {
+      final c = CallLog.fromJson(j);
+      calls[c.id] = c;
     }
     final k = await _db.getKv('keys');
     if (k != null) keys.addAll([for (final x in jsonDecode(k) as List) SignKey.fromJson((x as Map).cast<String, Object?>())]);
@@ -324,6 +331,14 @@ class AppStore extends ChangeNotifier {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Notes an emergency call started from Sanad, with where the phone was.
+  Future<void> logCall(EmergencyService service) async {
+    final c = CallLog(id: _uuid.v4(), service: service, at: now(), lat: _gpsLat, lng: _gpsLng);
+    calls[c.id] = c;
+    notifyListeners();
+    await _db.put('call', c.id, c.toJson(), version: 1, updatedAt: c.at, actorId: me?.id ?? '');
   }
 
   /// The last GPS fix, wherever it is.
