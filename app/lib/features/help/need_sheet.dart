@@ -87,6 +87,10 @@ class _NeedCard extends StatelessWidget {
                         _Fact(Icons.schedule_rounded, agoText(n.createdAt, now)),
                       ],
                     ),
+                    if (n.signs.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Text(n.signs.map((s) => t(s.label)).join(' · '), style: tt.bodyLarge?.copyWith(color: K.red)),
+                    ],
                     if (n.flags.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Text(listText(n.flags.map((f) => t(f.label))), style: tt.bodyLarge?.copyWith(color: K.onSurfaceVariant)),

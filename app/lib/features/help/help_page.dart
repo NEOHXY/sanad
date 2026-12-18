@@ -9,6 +9,7 @@ import '../../ui/map.dart';
 import '../../ui/theme.dart';
 import '../../ui/top_bar.dart';
 import '../../ui/widgets.dart';
+import 'call_page.dart';
 import 'cards.dart';
 import 'event_sheet.dart';
 import 'need_detail.dart';
@@ -315,11 +316,17 @@ class _HelperHero extends StatelessWidget {
         children: [
           FilledButton(onPressed: edit, child: ButtonLabel(Icons.volunteer_activism_rounded, t('Offer help'))),
           const SizedBox(height: 4),
-          TextButton(onPressed: () => showNeedSheet(context), child: Text(t('I need help'))),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(onPressed: () => showNeedSheet(context), child: Text(t('I need help'))),
+              const _TakeACall(),
+            ],
+          ),
         ],
       );
     }
-    return KCard(
+    final card = KCard(
       color: K.surfaceMid,
       padding: const EdgeInsets.all(14),
       child: Row(
@@ -347,6 +354,26 @@ class _HelperHero extends StatelessWidget {
         ],
       ),
     );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        const SizedBox(height: 4),
+        const Center(child: _TakeACall()),
+      ],
+    );
+  }
+}
+
+/// For a volunteer answering calls: opens "Take a call".
+class _TakeACall extends StatelessWidget {
+  const _TakeACall();
+
+  @override
+  Widget build(BuildContext context) {
+    // Depends on the locale, so a const link still changes language.
+    Localizations.localeOf(context);
+    return TextButton.icon(onPressed: () => CallPage.open(context), icon: const Icon(Icons.phone_in_talk_rounded, size: 18), label: Text(t('Take a call')));
   }
 }
 

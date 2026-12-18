@@ -5,6 +5,7 @@ import 'package:sanad/domain/bulletins.dart';
 import 'package:sanad/domain/models.dart';
 import 'package:sanad/domain/rules.dart';
 import 'package:sanad/domain/supplies.dart';
+import 'package:sanad/domain/triage.dart';
 import 'package:sanad/l10n/strings.dart';
 import 'package:sanad/l10n/words.dart';
 import 'package:sanad/ui/theme.dart';
@@ -38,6 +39,13 @@ void main() {
       for (final v in BulletinCategory.values) v.label,
       for (final v in Check.values) v.reason,
       for (final v in Urgency.values) urgencyLabel(v),
+      for (final v in SignGroup.values) ...[v.label, v.hint],
+      for (final v in DangerSign.values) v.label,
+      for (final qs in questionsFor.values)
+        for (final q in qs) ...[q.text, q.tag],
+      ...tipFor.values,
+      'yes',
+      'no',
     };
     expect(used.length, greaterThan(400), reason: 'the scan for t() calls found too few');
     expect(used.difference(keys), isEmpty);

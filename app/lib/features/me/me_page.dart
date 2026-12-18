@@ -74,7 +74,7 @@ class MePage extends StatelessWidget {
           SectionTitle(t('Settings')),
           KGroup(
             children: [
-              _Row(icon: Icons.language_rounded, label: t('Language'), trailing: const LanguageButton()),
+              _Row(icon: Icons.language_rounded, label: t('Language'), trailing: const LanguageButton(), onTap: () => showLanguageSheet(context)),
               _Row(
                 icon: Icons.battery_saver_rounded,
                 label: t('Low power'),

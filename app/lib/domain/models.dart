@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'triage.dart';
+
 /// The three kinds of situation Sanad covers.
 enum CrisisGroup {
   natural('Natural disaster'),
@@ -220,6 +222,9 @@ class Need {
   final int version;
   final List<StatusStep> history;
 
+  /// Danger signs found when the request came in by phone ("Take a call").
+  final Set<DangerSign> signs;
+
   const Need({
     required this.id,
     required this.eventId,
@@ -239,6 +244,7 @@ class Need {
     required this.updatedAt,
     required this.version,
     required this.history,
+    this.signs = const {},
   });
 
   Need copyWith({
@@ -267,6 +273,7 @@ class Need {
     updatedAt: updatedAt ?? this.updatedAt,
     version: version ?? this.version,
     history: history ?? this.history,
+    signs: signs,
   );
 
   Map<String, Object?> toJson() => {
@@ -288,6 +295,7 @@ class Need {
     'updatedAt': updatedAt.millisecondsSinceEpoch,
     'version': version,
     'history': [for (final h in history) h.toJson()],
+    if (signs.isNotEmpty) 'signs': [for (final s in signs) s.name],
   };
 
   factory Need.fromJson(Map<String, Object?> j) => Need(
@@ -309,6 +317,10 @@ class Need {
     updatedAt: _time(j['updatedAt']),
     version: (j['version'] as num?)?.toInt() ?? 1,
     history: [for (final h in (j['history'] as List? ?? const [])) StatusStep.fromJson((h as Map).cast<String, Object?>())],
+    signs: {
+      for (final s in DangerSign.values)
+        if ((j['signs'] as List? ?? const []).contains(s.name)) s,
+    },
   );
 }
 

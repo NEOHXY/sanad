@@ -10,7 +10,7 @@ Sanad is an offline-first crisis-help app for Android. Neighbours ask for help, 
 
 | Place | What it is for | Used most by |
 |---|---|---|
-| **Help** tab | A map and a list of requests for help and of free helpers | People in need, volunteers |
+| **Help** tab | A map and a list of requests for help and of free helpers; **Take a call** for requests that come in by phone | People in need, volunteers |
 | **Supplies** tab | What relief centres hold, what is short, and pledges of goods | Donors, centre volunteers |
 | **Updates** tab | Official updates, checked on the phone; scan and share by QR | Everyone, coordinators |
 | **Me** tab | Your profile, "I'm safe", language, low power, Gemini, Limits, demo | Everyone |
@@ -94,7 +94,7 @@ All of this runs on the phone. The weights are a first design guess, not researc
 | People | +1 for each person after the first, up to +5 |
 | Time waiting | +1 every 15 minutes while still open, up to +10 |
 
-- **Levels:** 60 or more is **Critical**, 30 to 59 is **Urgent**, and below 30 is **Normal**.
+- **Levels:** 60 or more is **Critical**, 30 to 59 is **Urgent**, and below 30 is **Normal**. A request with a danger sign (from Take a call) is always Critical.
 - **Sort order:** open requests first, then the ones being handled, then closed ones. Within each group, most urgent first, then nearest.
 
 **Offer help**
@@ -141,6 +141,40 @@ All of this runs on the phone. The weights are a first design guess, not researc
 **Privacy on the board**
 - Everyone except the poster and the helper sees a place rounded to about 200 m, so a home address is not shown.
 - A phone number is shown only to the helper who takes the request.
+
+**Take a call (a volunteer on the phone)**
+
+For a volunteer who answers the phone for someone in trouble, such as at a mosque desk, a relief centre or a helpline. On the Help sheet, tap **Take a call**. It has four steps, shown across the top: Safety, Need, Questions, Plan.
+
+1. **Safety: "First, rule out an emergency."**
+   - Type what the caller says as you listen, then tap **Read it**. The phone reads the notes first, in English, Malay or Arabic, with no signal needed. Gemini reads them next if it is on. Signs it finds are ticked and marked "From the notes".
+   - Check the danger signs, 18 in five groups:
+     - Breathing & heart;
+     - Awake & alert;
+     - Bleeding & injury;
+     - Danger around them (rising water, fast water, fire, collapse, live wires);
+     - Other signs (fast swelling, birth, suicide attempt).
+   - **Any sign:** a red **Call 999 now** card lists the signs, and a red **Call 999** button stays on every step. It opens the phone's dialer with 999; the volunteer makes the call.
+   - **No sign:** tap **No danger sign**.
+   - The screen always says "Sanad is not a medical tool. If unsure, call 999."
+2. **Need:** the kind of need, how many people, and anyone at extra risk. Sanad fills these in from the notes when it can.
+3. **Questions:** two to four questions for that kind of need, ending with the exact place.
+   - For example, Rescue asks "Is the water still rising?", "Can they get higher, like upstairs or the roof?" and "How deep is the water?".
+   - Some answers are danger signs. "Is the water still rising? Yes" or "Are they awake and talking? No" brings up Call 999.
+   - Some answers add a risk flag. "Do they use a wheelchair? Yes" adds Disabled.
+   - A sign already found in the notes answers its question, so it is not asked twice.
+4. **Plan:**
+   - **What to do:** Call 999 now, then post. With no danger sign, "Post it to the Help board", with its urgency level.
+   - **Tell the caller:** one safety line for the kind of need (Rescue: "Go to the highest safe place and stay there."), then "Keep your phone on." and "If it gets worse, call 999." TODO verify the wording with APM or Bomba.
+   - **Note for helpers:** made from the notes and the answers, as in "Water rising: yes. Water depth: chest." You can change it (up to 200 characters).
+   - **Where are they?** Pin their place on the map. The caller is not where you are, so it does not use your GPS.
+   - **Their phone (optional).**
+   - **Send by SMS** opens the SMS app with the note, a map link and their phone, to pass on to a rescuer. You pick who gets it and send it yourself.
+   - **Post** puts it on the board under your name. Its danger signs go with it: it is always Critical, and the signs show in red on its card and page.
+
+- **Where the signs come from:** the body signs follow the NHS 111 "Call 999 now" list. The "Danger around them" signs are our own choice for floods, fires and collapse. TODO verify the list with a Malaysian medic and with Bomba or APM.
+- **Who decides:** the phone and Gemini only suggest. The volunteer ticks or unticks every sign. A reader can add a danger sign but never remove one.
+- **Privacy:** the call notes are not saved. Only the note you post is kept.
 
 ### 3.4 Supply Ledger
 
@@ -241,13 +275,16 @@ All of this runs on the phone. The weights are a first design guess, not researc
 - **Language:** English, Malay or Arabic. Arabic switches the whole app right to left.
 - **Low power:** the frosted glass turns flat, with no blur.
 - **Limits:** an honest list of what Sanad cannot do (see section 6).
-- **AI:** Gemini on or off, and your own Gemini key. The key stays on the phone, and "When on, only typed requests and verified updates go to Google."
+- **AI:** Gemini on or off, and your own Gemini key. The key stays on the phone, and "When on, only typed requests, call notes and verified updates go to Google."
 - **Demo:** Load demo, Reload, Remove.
 - **Footer:** "Sanad 1.0 · works offline · {n} changes logged". Every change is logged on the phone.
 
 ### 3.8 AI (Gemini, optional)
 - **Off by default.** Everything works without it.
-- **Two jobs only:** reading a typed request ("Say it in words"), and summing up verified updates ("What's happening").
+- **Three jobs only:**
+  - reading a typed request ("Say it in words");
+  - reading a volunteer's call notes for danger signs and the need ("Take a call");
+  - summing up verified updates ("What's happening").
 - **Its limits:**
   - The phone's own word lists always run first.
   - A failed or busy call falls back to them, or tries a lighter model once.
@@ -342,6 +379,15 @@ All of this runs on the phone. The weights are a first design guess, not researc
   - read **Limits**;
   - turn **Gemini** on with your own key;
   - load, reload or remove the demo.
+
+### Flow K. Take a call (volunteer on the phone)
+1. On Help, tap **Take a call**.
+2. Type what the caller says as you listen, then tap **Read it**.
+3. Check the danger signs. If any is reported, tap **Call 999**, tell 999 where they are and what is happening, then go on.
+4. Pick the need, the number of people and anyone at extra risk (often already filled in).
+5. Ask the questions on screen and tap or type the answers.
+6. On the plan: read the safety lines to the caller, check the note, and pin their place.
+7. **Post** it to the Help board for a helper to take, or **Send by SMS** to pass it on.
 
 ---
 

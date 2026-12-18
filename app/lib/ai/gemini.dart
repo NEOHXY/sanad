@@ -4,7 +4,9 @@ import 'dart:io';
 
 import '../domain/bulletins.dart';
 import '../domain/models.dart';
+import '../domain/triage.dart';
 import '../l10n/strings.dart';
+import 'call_reader.dart';
 import 'need_reader.dart';
 
 /// Google's newest Flash model, by its moving name. A build can pick another
@@ -124,6 +126,9 @@ class Gemini {
 
 const _needSystem = '''
 You read one short request for help sent from a crisis area in Malaysia. It may be in English, Malay or Arabic, with slang, short forms or typos. Fill the fields from the text only. Do not guess.
+$_needFields''';
+
+const _needFields = '''
 category: the main kind of help needed.
 - rescue: someone must be moved out of danger now (trapped, rising water, collapse, fire).
 - medical: injury, illness or medicine.
@@ -182,6 +187,72 @@ class GeminiParser implements NeedParser {
 
   @override
   Future<NeedDraft> parse(String text) async => draftFromJson(await gemini.ask(system: _needSystem, user: text.trim(), schema: _needSchema));
+}
+
+// ------------------------------------------------------------ reading a call
+
+const _callSystem =
+    '''
+You help a volunteer who is taking a phone call in a crisis in Malaysia. You read the volunteer's quick notes of what the caller says. They may be in English, Malay or Arabic, with slang, short forms or typos. Fill the fields from the notes only. Do not guess. Give no advice.
+signs: the danger signs the notes report, from this list only. Leave a sign out when the notes deny it ("no smoke") or do not mention it.
+- notBreathing: not breathing, or fighting for breath.
+- choking.
+- chestPain: chest pain, pressure or tightness.
+- blueLips: lips or face turning blue or grey.
+- cantWake: unconscious, cannot be woken.
+- seizure: having a fit.
+- confused: suddenly confused.
+- stroke: face drooping, an arm weak, or slurred speech.
+- bleeding: heavy bleeding.
+- injury: a serious injury after a fall, crash or collapse.
+- waterRising: trapped, or flood water rising around them.
+- sweptAway: in fast water, or swept away.
+- fire: fire or thick smoke.
+- collapse: a building falling, or someone buried.
+- liveWire: a live or fallen wire, or an electric shock.
+- swelling: lips, tongue or throat swelling fast.
+- birth: in labour, waters broke, or the baby is coming.
+- selfHarm: a suicide attempt or self-harm.
+$_needFields
+summary: one short line, at most 120 characters, in the language of the notes: who needs what, and where. No advice.''';
+
+final _callSchema = <String, Object?>{
+  'type': 'OBJECT',
+  'properties': {
+    'signs': {
+      'type': 'ARRAY',
+      'items': {
+        'type': 'STRING',
+        'enum': [for (final s in DangerSign.values) s.name],
+      },
+    },
+    ...(_needSchema['properties']! as Map<String, Object?>),
+    'summary': {'type': 'STRING'},
+  },
+  'required': ['signs', 'category', 'people', 'flags', 'summary'],
+};
+
+/// Turns Gemini's answer about a call into a draft, dropping anything it
+/// made up.
+CallDraft callDraftFromJson(Map<String, Object?> j) {
+  final names = (j['signs'] as List?)?.whereType<String>().toSet() ?? const <String>{};
+  final line = (j['summary'] as String?)?.trim() ?? '';
+  return CallDraft(
+    signs: {
+      for (final s in DangerSign.values)
+        if (names.contains(s.name)) s,
+    },
+    need: draftFromJson(j),
+    line: line.isEmpty ? null : (line.length > 160 ? line.substring(0, 160) : line),
+  );
+}
+
+class GeminiCallParser implements CallParser {
+  final Gemini gemini;
+  const GeminiCallParser(this.gemini);
+
+  @override
+  Future<CallDraft> parse(String text) async => callDraftFromJson(await gemini.ask(system: _callSystem, user: text.trim(), schema: _callSchema));
 }
 
 // ------------------------------------------------------------ summing up

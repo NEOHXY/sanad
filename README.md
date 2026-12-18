@@ -11,12 +11,13 @@ Built for Conf Muslim Hack 2026, track "Community-Led Crisis Response".
 Every feature and every user flow, step by step, is in [FEATURES.md](FEATURES.md).
 
 - **Help board.** Post a need: what kind, how many people, who is at extra risk, and where. Helpers say what they can do (boat, 4x4, medic, cook...). The most urgent needs come first, and each need lists the nearest helpers with the right skills. A helper taps "I'll go". The exact place and phone number show only to that helper.
+- **Take a call.** For a volunteer on the phone with someone in trouble. Sanad reads the call notes, checks for danger signs first (any sign means "Call 999 now"), then asks the right questions for the need and turns the answers into a request on the board. It never makes a medical call: a person ticks every sign.
 - **Verified updates.** The crisis admin gives coordinators a key. A coordinator signs an update ("Bridge closed"), and it passes from phone to phone by QR code. Each phone checks the signature itself (Ed25519), with no internet. A changed or unsigned update shows "Unverified. Do not forward.".
 - **Supplies.** Relief centres count their stock. Sanad shows what is short and suggests moving spare stock from one centre to another. Donors pledge supplies and get a receipt code; the centre scans it when the goods arrive. Every stock change is kept.
 - **I'm safe and SOS.** One tap writes an SMS with your place on a map link. SOS calls 999 or sends your place by SMS.
 - **Any crisis.** Floods, landslides, fires, power cuts, missing people, or a neighbour who needs help. The need list follows the crisis type.
 - **English, Malay and Arabic.** Arabic reads right to left.
-- **Gemini, if you want it.** Off by default. With a key, it reads a typed request ("my mother is 80, water at knee level") into the form, and sums up the verified updates. Without it, the phone reads typed requests with its own word lists.
+- **Gemini, if you want it.** Off by default. With a key, it reads a typed request ("my mother is 80, water at knee level") into the form, reads a volunteer's call notes, and sums up the verified updates. Without it, the phone reads typed requests with its own word lists.
 
 ## Works with no signal
 

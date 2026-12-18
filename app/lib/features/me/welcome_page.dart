@@ -121,30 +121,36 @@ class LanguageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = StoreScope.of(context);
+    StoreScope.of(context);
     return TextButton.icon(
-      onPressed: () => showModalBottomSheet<void>(
-        context: context,
-        builder: (context) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final l in Lang.values)
-                ListTile(
-                  title: Text(l.label),
-                  trailing: l == lang ? const Icon(Icons.check_rounded, color: K.accent) : null,
-                  onTap: () {
-                    s.setLang(l);
-                    Navigator.pop(context);
-                  },
-                ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
+      onPressed: () => showLanguageSheet(context),
       icon: const Icon(Icons.translate_rounded, size: 18),
       label: Text(lang.name.toUpperCase()),
     );
   }
+}
+
+/// The language list.
+Future<void> showLanguageSheet(BuildContext context) {
+  final s = StoreScope.read(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final l in Lang.values)
+            ListTile(
+              title: Text(l.label),
+              trailing: l == lang ? const Icon(Icons.check_rounded, color: K.accent) : null,
+              onTap: () {
+                s.setLang(l);
+                Navigator.pop(context);
+              },
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    ),
+  );
 }

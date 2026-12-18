@@ -111,56 +111,7 @@ class _NeedSheetState extends State<NeedSheet> {
     messenger.showSnackBar(SnackBar(content: Text(t('Posted. Helpers nearby can see it.'))));
   }
 
-  /// true: same request (open it). false: post mine. null: go back.
-  Future<bool?> _askSame(Need d) {
-    final store = StoreScope.read(context);
-    return showModalBottomSheet<bool>(
-      context: context,
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(t('Someone nearby already asked for this.'), style: Theme.of(c).textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              Text(t('Same request?'), style: Theme.of(c).textTheme.bodyLarge?.copyWith(color: K.onSurfaceVariant)),
-              const SizedBox(height: 16),
-              KCard(
-                color: K.surfaceLow,
-                child: Row(
-                  children: [
-                    TintIcon(d.category.icon, color: needColor(d, store.now())),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(needTitle(d), style: Theme.of(c).textTheme.titleMedium),
-                          if (d.note.isNotEmpty) Text(d.note, maxLines: 2, overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 4),
-                          MetaLine([
-                            distanceLabel(distanceKm(_place!.latitude, _place!.longitude, d.lat, d.lng)),
-                            agoText(d.createdAt, store.now()),
-                            t(d.status.label),
-                          ]),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('Yes, open it'))),
-              const SizedBox(height: 8),
-              OutlinedButton(onPressed: () => Navigator.pop(c, false), child: Text(t('No, post mine'))),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Future<bool?> _askSame(Need d) => askSameRequest(context, d, _place!);
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +133,7 @@ class _NeedSheetState extends State<NeedSheet> {
             runSpacing: 10,
             children: [
               for (final c in NeedCategory.orderedFor(store.event?.type))
-                _BigChip(
+                BigChip(
                   icon: c.icon,
                   label: t(c.label),
                   selected: _category == c,
@@ -197,29 +148,13 @@ class _NeedSheetState extends State<NeedSheet> {
           OutlinedButton.icon(onPressed: _describe, icon: const Icon(Icons.auto_awesome_rounded), label: Text(t('Say it in words'))),
         ],
       ),
-      1 => KCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-        child: Row(
-          children: [
-            RoundIconButton(icon: Icons.remove_rounded, label: t('Fewer'), size: 56, onTap: _people > 1 ? () => setState(() => _people--) : null),
-            Expanded(
-              child: Column(
-                children: [
-                  BigNumber('$_people', size: 48),
-                  Text(_people == 1 ? t('person') : t('people'), style: metaStyle()),
-                ],
-              ),
-            ),
-            RoundIconButton(icon: Icons.add_rounded, label: t('More'), size: 56, onTap: _people < 99 ? () => setState(() => _people++) : null),
-          ],
-        ),
-      ),
+      1 => PeopleCounter(_people, onChanged: (n) => setState(() => _people = n)),
       2 => Wrap(
         spacing: 10,
         runSpacing: 10,
         children: [
           for (final f in NeedFlag.values)
-            _BigChip(label: t(f.label), selected: _flags.contains(f), onTap: () => setState(() => _flags.contains(f) ? _flags.remove(f) : _flags.add(f))),
+            BigChip(label: t(f.label), selected: _flags.contains(f), onTap: () => setState(() => _flags.contains(f) ? _flags.remove(f) : _flags.add(f))),
         ],
       ),
       3 => PlaceField(initial: _place, onChanged: (p) => setState(() => _place = p)),
@@ -306,12 +241,12 @@ class _NeedSheetState extends State<NeedSheet> {
 }
 
 /// A large chip for panic-proof taps (at least 56 px tall).
-class _BigChip extends StatelessWidget {
+class BigChip extends StatelessWidget {
   final IconData? icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _BigChip({this.icon, required this.label, required this.selected, required this.onTap});
+  const BigChip({super.key, this.icon, required this.label, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -338,6 +273,84 @@ class _BigChip extends StatelessWidget {
           ),
         ),
       ),
+    ),
+  );
+}
+
+/// "Same request?" before posting: true opens the one already there, false
+/// posts mine, null goes back.
+Future<bool?> askSameRequest(BuildContext context, Need d, LatLng place) {
+  final store = StoreScope.read(context);
+  return showModalBottomSheet<bool>(
+    context: context,
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(t('Someone nearby already asked for this.'), style: Theme.of(c).textTheme.headlineSmall),
+            const SizedBox(height: 4),
+            Text(t('Same request?'), style: Theme.of(c).textTheme.bodyLarge?.copyWith(color: K.onSurfaceVariant)),
+            const SizedBox(height: 16),
+            KCard(
+              color: K.surfaceLow,
+              child: Row(
+                children: [
+                  TintIcon(d.category.icon, color: needColor(d, store.now())),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(needTitle(d), style: Theme.of(c).textTheme.titleMedium),
+                        if (d.note.isNotEmpty) Text(d.note, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        const SizedBox(height: 4),
+                        MetaLine([
+                          distanceLabel(distanceKm(place.latitude, place.longitude, d.lat, d.lng)),
+                          agoText(d.createdAt, store.now()),
+                          t(d.status.label),
+                        ]),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('Yes, open it'))),
+            const SizedBox(height: 8),
+            OutlinedButton(onPressed: () => Navigator.pop(c, false), child: Text(t('No, post mine'))),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Fewer and More around a big count, from 1 to 99.
+class PeopleCounter extends StatelessWidget {
+  final int value;
+  final ValueChanged<int> onChanged;
+  const PeopleCounter(this.value, {super.key, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => KCard(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+    child: Row(
+      children: [
+        RoundIconButton(icon: Icons.remove_rounded, label: t('Fewer'), size: 56, onTap: value > 1 ? () => onChanged(value - 1) : null),
+        Expanded(
+          child: Column(
+            children: [
+              BigNumber('$value', size: 48),
+              Text(value == 1 ? t('person') : t('people'), style: metaStyle()),
+            ],
+          ),
+        ),
+        RoundIconButton(icon: Icons.add_rounded, label: t('More'), size: 56, onTap: value < 99 ? () => onChanged(value + 1) : null),
+      ],
     ),
   );
 }

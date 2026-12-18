@@ -6,12 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:uuid/uuid.dart';
 
+import '../ai/call_reader.dart';
 import '../ai/gemini.dart';
 import '../ai/need_reader.dart';
 import '../domain/bulletins.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
 import '../domain/supplies.dart';
+import '../domain/triage.dart';
 import '../l10n/strings.dart';
 import '../ui/kit.dart' show lowPower;
 import 'db.dart';
@@ -229,6 +231,13 @@ class AppStore extends ChangeNotifier {
     return readNeed(text, ai: g == null ? null : GeminiParser(g), noAi: noAiReason);
   }
 
+  /// Reads a volunteer's notes of a phone call: the rules first, then Gemini
+  /// when it is on. The notes are not saved.
+  Future<CallRead> readCallText(String text) {
+    final g = _gemini;
+    return readCall(text, ai: g == null ? null : GeminiCallParser(g), noAi: noAiReason);
+  }
+
   /// The last summary of verified updates, kept until the app closes.
   UpdateSummary? summary;
   bool summing = false;
@@ -357,6 +366,7 @@ class AppStore extends ChangeNotifier {
     required double lng,
     required String note,
     String? phone,
+    Set<DangerSign> signs = const {},
   }) async {
     final t = now();
     final n = Need(
@@ -378,6 +388,7 @@ class AppStore extends ChangeNotifier {
       updatedAt: t,
       version: 1,
       history: [StatusStep(status: NeedStatus.open, byId: me!.id, byName: me!.name, at: t)],
+      signs: signs,
     );
     needs[n.id] = n;
     notifyListeners();

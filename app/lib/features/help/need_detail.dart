@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models.dart';
 import '../../domain/rules.dart';
+import '../../domain/triage.dart';
 import '../../l10n/strings.dart';
 import '../../ui/map.dart';
 import '../../ui/theme.dart';
@@ -112,14 +113,18 @@ class NeedDetail extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   // Lead with what is needed, as the pin card does.
-                  Text(n.note.isNotEmpty ? n.note : peopleText(n.people), style: tt.headlineMedium),
+                  // A long note (from a phone call) reads better a size smaller.
+                  Text(n.note.isNotEmpty ? n.note : peopleText(n.people), style: n.note.length > 80 ? tt.titleLarge : tt.headlineMedium),
                   if (n.note.isNotEmpty) ...[const SizedBox(height: 6), Text(peopleText(n.people), style: tt.titleMedium?.copyWith(color: K.onSurfaceVariant))],
-                  if (n.flags.isNotEmpty) ...[
+                  if (n.flags.isNotEmpty || n.signs.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
-                      children: [for (final f in n.flags) Pill(t(f.label), color: K.onSurfaceVariant, icon: Icons.warning_amber_rounded)],
+                      children: [
+                        for (final s in DangerSign.values.where(n.signs.contains)) Pill(t(s.label), color: K.red, icon: Icons.emergency_rounded),
+                        for (final f in n.flags) Pill(t(f.label), color: K.onSurfaceVariant, icon: Icons.warning_amber_rounded),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 18),

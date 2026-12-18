@@ -402,6 +402,13 @@ RegExp _re(String p) => _cache.putIfAbsent(p, () {
 
 bool _has(String text, String p) => _re(p).hasMatch(text);
 
+/// The same pattern rules for other readers: a Latin pattern must start a
+/// word; an Arabic one may sit inside a word.
+RegExp cuePattern(String p) => _re(p);
+
+/// Lower case, plain quotes, single spaces.
+String cleanText(String s) => _clean(s);
+
 String _clean(String s) => s.toLowerCase().replaceAll(RegExp('[‘’`]'), "'").replaceAll(RegExp(r'\s+'), ' ').trim();
 
 /// Ages in the text ("80 tahun", "aged 7", "my mother is 80"). They are never

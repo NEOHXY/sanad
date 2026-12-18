@@ -57,7 +57,8 @@ const flagWeight = {NeedFlag.elderly: 10, NeedFlag.disabled: 10, NeedFlag.pregna
 enum Urgency { critical, urgent, normal }
 
 /// Category weight + risk flags + group size (+1 a person, up to +5) + time
-/// waiting (+1 every 15 minutes, up to +10).
+/// waiting (+1 every 15 minutes, up to +10). A request with a danger sign
+/// from a call is always critical.
 int urgencyScore(Need n, DateTime now) {
   var s = categoryWeight[n.category]!;
   for (final f in n.flags) {
@@ -68,10 +69,13 @@ int urgencyScore(Need n, DateTime now) {
     final waited = now.difference(n.createdAt).inMinutes;
     if (waited > 0) s += math.min(waited ~/ 15, 10);
   }
-  return s;
+  return n.signs.isEmpty ? s : math.max(s, criticalScore);
 }
 
-Urgency urgencyOf(int score) => score >= 60
+/// The lowest critical score.
+const criticalScore = 60;
+
+Urgency urgencyOf(int score) => score >= criticalScore
     ? Urgency.critical
     : score >= 30
     ? Urgency.urgent

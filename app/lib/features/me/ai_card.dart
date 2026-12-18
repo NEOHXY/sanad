@@ -33,7 +33,7 @@ class AiCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(t('Gemini AI'), style: tt.titleMedium),
-                        Text(t('Reads typed requests. Sums up updates.'), style: tt.bodySmall),
+                        Text(t('Reads typed requests and call notes. Sums up updates.'), style: tt.bodySmall),
                       ],
                     ),
                   ),
@@ -66,7 +66,7 @@ class AiCard extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 0),
-          child: Text(t('When on, only typed requests and verified updates go to Google.'), style: tt.bodySmall),
+          child: Text(t('When on, only typed requests, call notes and verified updates go to Google.'), style: tt.bodySmall),
         ),
       ],
     );

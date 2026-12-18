@@ -64,6 +64,24 @@ class NeedCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: tt.bodyMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface),
                   ),
+                if (need.signs.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.emergency_rounded, size: 15, color: K.red),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            need.signs.map((s) => t(s.label)).join(' · '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodySmall?.copyWith(color: K.red),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (need.flags.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
