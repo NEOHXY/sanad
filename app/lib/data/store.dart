@@ -282,12 +282,22 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  /// Asks for location once and remembers it for distances.
-  Future<bool> locate() async {
+  /// Android's location prompt shows on the first start only. After a "Don't
+  /// allow", Sanad asks again only when the person opens something that needs
+  /// a place: a need or offer form, the map pin, SOS or "I'm safe".
+  Future<void> locateAtStart() async {
+    final asked = await _db.getKv('askedLocation') == '1';
+    if (!asked) await _db.setKv('askedLocation', '1');
+    await locate(ask: !asked);
+  }
+
+  /// Finds this phone and remembers it for distances. With [ask] false it
+  /// uses a permission already given and never shows Android's prompt.
+  Future<bool> locate({bool ask = true}) async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) return false;
       var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
+      if (perm == LocationPermission.denied && ask) perm = await Geolocator.requestPermission();
       if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return false;
       Position? pos;
       try {

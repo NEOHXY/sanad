@@ -66,7 +66,7 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final s = StoreScope.read(context);
-      s.locate();
+      s.locateAtStart();
       s.watchConnection();
     });
   }

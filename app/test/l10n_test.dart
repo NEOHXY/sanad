@@ -70,5 +70,8 @@ void main() {
     expect(t('not in the table'), 'not in the table');
     expect(t('Signed by {name}', {'name': 'Hamid B.'}), 'وقّعه \u2068Hamid B.\u2069');
     expect(listText(['أ', 'ب']), 'أ، ب');
+    expect(ownDirection('Hafiz Z.'), '\u2068Hafiz Z.\u2069');
+    lang = Lang.en;
+    expect(ownDirection('Hafiz Z.'), 'Hafiz Z.');
   });
 }

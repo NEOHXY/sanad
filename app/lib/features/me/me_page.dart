@@ -178,6 +178,7 @@ class MePage extends StatelessWidget {
 String limitsText() => [
   t('Sanad does not replace 999 or Bomba.'),
   t('Updates pass by QR code, one phone at a time. There is no mesh or cloud sync yet.'),
+  t("Needs and offers stay on the phone they were posted on. QR codes don't carry them yet."),
   t('"Verified" means a key the crisis admin trusts signed it. Trust depends on who holds the keys.'),
   t('GPS can be wrong. The map needs signal to load new areas.'),
   t('Gemini is optional, needs signal and can be wrong.'),

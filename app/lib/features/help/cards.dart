@@ -56,8 +56,25 @@ class NeedCard extends StatelessWidget {
                   needTitle(need),
                   style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: closed ? K.onSurfaceVariant : K.onSurface),
                 ),
-                if (need.flags.isNotEmpty) Text(listText(need.flags.map((f) => t(f.label))), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
-                if (need.note.isNotEmpty) Text(need.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall),
+                // The need itself first, in full or nearly; the risk flags after it, smaller.
+                if (need.note.isNotEmpty)
+                  Text(
+                    need.note,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.bodyMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface),
+                  ),
+                if (need.flags.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.warning_amber_rounded, size: 15, color: K.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Flexible(child: Text(listText(need.flags.map((f) => t(f.label))), style: tt.bodySmall)),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 6),
                 MetaLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho]),
               ],
@@ -210,13 +227,8 @@ class _PlaceFieldState extends State<PlaceField> {
           const TintIcon(Icons.my_location_rounded, size: 40),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t(_source), style: tt.bodyLarge),
-                if (_point != null) Text('${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}', style: metaStyle()),
-              ],
-            ),
+            // Words say where; the raw numbers meant nothing to people.
+            child: Text(t(_source), style: tt.bodyLarge),
           ),
           Text(t('Change'), style: tt.labelLarge?.copyWith(color: K.accentInk)),
         ],

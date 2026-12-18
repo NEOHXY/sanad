@@ -40,6 +40,9 @@ class CentrePage extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        // See-through over the map; solid once the card scrolls under it, so
+        // the back button and status bar never sit on top of text.
+        backgroundColor: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.scrolledUnder) ? Colors.white : Colors.transparent),
         leading: Padding(
           padding: const EdgeInsets.all(4),
           child: RoundIconButton(icon: Icons.arrow_back_rounded, label: t('Back'), size: 48, onTap: () => Navigator.pop(context)),

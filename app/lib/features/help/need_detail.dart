@@ -38,6 +38,9 @@ class NeedDetail extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        // See-through over the map; solid once the card scrolls under it, so
+        // the back button and status bar never sit on top of text.
+        backgroundColor: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.scrolledUnder) ? Colors.white : Colors.transparent),
         leading: Padding(
           padding: const EdgeInsets.all(4),
           child: RoundIconButton(icon: Icons.arrow_back_rounded, label: t('Back'), size: 48, onTap: () => Navigator.pop(context)),
@@ -108,7 +111,9 @@ class NeedDetail extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  Text(peopleText(n.people), style: tt.displaySmall),
+                  // Lead with what is needed, as the pin card does.
+                  Text(n.note.isNotEmpty ? n.note : peopleText(n.people), style: tt.headlineMedium),
+                  if (n.note.isNotEmpty) ...[const SizedBox(height: 6), Text(peopleText(n.people), style: tt.titleMedium?.copyWith(color: K.onSurfaceVariant))],
                   if (n.flags.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(
@@ -117,7 +122,6 @@ class NeedDetail extends StatelessWidget {
                       children: [for (final f in n.flags) Pill(t(f.label), color: K.onSurfaceVariant, icon: Icons.warning_amber_rounded)],
                     ),
                   ],
-                  if (n.note.isNotEmpty) ...[const SizedBox(height: 14), Text(n.note, style: tt.bodyLarge)],
                   const SizedBox(height: 18),
                   Row(
                     children: [
@@ -135,7 +139,10 @@ class NeedDetail extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(t('Posted by'), style: metaStyle(color: K.accentInk)),
-                            Text(mine ? '${n.createdByName} (${t('you')})' : n.createdByName, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                            Text(
+                              mine ? '${ownDirection(n.createdByName)} (${t('you')})' : ownDirection(n.createdByName),
+                              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                            ),
                           ],
                         ),
                       ),
@@ -199,7 +206,7 @@ class NeedDetail extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               child: Row(
                                 children: [
-                                  Expanded(child: Text('${t(h.status.label)} · ${h.byName}', style: tt.bodyMedium)),
+                                  Expanded(child: Text('${t(h.status.label)} · ${ownDirection(h.byName)}', style: tt.bodyMedium)),
                                   MetaLine([agoText(h.at, now)]),
                                 ],
                               ),
@@ -237,7 +244,7 @@ class NeedDetail extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(m.offer.name, style: tt.titleMedium),
+                        Text(ownDirection(m.offer.name), style: tt.titleMedium),
                         Text(listText((m.fits.isEmpty ? m.offer.capabilities : m.fits).map((c) => t(c.label))), style: tt.bodySmall),
                       ],
                     ),

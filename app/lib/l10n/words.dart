@@ -280,6 +280,11 @@ const words = <(String, String, String)>[
     '"موثّق" يعني أن مفتاحًا يثق به مسؤول الأزمة قد وقّعه. الثقة تعتمد على من يحمل المفاتيح.',
   ),
   (
+    "Needs and offers stay on the phone they were posted on. QR codes don't carry them yet.",
+    'Keperluan dan tawaran bantuan kekal di telefon tempat ia dihantar. Kod QR belum membawanya.',
+    'تبقى الطلبات وعروض المساعدة على الهاتف الذي نُشرت منه. لا تنقلها رموز QR بعد.',
+  ),
+  (
     'GPS can be wrong. The map needs signal to load new areas.',
     'GPS boleh tersilap. Peta perlukan isyarat untuk memuatkan kawasan baharu.',
     'قد يخطئ GPS. تحتاج الخريطة إلى إشارة لتحميل مناطق جديدة.',

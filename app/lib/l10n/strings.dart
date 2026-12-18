@@ -28,9 +28,13 @@ String t(String en, [Map<String, Object?> args = const {}]) {
     Lang.ms => _ms[en] ?? en,
     Lang.ar => _ar[en] ?? en,
   };
-  args.forEach((k, v) => s = s.replaceAll('{$k}', v is String && lang.rtl ? '\u2068$v\u2069' : '$v'));
+  args.forEach((k, v) => s = s.replaceAll('{$k}', v is String ? ownDirection(v) : '$v'));
   return s;
 }
+
+/// Text people typed (a name, a place) keeps its own reading direction inside
+/// Arabic, so "Hamid B." does not show as ".Hamid B".
+String ownDirection(String s) => lang.rtl ? '\u2068$s\u2069' : s;
 
 /// "a, b, c" with the comma of the current language.
 String listText(Iterable<String> items) => items.join(lang == Lang.ar ? '، ' : ', ');
