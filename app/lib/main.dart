@@ -94,9 +94,9 @@ class _HomeShellState extends State<HomeShell> {
   );
 }
 
-/// The floating glass bar from the reference: four tabs with labels on
-/// smoky glass, the chosen one a white pill with a black icon circle, and a
-/// round red SOS button beside it.
+/// The floating bottom bar (new look, 2026-12-18): a solid white card with
+/// four tabs, the chosen one a green icon on a pale green pill, and a round
+/// red SOS button beside it.
 class PillNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
@@ -122,9 +122,8 @@ class PillNav extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Glass(
-              radius: const BorderRadius.all(Radius.circular(40)),
-              shadow: _lift,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(32)), boxShadow: _lift),
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: SizedBox(
@@ -192,22 +191,15 @@ class _NavItem extends StatelessWidget {
   const _NavItem({required this.icon, required this.label, required this.selected, required this.dot, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(34),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: K.fast,
-        curve: K.curve,
-        margin: const EdgeInsets.symmetric(horizontal: 1),
-        decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(34),
-          boxShadow: selected ? const [BoxShadow(color: Color(0x22151A14), blurRadius: 10, offset: Offset(0, 3))] : null,
-        ),
+  Widget build(BuildContext context) {
+    final fg = selected ? K.accentInk : K.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(26),
+        onTap: onTap,
         child: ExcludeSemantics(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -218,39 +210,38 @@ class _NavItem extends StatelessWidget {
                   AnimatedContainer(
                     duration: K.fast,
                     curve: K.curve,
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(color: selected ? K.onSurface : Colors.transparent, shape: BoxShape.circle),
-                    child: Icon(icon, color: Colors.white, size: selected ? 18 : 24),
+                    width: 56,
+                    height: 30,
+                    decoration: BoxDecoration(color: selected ? K.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+                    child: Icon(icon, color: fg, size: 22),
                   ),
                   if (dot)
                     PositionedDirectional(
-                      top: -3,
-                      end: -6,
+                      top: -2,
+                      end: 8,
                       child: Container(
-                        width: 12,
-                        height: 12,
+                        width: 11,
+                        height: 11,
                         decoration: BoxDecoration(
                           color: const Color(0xFFFF4D2E),
                           shape: BoxShape.circle,
-                          border: Border.all(color: selected ? Colors.white : Colors.white70, width: 1.5),
+                          border: Border.all(color: Colors.white, width: 1.5),
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 2),
-              // Shrinks to fit inside the tab's rounded pill when the phone's
-              // text size is large.
+              const SizedBox(height: 4),
+              // Shrinks to fit the tab when the phone's text size is large.
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
                     maxLines: 1,
                     softWrap: false,
-                    style: TextStyle(fontFamily: K.font, fontSize: 12, fontWeight: FontWeight.w700, color: selected ? K.onSurface : Colors.white),
+                    style: TextStyle(fontFamily: K.font, fontSize: 12, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: fg),
                   ),
                 ),
               ),
@@ -258,6 +249,6 @@ class _NavItem extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
