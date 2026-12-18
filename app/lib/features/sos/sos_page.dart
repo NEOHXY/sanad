@@ -144,7 +144,7 @@ class _HaloButton extends StatelessWidget {
               children: [
                 const Text(
                   emergencyNumber,
-                  style: TextStyle(fontFamily: K.font, fontSize: 54, height: 1, fontWeight: FontWeight.w700, letterSpacing: -1, color: Colors.white),
+                  style: TextStyle(fontFamily: K.font, fontSize: 54, height: 1, fontWeight: FontWeight.w600, letterSpacing: -1, color: Colors.white),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -251,7 +251,7 @@ class _PlaceCard extends StatelessWidget {
               textDirection: TextDirection.ltr,
               child: SelectableText(
                 spacedPlusCode(plusCode(gps.$1, gps.$2)),
-                style: const TextStyle(fontFamily: K.font, fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: Colors.white),
+                style: const TextStyle(fontFamily: K.font, fontSize: 30, fontWeight: FontWeight.w600, letterSpacing: 1.5, color: Colors.white),
               ),
             ),
             const SizedBox(height: 4),
@@ -382,7 +382,7 @@ class _CallingPageState extends State<CallingPage> with SingleTickerProviderStat
                           child: Center(
                             child: Text(
                               '$_left',
-                              style: const TextStyle(fontFamily: K.font, fontSize: 64, fontWeight: FontWeight.w700, color: Colors.white),
+                              style: const TextStyle(fontFamily: K.font, fontSize: 64, fontWeight: FontWeight.w600, color: Colors.white),
                             ),
                           ),
                         ),
@@ -497,7 +497,7 @@ class _BigButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
+                style: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white),
               ),
             ),
           ],

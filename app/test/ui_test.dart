@@ -38,19 +38,23 @@ void main() {
     expect(File('assets/fonts/Quicksand-Bold.ttf').existsSync(), isFalse);
   });
 
-  test('type weights follow the spec', () {
+  test('type is light, as in the template: nothing bold', () {
     final tt = buildTheme().textTheme;
     expect(tt.bodyMedium!.fontWeight, FontWeight.w400);
+    expect(tt.headlineMedium!.fontWeight, FontWeight.w400);
+    expect(tt.headlineSmall!.fontWeight, FontWeight.w400);
+    expect(tt.titleMedium!.fontWeight, FontWeight.w500);
     expect(tt.labelMedium!.fontWeight, FontWeight.w500);
-    expect(tt.titleMedium!.fontWeight, FontWeight.w600);
-    expect(tt.headlineSmall!.fontWeight, FontWeight.w700);
+    expect(buildTheme().appBarTheme.centerTitle, isTrue);
   });
 
-  test('chosen chips are dark; pastel tiles keep dark text', () {
-    expect(buildTheme().chipTheme.selectedColor, K.inverseSurface);
-    expect(contrast(Colors.white, K.inverseSurface), greaterThanOrEqualTo(4.5));
-    expect(contrast(K.onSurface, K.pastelAmber), greaterThanOrEqualTo(4.5));
-    expect(contrast(K.onSurface, K.pastelLilac), greaterThanOrEqualTo(4.5));
-    expect(K.rCard, const BorderRadius.all(Radius.circular(24)));
+  test('chosen chips are Rescue Red; pastel rows keep dark text', () {
+    expect(buildTheme().chipTheme.selectedColor, K.accent);
+    expect(contrast(Colors.white, K.accent), greaterThanOrEqualTo(4.5));
+    for (final c in [...K.tints, K.pastelAmber, K.pastelLilac]) {
+      expect(contrast(K.onSurface, c), greaterThanOrEqualTo(4.5), reason: '$c');
+      expect(contrast(K.onSurfaceVariant, c), greaterThanOrEqualTo(4.5), reason: 'grey on $c');
+    }
+    expect(K.rCard, const BorderRadius.all(Radius.circular(16)));
   });
 }

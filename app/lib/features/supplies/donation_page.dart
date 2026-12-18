@@ -64,15 +64,15 @@ class DonationPage extends StatelessWidget {
                       TintIcon(e.key.icon, size: 40),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(t(e.key.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                        child: Text(t(e.key.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
                       ),
                       if (got && (d.received[e.key] ?? 0) != e.value)
                         Text(
                           t('{got} of {n}', {'got': d.received[e.key] ?? 0, 'n': qtyText(e.key, e.value)}),
-                          style: tt.titleMedium?.copyWith(color: K.orange, fontWeight: FontWeight.w700),
+                          style: tt.titleMedium?.copyWith(color: K.orange, fontWeight: FontWeight.w500),
                         )
                       else
-                        Text(qtyText(e.key, e.value), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                        Text(qtyText(e.key, e.value), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
                     ],
                   ),
                 ),
@@ -197,7 +197,7 @@ class _Steps extends StatelessWidget {
                   Expanded(
                     child: Text(
                       t(st.label),
-                      style: tt.titleMedium?.copyWith(color: done ? K.onSurface : K.outline, fontWeight: FontWeight.w700),
+                      style: tt.titleMedium?.copyWith(color: done ? K.onSurface : K.outline, fontWeight: FontWeight.w500),
                     ),
                   ),
                   if (step != null) MetaLine([step.byName, agoText(step.at, now)]),
@@ -337,7 +337,7 @@ class _ReceiveSheetState extends State<_ReceiveSheet> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(t('What arrived?'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(t('What arrived?'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
                   const SizedBox(height: 8),
                   for (final e in d.items.entries)
                     Padding(
@@ -350,7 +350,7 @@ class _ReceiveSheetState extends State<_ReceiveSheet> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(t(e.key.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                                Text(t(e.key.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
                                 Text(t('{n} pledged', {'n': qtyText(e.key, e.value)}), style: metaStyle()),
                               ],
                             ),

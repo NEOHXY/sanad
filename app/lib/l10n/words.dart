@@ -801,5 +801,8 @@ const words = <(String, String, String)>[
   ("I'm on my way. About {n} min.", 'Saya dalam perjalanan. Lebih kurang {n} min.', 'أنا في الطريق. حوالي {n} دقيقة.'),
   ("I'm on my way.", 'Saya dalam perjalanan.', 'أنا في الطريق.'),
   ('Text them', 'Hantar SMS', 'أرسل رسالة'),
+  ('Requests', 'Permintaan', 'الطلبات'),
+  ('Profile', 'Profil', 'الملف الشخصي'),
+  ('critical', 'kritikal', 'حرجة'),
   ('Call now', 'Hubungi sekarang', 'اتصل الآن'),
 ];

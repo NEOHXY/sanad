@@ -368,7 +368,7 @@ class _CallPageState extends State<CallPage> {
       const SizedBox(height: 24),
       Padding(
         padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
-        child: Text(t('Is any sign below reported?'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        child: Text(t('Is any sign below reported?'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
       ),
       KGroup(
         children: [for (final g in SignGroup.values) _GroupRow(group: g, count: signs.where((s) => s.group == g).length, onTap: () => _openGroup(g))],
@@ -695,7 +695,7 @@ class _Call999Card extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 12),
-          Text(t('Tell 999 where they are and what is happening.'), style: tt.bodyMedium?.merge(white.copyWith(fontWeight: FontWeight.w700))),
+          Text(t('Tell 999 where they are and what is happening.'), style: tt.bodyMedium?.merge(white.copyWith(fontWeight: FontWeight.w500))),
           if (also) ...[const SizedBox(height: 4), Text(t('Then post it, so helpers nearby know.'), style: tt.bodyMedium?.merge(white))],
         ],
       ),

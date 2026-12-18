@@ -65,7 +65,7 @@ class _NeedCard extends StatelessWidget {
                             t(n.category.label),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -126,7 +126,7 @@ class _NeedCard extends StatelessWidget {
                       backgroundColor: Colors.white,
                       child: Text(
                         n.createdByName.isEmpty ? '?' : n.createdByName[0].toUpperCase(),
-                        style: tt.titleMedium?.copyWith(color: K.accentInk, fontWeight: FontWeight.w700),
+                        style: tt.titleMedium?.copyWith(color: K.accentInk, fontWeight: FontWeight.w500),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -139,7 +139,7 @@ class _NeedCard extends StatelessWidget {
                             mine ? '${n.createdByName} (${t('you')})' : n.createdByName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),
@@ -175,7 +175,7 @@ class _Fact extends StatelessWidget {
       const SizedBox(width: 6),
       Text(
         text,
-        style: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w700, color: K.onSurface),
+        style: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w500, color: K.onSurface),
       ),
     ],
   );
@@ -214,7 +214,7 @@ class _Faces extends StatelessWidget {
                     ),
                     child: Text(
                       name.isEmpty ? '?' : name[0].toUpperCase(),
-                      style: TextStyle(fontFamily: K.font, fontSize: 14, fontWeight: FontWeight.w700, color: K.accentInk),
+                      style: TextStyle(fontFamily: K.font, fontSize: 14, fontWeight: FontWeight.w500, color: K.accentInk),
                     ),
                   ),
                 ),
@@ -232,7 +232,7 @@ class _Faces extends StatelessWidget {
                     ),
                     child: Text(
                       '+$rest',
-                      style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w500, color: Colors.white),
                     ),
                   ),
                 ),

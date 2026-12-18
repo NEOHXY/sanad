@@ -23,13 +23,19 @@ class MePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: ListView(
-        // Clear of the status bar on top and the floating nav bar below.
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, 120),
+        // Clear of the status bar on top and the nav bar below.
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 16, 40),
         children: [
-          // The profile panel, as in the template: a big initial, the name and
-          // phone (tap to edit), then the three counts.
-          KPanel(
-            padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
+          Text(
+            t('Profile'),
+            textAlign: TextAlign.center,
+            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w400),
+          ),
+          const SizedBox(height: 12),
+          // The profile, as in the template: a big initial, the name and phone
+          // (tap to edit), then the three counts, straight on the white page.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Column(
               children: [
                 Semantics(
@@ -43,23 +49,31 @@ class MePage extends StatelessWidget {
                       child: Column(
                         children: [
                           CircleAvatar(
-                            radius: 44,
-                            backgroundColor: K.accentSoft,
-                            child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: tt.headlineMedium?.copyWith(color: K.accentInk)),
+                            radius: 52,
+                            backgroundColor: K.tintRose,
+                            child: Text(
+                              me.name.isEmpty ? '?' : me.name[0].toUpperCase(),
+                              style: tt.displaySmall?.copyWith(fontWeight: FontWeight.w400, color: K.accentInk),
+                            ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Flexible(
-                                child: Text(me.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge),
+                                child: Text(
+                                  me.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w500),
+                                ),
                               ),
                               const SizedBox(width: 6),
-                              const Icon(Icons.edit_rounded, size: 18, color: K.onSurfaceVariant),
+                              const Icon(Icons.edit_outlined, size: 18, color: K.outline),
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Text(me.phone ?? t('No phone'), style: tt.bodySmall),
+                          Text(me.phone ?? t('No phone'), style: tt.bodyMedium?.copyWith(color: K.outline)),
                         ],
                       ),
                     ),
@@ -70,15 +84,15 @@ class MePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: StatChip(icon: Icons.campaign_rounded, value: '${counts.posted}', label: t('Posted')),
+                      child: StatChip(icon: Icons.campaign_outlined, value: '${counts.posted}', label: t('Posted'), color: K.amber),
                     ),
                     Expanded(
-                      child: StatChip(icon: Icons.volunteer_activism_rounded, value: '${counts.helped}', label: t('Helped')),
+                      child: StatChip(icon: Icons.volunteer_activism_outlined, value: '${counts.helped}', label: t('Helped'), color: K.green),
                     ),
                     Expanded(
                       child: FutureBuilder<int>(
                         future: store.changeCount(),
-                        builder: (context, snap) => StatChip(icon: Icons.history_rounded, value: '${snap.data ?? 0}', label: t('Changes')),
+                        builder: (context, snap) => StatChip(icon: Icons.history_rounded, value: '${snap.data ?? 0}', label: t('Changes'), color: K.blue),
                       ),
                     ),
                   ],
@@ -86,30 +100,29 @@ class MePage extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 58)),
             onPressed: () {
               toast(context, t('Finding you...'));
               textMyPlace(store, t('I am safe.'));
             },
-            child: ButtonLabel(Icons.health_and_safety_rounded, t("I'm safe")),
+            child: ButtonLabel(Icons.health_and_safety_outlined, t("I'm safe")),
           ),
           const SizedBox(height: 12),
           OutlineRow(
-            icon: Icons.medical_information_rounded,
+            icon: Icons.medical_information_outlined,
             label: t('Medical info'),
-            trailing: store.medical.bloodType == null ? null : Text(store.medical.bloodType!, style: tt.titleMedium),
+            trailing: store.medical.bloodType == null ? null : Text(store.medical.bloodType!, textDirection: TextDirection.ltr, style: tt.titleMedium),
             onTap: () => openMedical(context),
           ),
           const SizedBox(height: 8),
-          OutlineRow(icon: Icons.receipt_long_rounded, label: t('History'), onTap: () => openHistory(context)),
+          OutlineRow(icon: Icons.receipt_long_outlined, label: t('History'), onTap: () => openHistory(context)),
           if (offer != null) ...[
             SectionTitle(t('My offer')),
             KCard(
               child: Row(
                 children: [
-                  const Icon(Icons.handshake_rounded, color: K.accent),
+                  const Icon(Icons.handshake_outlined, color: K.accent),
                   const SizedBox(width: 12),
                   Expanded(child: Text(listText(offer.capabilities.map((c) => t(c.label))), style: tt.bodyLarge)),
                   TextButton(onPressed: () => store.stopOffer(offer), child: Text(t('Stop'))),
@@ -118,10 +131,10 @@ class MePage extends StatelessWidget {
             ),
           ],
           SectionTitle(t('Settings')),
-          OutlineRow(icon: Icons.language_rounded, label: t('Language'), trailing: const LanguageButton(), onTap: () => showLanguageSheet(context)),
+          OutlineRow(icon: Icons.language_outlined, label: t('Language'), trailing: const LanguageButton(), onTap: () => showLanguageSheet(context)),
           const SizedBox(height: 8),
           OutlineRow(
-            icon: Icons.battery_saver_rounded,
+            icon: Icons.battery_saver_outlined,
             label: t('Low power'),
             trailing: Switch(value: lowPower.value, onChanged: store.setLowPower),
             onTap: () => store.setLowPower(!lowPower.value),
@@ -170,7 +183,11 @@ class MePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Text(t('Sanad 1.0 · works offline'), style: tt.bodySmall, textAlign: TextAlign.center),
+          Text(
+            t('Sanad 1.0 · works offline'),
+            style: tt.bodySmall?.copyWith(color: K.outline),
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     );

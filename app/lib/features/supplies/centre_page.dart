@@ -97,7 +97,7 @@ class CentrePage extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 t(c.kind.label),
-                                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: K.accentInk),
+                                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500, color: K.accentInk),
                               ),
                             ),
                             if (short == 0)
@@ -213,7 +213,7 @@ class _MoveRow extends StatelessWidget {
             width: 64,
             child: Text(
               '${up ? '+' : '−'}${m.delta.abs()}',
-              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: up ? K.green : K.orange),
+              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500, color: up ? K.green : K.orange),
             ),
           ),
           Expanded(
@@ -363,7 +363,7 @@ class _Fig extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(label, style: metaStyle()),
-      Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
     ],
   );
 }

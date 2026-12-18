@@ -88,7 +88,7 @@ class _VerifySheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       ok ? t('Checked on this phone. No internet needed.') : t('Unverified. Do not forward.'),
-                      style: TextStyle(fontFamily: K.font, fontWeight: FontWeight.w600, color: ok ? K.green : K.red),
+                      style: TextStyle(fontFamily: K.font, fontWeight: FontWeight.w500, color: ok ? K.green : K.red),
                     ),
                   ),
                 ],
@@ -185,7 +185,7 @@ class _Node extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         note!,
-                        style: text.bodySmall?.copyWith(color: K.red, fontWeight: FontWeight.w600),
+                        style: text.bodySmall?.copyWith(color: K.red, fontWeight: FontWeight.w500),
                       ),
                     ),
                   if (fingerprintOf != null)

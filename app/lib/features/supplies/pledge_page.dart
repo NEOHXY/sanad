@@ -108,7 +108,7 @@ class _PledgePageState extends State<PledgePage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(t(o.item.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                                Text(t(o.item.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
                                 Text(
                                   o.stillNeeded == 0 ? t('Not needed here now') : t('Only {n} more needed here', {'n': qtyText(o.item, o.stillNeeded)}),
                                   style: tt.bodyMedium,
@@ -116,7 +116,7 @@ class _PledgePageState extends State<PledgePage> {
                                 if (o.better != null)
                                   Text(
                                     t('{place} is short of {n}', {'place': o.better!.name, 'n': qtyText(o.item, o.betterShort)}),
-                                    style: tt.bodyMedium?.copyWith(color: K.red, fontWeight: FontWeight.w700),
+                                    style: tt.bodyMedium?.copyWith(color: K.red, fontWeight: FontWeight.w500),
                                   ),
                               ],
                             ),
@@ -194,7 +194,7 @@ class _PledgePageState extends State<PledgePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(t(item.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                            Text(t(item.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
                             if (shortItems.contains(item))
                               Text(t('{n} short', {'n': qtyText(item, gaps.firstWhere((g) => g.item == item).short)}), style: metaStyle(color: K.red))
                             else
@@ -261,14 +261,14 @@ class _CentreChoice extends StatelessWidget {
                   children: [
                     Text(
                       centre.name,
-                      style: TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w700, color: fg),
+                      style: TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w500, color: fg),
                     ),
                     Text(
                       short == 0 ? t('All good') : t('{n} short', {'n': short}),
                       style: TextStyle(
                         fontFamily: K.font,
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         color: selected ? Colors.white70 : (short == 0 ? K.green : K.red),
                       ),
                     ),

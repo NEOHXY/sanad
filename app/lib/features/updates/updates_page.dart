@@ -27,13 +27,13 @@ String expiryText(Bulletin b, DateTime now) {
 /// A soft tint for each kind of bulletin, as in the template's inbox rows.
 /// Dark text passes 4.5:1 on each.
 Color bulletinTint(BulletinCategory c) => switch (c) {
-  BulletinCategory.roadClosed => const Color(0xFFF8E7DC),
-  BulletinCategory.evacuate => const Color(0xFFFBE3E1),
-  BulletinCategory.shelterOpen => const Color(0xFFE5F1DF),
-  BulletinCategory.waterLevel => const Color(0xFFE0ECF8),
-  BulletinCategory.aid => const Color(0xFFFBF0C9),
-  BulletinCategory.warning => const Color(0xFFFCEBD2),
-  BulletinCategory.other => const Color(0xFFECE8FB),
+  BulletinCategory.roadClosed => K.tintPeach,
+  BulletinCategory.evacuate => K.tintRose,
+  BulletinCategory.shelterOpen => K.tintGreen,
+  BulletinCategory.waterLevel => K.tintBlue,
+  BulletinCategory.aid => K.tintYellow,
+  BulletinCategory.warning => K.tintPeach,
+  BulletinCategory.other => K.tintLilac,
 };
 
 void openScan(BuildContext context) => Navigator.push(context, MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const ScanPage()));
@@ -73,8 +73,8 @@ class UpdatesPage extends StatelessWidget {
       bottom: false,
       child: PageBody(
         children: [
-          const TopBar(),
-          Headline(t('Updates')),
+          TopBar(title: t('Updates')),
+          const SizedBox(height: 20),
           if (event == null) ...[
             EmptyNote(icon: Icons.campaign_outlined, title: t('No crisis yet'), body: t('Scan a Sanad code to get one.')),
             actions,
@@ -145,10 +145,10 @@ class _BulletinCardState extends State<BulletinCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 52,
+                height: 52,
                 decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                child: Icon(b.category.icon, size: 22, color: ink(color)),
+                child: Icon(b.category.icon, size: 24, color: ink(color)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -210,12 +210,12 @@ class TrustLine extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: K.r8,
         child: Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 8, 6),
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 5, 6, 5),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: bad ? 0.06 : 0.10),
-            borderRadius: BorderRadius.circular(99),
+            color: bad ? color.withValues(alpha: 0.06) : Colors.white,
+            borderRadius: K.r8,
             border: bad ? Border.all(color: K.red.withValues(alpha: 0.6)) : null,
           ),
           child: Row(
@@ -228,7 +228,7 @@ class TrustLine extends StatelessWidget {
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: K.font, fontSize: 13, fontWeight: FontWeight.w600, color: ink(color)),
+                  style: TextStyle(fontFamily: K.font, fontSize: 13, fontWeight: FontWeight.w500, color: ink(color)),
                 ),
               ),
               const SizedBox(width: 2),

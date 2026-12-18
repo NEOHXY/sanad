@@ -107,7 +107,7 @@ class NeedDetail extends StatelessWidget {
                       Expanded(
                         child: Text(
                           t(n.category.label),
-                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: color),
+                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500, color: color),
                         ),
                       ),
                       StatusChip(label: t(needStatusLabel(n, now)), icon: needStatusIcon(n, now), color: color),
@@ -137,7 +137,7 @@ class NeedDetail extends StatelessWidget {
                         backgroundColor: K.accentSoft,
                         child: Text(
                           n.createdByName.isEmpty ? '?' : n.createdByName[0].toUpperCase(),
-                          style: tt.titleMedium?.copyWith(color: K.accentInk, fontWeight: FontWeight.w700),
+                          style: tt.titleMedium?.copyWith(color: K.accentInk, fontWeight: FontWeight.w500),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -148,7 +148,7 @@ class NeedDetail extends StatelessWidget {
                             Text(t('Posted by'), style: metaStyle(color: K.accentInk)),
                             Text(
                               mine ? '${ownDirection(n.createdByName)} (${t('you')})' : ownDirection(n.createdByName),
-                              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500),
                             ),
                           ],
                         ),

@@ -102,7 +102,7 @@ class _QrSharePageState extends State<QrSharePage> {
                         Expanded(
                           child: Text(
                             widget.warning!,
-                            style: const TextStyle(fontFamily: K.font, fontWeight: FontWeight.w600, color: K.red),
+                            style: const TextStyle(fontFamily: K.font, fontWeight: FontWeight.w500, color: K.red),
                           ),
                         ),
                       ],

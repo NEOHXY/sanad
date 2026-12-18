@@ -55,70 +55,97 @@ class NeedCard extends StatelessWidget {
     final withWho = need.claimedByName != null && need.status.isActive
         ? (need.claimedById == store.me?.id ? t('with you') : t('with {name}', {'name': need.claimedByName}))
         : '';
-    return KCard(
-      onTap: onTap,
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TintIcon(need.category.icon, color: closed ? K.outline : color, size: 48),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  needTitle(need),
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: closed ? K.onSurfaceVariant : K.onSurface),
-                ),
-                // The need itself first, in full or nearly; the risk flags after it, smaller.
-                if (need.note.isNotEmpty)
-                  Text(
-                    need.note,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: tt.bodyMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface),
-                  ),
-                if (need.signs.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.emergency_rounded, size: 15, color: K.red),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            need.signs.map((s) => t(s.label)).join(' · '),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: tt.bodySmall?.copyWith(color: K.red),
-                          ),
+    // A pastel row, as in the template's inbox: the colour says how urgent.
+    return Material(
+      color: needTint(need, now),
+      borderRadius: K.rCard,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Avatar(icon: need.category.icon, color: closed ? K.outline : color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(needTitle(need), style: tt.titleMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface)),
+                    // The need itself first, in full or nearly; the risk flags after it, smaller.
+                    if (need.note.isNotEmpty)
+                      Text(
+                        need.note,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodyMedium?.copyWith(color: closed ? K.onSurfaceVariant : K.onSurface),
+                      ),
+                    if (need.signs.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.emergency_rounded, size: 15, color: K.red),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                need.signs.map((s) => t(s.label)).join(' · '),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: tt.bodySmall?.copyWith(color: K.red),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                if (need.flags.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.warning_amber_rounded, size: 15, color: K.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Flexible(child: Text(listText(need.flags.map((f) => t(f.label))), style: tt.bodySmall)),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 6),
-                MetaLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho, etaText(need, now) ?? '']),
-              ],
-            ),
+                      ),
+                    if (need.flags.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.warning_amber_rounded, size: 15, color: K.onSurfaceVariant),
+                            const SizedBox(width: 4),
+                            Flexible(child: Text(listText(need.flags.map((f) => t(f.label))), style: tt.bodySmall)),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 6),
+                    MetaLine([
+                      distanceLabel(store.kmTo(need.lat, need.lng)),
+                      agoText(need.createdAt, now),
+                      withWho,
+                      etaText(need, now) ?? '',
+                    ], color: K.onSurfaceVariant),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (canGo) _GoPill(need: need) else StatusChip(label: t(needStatusLabel(need, now)), icon: needStatusIcon(need, now), color: color, white: true),
+            ],
           ),
-          const SizedBox(width: 8),
-          if (canGo) _GoPill(need: need) else StatusChip(label: t(needStatusLabel(need, now)), icon: needStatusIcon(need, now), color: color),
-        ],
+        ),
       ),
     );
   }
+}
+
+/// A round "photo" for a row: the icon in white on a solid colour, like the
+/// template's "Match 3 people".
+class Avatar extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+  const Avatar({super.key, required this.icon, required this.color, this.size = 52});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    child: Icon(icon, color: Colors.white, size: size * 0.46),
+  );
 }
 
 /// Dark "I'll go" pill: claims the need in one tap.
@@ -134,17 +161,18 @@ class _GoPill extends StatelessWidget {
         label: t(needStatusLabel(need, StoreScope.of(context).now())),
         icon: needStatusIcon(need, StoreScope.of(context).now()),
         color: needColor(need, StoreScope.of(context).now()),
+        white: true,
       ),
       const SizedBox(height: 10),
       SizedBox(
         // 48 dp, Android's smallest touch size.
         height: 48,
         child: FilledButton(
-          // Dark, as in the template: one card among many. Rescue Red is kept
-          // for each screen's main action, so the list doesn't turn red.
+          // White on the pastel row, like the template's tags. Rescue Red is
+          // kept for each screen's main action, so the list doesn't turn red.
           style: FilledButton.styleFrom(
-            backgroundColor: K.inverseSurface,
-            foregroundColor: Colors.white,
+            backgroundColor: Colors.white,
+            foregroundColor: K.onSurface,
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: 18),
           ),
@@ -154,7 +182,7 @@ class _GoPill extends StatelessWidget {
             final ok = await store.moveNeed(need, NeedStatus.claimed);
             ok ? toastUndo(messenger, t('You took this. Go safely.'), () => store.giveBack(need)) : toastOn(messenger, t('Someone already took this.'));
           },
-          child: Text(t('I\'ll go'), style: const TextStyle(fontSize: 16)),
+          child: Text(t('I\'ll go'), style: const TextStyle(fontSize: 15.5)),
         ),
       ),
     ],
@@ -173,35 +201,32 @@ class OfferCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final mine = offer.userId == store.me?.id;
     return KCard(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 16),
+      color: K.tintLilac,
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TintIcon(offer.capabilities.isEmpty ? Icons.person_rounded : offer.capabilities.first.icon, color: K.green, size: 48),
+          Avatar(icon: offer.capabilities.isEmpty ? Icons.person_rounded : offer.capabilities.first.icon, color: K.green),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  mine ? '${offer.name} (${t('you')})' : offer.name,
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(listText(offer.capabilities.map((c) => t(c.label))), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                Text(mine ? '${offer.name} (${t('you')})' : offer.name, style: tt.titleMedium, overflow: TextOverflow.ellipsis),
+                Text(listText(offer.capabilities.map((c) => t(c.label))), style: tt.bodyMedium),
                 const SizedBox(height: 6),
                 MetaLine([
                   distanceLabel(store.kmTo(offer.lat, offer.lng)),
                   t('up to {n} km', {'n': offer.radiusKm.round()}),
-                ]),
+                ], color: K.onSurfaceVariant),
               ],
             ),
           ),
           const SizedBox(width: 8),
           if (busy > 0)
-            StatusChip(label: t('Busy · {n}', {'n': busy}), icon: Icons.directions_run_rounded, color: K.blue)
+            StatusChip(label: t('Busy · {n}', {'n': busy}), icon: Icons.directions_run_rounded, color: K.blue, white: true)
           else
-            StatusChip(label: t('Free'), icon: Icons.check_circle_rounded, color: K.green),
+            StatusChip(label: t('Free'), icon: Icons.check_circle_rounded, color: K.green, white: true),
         ],
       ),
     );
@@ -298,8 +323,20 @@ class MiniNeedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final color = needColor(need, now);
+    Widget meta(IconData icon, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: K.outline),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: metaStyle(size: 12.5)),
+        ),
+      ],
+    );
+    // As in the template's "Conversations": a tag on top, the words, and
+    // small grey facts with their icons.
     return SizedBox(
-      width: 240,
+      width: 220,
       child: DecoratedBox(
         decoration: const BoxDecoration(borderRadius: K.rCard, boxShadow: K.shadow),
         child: Material(
@@ -309,42 +346,25 @@ class MiniNeedCard extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      TintIcon(need.category.icon, color: color, size: 38),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(t(need.category.label), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleSmall),
-                            Row(
-                              children: [
-                                Icon(needStatusIcon(need, now), size: 14, color: ink(color)),
-                                const SizedBox(width: 3),
-                                Flexible(
-                                  child: Text(
-                                    t(needStatusLabel(need, now)),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: metaStyle(color: ink(color)),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                      Pill(t(needStatusLabel(need, now)), color: color, icon: needStatusIcon(need, now)),
+                      const Spacer(),
+                      Icon(need.category.icon, size: 20, color: ink(color)),
                     ],
                   ),
+                  const SizedBox(height: 10),
+                  Text(need.note.isEmpty ? needTitle(need) : need.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodyLarge),
                   const SizedBox(height: 8),
-                  Text(need.note.isEmpty ? needTitle(need) : need.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
-                  const SizedBox(height: 6),
-                  Text('$distance · ${peopleText(need.people)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: metaStyle()),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [meta(Icons.near_me_outlined, distance), meta(Icons.people_outline_rounded, peopleText(need.people))],
+                  ),
                 ],
               ),
             ),
@@ -382,8 +402,9 @@ class NeedStrip extends StatelessWidget {
 }
 
 /// Filter chips to switch views, each with an optional count in a small
-/// circle. The chosen one is a dark pill with white words. The others are
-/// white: with a hairline on a page, or with a soft shadow over the map.
+/// box. The chosen one is filled Rescue Red with white words, like the
+/// template's chosen tab. The others are white: with a hairline on a page,
+/// or with a soft shadow over the map.
 class SegmentPill<T> extends StatelessWidget {
   final List<(T, String, int?)> items;
   final T value;
@@ -421,30 +442,30 @@ class _FilterChip extends StatelessWidget {
     final content = Material(
       type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: K.r12,
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(18, 6, count == null ? 18 : 6, 6),
+          padding: EdgeInsetsDirectional.fromSTEB(14, 5, count == null ? 14 : 5, 5),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
+            constraints: const BoxConstraints(minHeight: 34),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w500, color: fg),
+                  style: TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w400, color: fg),
                 ),
                 if (count != null) ...[
                   const SizedBox(width: 8),
                   Container(
-                    constraints: const BoxConstraints(minWidth: 30),
-                    height: 30,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    constraints: const BoxConstraints(minWidth: 26),
+                    height: 26,
+                    padding: const EdgeInsets.symmetric(horizontal: 7),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(99)),
+                    decoration: BoxDecoration(color: badgeBg, borderRadius: K.r8),
                     child: Text(
                       '$count',
-                      style: TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w600, color: fg),
+                      style: TextStyle(fontFamily: K.font, fontSize: 13, fontWeight: FontWeight.w500, color: fg),
                     ),
                   ),
                 ],
@@ -464,10 +485,10 @@ class _FilterChip extends StatelessWidget {
           duration: K.fast,
           curve: K.curve,
           decoration: BoxDecoration(
-            color: selected ? K.inverseSurface : Colors.white,
-            borderRadius: BorderRadius.circular(99),
+            color: selected ? K.accent : Colors.white,
+            borderRadius: K.r12,
             border: floating || selected ? null : Border.all(color: K.outlineVariant),
-            boxShadow: floating ? K.shadow : null,
+            boxShadow: floating && !selected ? K.shadow : null,
           ),
           child: content,
         ),

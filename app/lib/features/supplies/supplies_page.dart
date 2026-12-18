@@ -70,7 +70,16 @@ class _SuppliesPageState extends State<SuppliesPage> {
       ]);
     }
 
-    return SafeArea(bottom: false, child: PageBody(children: [const TopBar(), Headline(t('What\'s short?')), ...body]));
+    return SafeArea(
+      bottom: false,
+      child: PageBody(
+        children: [
+          TopBar(title: t('What\'s short?')),
+          const SizedBox(height: 20),
+          ...body,
+        ],
+      ),
+    );
   }
 
   List<Widget> _short(BuildContext context, Ledger ledger, List<Gap> shortages) {
@@ -79,7 +88,12 @@ class _SuppliesPageState extends State<SuppliesPage> {
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 18),
-            child: _CoverSummary(share: share, items: shortages.length, centres: ledger.centres.where((c) => ledger.shortCount(c) > 0).length),
+            child: _CoverSummary(
+              share: share,
+              parts: coverParts(ledger),
+              items: shortages.length,
+              centres: ledger.centres.where((c) => ledger.shortCount(c) > 0).length,
+            ),
           );
     final bars = _CentreBars.of(ledger);
     final byCentre = bars.isEmpty ? null : KSection(t('By centre'), children: [_CentreBars(rows: bars)]);
@@ -130,18 +144,19 @@ class _SuppliesPageState extends State<SuppliesPage> {
 /// or on the way, with how many items and centres are still short under it.
 class _CoverSummary extends StatelessWidget {
   final double share;
+  final List<(double, Color)> parts;
   final int items;
   final int centres;
-  const _CoverSummary({required this.share, required this.items, required this.centres});
+  const _CoverSummary({required this.share, required this.parts, required this.items, required this.centres});
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return KPanel(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Column(
         children: [
-          CoverRing(share: share, size: 210, color: levelColor(coverLevel(share)), label: t('covered'), icon: Icons.inventory_2_outlined),
+          CoverRing(share: share, size: 230, color: levelPastel(coverLevel(share)), segments: parts, label: t('covered'), icon: Icons.inventory_2_outlined),
           const SizedBox(height: 18),
           if (items > 0)
             Text(
@@ -150,12 +165,30 @@ class _CoverSummary extends StatelessWidget {
                 if (centres > 0) centres == 1 ? t('at 1 centre') : t('at {n} centres', {'n': centres}),
               ].join(' '),
               textAlign: TextAlign.center,
-              style: tt.titleMedium,
+              style: tt.bodyLarge?.copyWith(color: K.onSurfaceVariant),
             ),
         ],
       ),
     );
   }
+}
+
+/// The ring's arcs: one per centre, lowest cover first like the bars, each
+/// as long as what that centre has of everything needed, in its level's
+/// soft colour. Together they add up to the whole cover.
+List<(double, Color)> coverParts(Ledger ledger) {
+  var total = 0;
+  final parts = <(Centre, int, double)>[];
+  for (final c in ledger.centres) {
+    final need = c.needed.values.where((v) => v > 0).fold(0, (a, b) => a + b);
+    final share = ledger.coverOf(c);
+    if (need == 0 || share == null) continue;
+    total += need;
+    parts.add((c, need, share));
+  }
+  if (total == 0) return const [];
+  parts.sort((a, b) => a.$3.compareTo(b.$3));
+  return [for (final (_, need, share) in parts) (share * need / total, levelPastel(coverLevel(share)))];
 }
 
 /// One bar per centre, lowest cover first: the name, its percent, and a bar
@@ -172,44 +205,40 @@ class _CentreBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return KPanel(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        children: [
-          for (final (c, share) in rows)
-            InkWell(
-              onTap: () => openCentre(context, c.id),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(c.name, style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
-                        ),
-                        const SizedBox(width: 12),
-                        Text('${coverPercent(share)}%', style: tt.labelLarge?.copyWith(color: K.onSurfaceVariant)),
-                      ],
+    return Column(
+      children: [
+        for (final (c, share) in rows)
+          InkWell(
+            borderRadius: K.r12,
+            onTap: () => openCentre(context, c.id),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(2, 10, 2, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(c.name, style: tt.bodyLarge)),
+                      const SizedBox(width: 12),
+                      Text('${coverPercent(share)}%', style: tt.bodyMedium?.copyWith(color: K.outline)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: LinearProgressIndicator(
+                      value: share.clamp(0.0, 1.0),
+                      minHeight: 8,
+                      color: levelPastel(coverLevel(share)),
+                      backgroundColor: K.surfaceMid,
                     ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
-                      child: LinearProgressIndicator(
-                        value: share.clamp(0.0, 1.0),
-                        minHeight: 10,
-                        color: levelColor(coverLevel(share)),
-                        backgroundColor: K.surfaceMid,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -235,7 +264,7 @@ class _TransferCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t(m.item.label), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(t(m.item.label), style: tt.titleMedium),
                     Text(qtyText(m.item, m.qty), style: tt.headlineSmall),
                   ],
                 ),
@@ -274,14 +303,14 @@ class _FromTo extends StatelessWidget {
             name,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
           ),
         ],
       ),
     );
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: BoxDecoration(color: K.surfaceMid, borderRadius: BorderRadius.circular(20)),
+      decoration: const BoxDecoration(color: K.surfaceMid, borderRadius: K.r12),
       child: Row(
         children: [
           end(t('Spare at'), from, K.blue),

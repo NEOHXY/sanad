@@ -17,6 +17,14 @@ Color levelColor(Level l) => switch (l) {
   Level.spare => K.blue,
 };
 
+/// The soft colour of a level, for the ring's arcs and the bars.
+Color levelPastel(Level l) => switch (l) {
+  Level.short => K.barRed,
+  Level.low => K.barYellow,
+  Level.ok => K.barGreen,
+  Level.spare => K.barBlue,
+};
+
 Color donationColor(DonationStatus s) => switch (s) {
   DonationStatus.pledged => K.amber,
   DonationStatus.inTransit => K.blue,
@@ -80,7 +88,7 @@ class _QtyFieldState extends State<QtyField> {
           textAlign: TextAlign.center,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
-          style: const TextStyle(fontFamily: K.font, fontSize: 18, fontWeight: FontWeight.w700, color: K.onSurface),
+          style: const TextStyle(fontFamily: K.font, fontSize: 18, fontWeight: FontWeight.w500, color: K.onSurface),
           decoration: const InputDecoration(
             isDense: true,
             filled: false,
@@ -207,7 +215,7 @@ class StockRow extends StatelessWidget {
                           t(g.item.label),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -262,7 +270,7 @@ class CentreCard extends StatelessWidget {
                       centre.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500),
                     ),
                     MetaLine([t(centre.kind.label), distanceLabel(s.kmTo(centre.lat, centre.lng))]),
                   ],
@@ -318,7 +326,7 @@ class DonationCard extends StatelessWidget {
                   itemsText(d.items),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 4),
                 MetaLine([

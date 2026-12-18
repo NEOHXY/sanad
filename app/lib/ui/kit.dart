@@ -11,27 +11,17 @@ import 'theme.dart';
 /// Low power: Help shows the list only, with no map to draw or download.
 final lowPower = ValueNotifier<bool>(false);
 
-/// The template's soft lavender wash behind every main tab. Flat in low power.
+/// The page behind every main tab: plain white, as in the template.
 class SkyBackground extends StatelessWidget {
   final Widget child;
   const SkyBackground({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: lowPower,
-    builder: (context, low, child) => DecoratedBox(
-      decoration: low
-          ? const BoxDecoration(color: K.pageBottom)
-          : const BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment(0, 0.4), colors: [K.pageTop, K.pageBottom]),
-            ),
-      child: child,
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) => ColoredBox(color: K.surface, child: child);
 }
 
-/// A white panel that groups a block on the page, as in the template.
+/// A white box with a hairline edge that groups a block, like the
+/// template's post card.
 class KPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -40,12 +30,16 @@ class KPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: padding,
-    decoration: const BoxDecoration(color: Colors.white, borderRadius: K.rPanel),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: K.rPanel,
+      border: Border.all(color: K.outlineVariant),
+    ),
     child: child,
   );
 }
 
-/// White card: radius 24 and a hairline edge, no shadow (one or the other,
+/// White card: radius 16 and a hairline edge, no shadow (one or the other,
 /// never both). With a [color], a flat tinted card with neither.
 /// [borderColor] marks one card out, such as an unverified bulletin.
 class KCard extends StatelessWidget {
@@ -78,7 +72,8 @@ class KCard extends StatelessWidget {
   }
 }
 
-/// A titled block: small grey heading, optional "i" and right-hand action.
+/// A titled block, as in the template's "People" and "Conversations": a
+/// regular-weight heading, optional "i" and right-hand action.
 class KSection extends StatelessWidget {
   final String title;
   final String? info;
@@ -103,9 +98,7 @@ class KSection extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      Flexible(
-                        child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      ),
+                      Flexible(child: Text(title, style: tt.headlineSmall)),
                       if (info != null) InfoButton(title: title, message: info!),
                     ],
                   ),
@@ -122,7 +115,7 @@ class KSection extends StatelessWidget {
   }
 }
 
-/// A small grey heading for lists, with an optional right-hand action.
+/// A list heading in regular weight, with an optional right-hand action.
 class SectionTitle extends StatelessWidget {
   final String text;
   final Widget? trailing;
@@ -133,9 +126,7 @@ class SectionTitle extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(top: 24, bottom: 8, start: 4),
     child: Row(
       children: [
-        Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-        ),
+        Expanded(child: Text(text, style: Theme.of(context).textTheme.headlineSmall)),
         ?trailing,
       ],
     ),
@@ -181,7 +172,7 @@ class KGroup extends StatelessWidget {
 
 /// Small grey text for times, distances and units.
 TextStyle metaStyle({Color color = K.outline, double size = 12.5}) =>
-    TextStyle(fontFamily: K.font, fontSize: size, fontWeight: FontWeight.w500, letterSpacing: 0.1, height: 1.35, color: color);
+    TextStyle(fontFamily: K.font, fontSize: size, fontWeight: FontWeight.w400, letterSpacing: 0, height: 1.35, color: color);
 
 /// "350 m · 12 min ago" style text.
 class MetaLine extends StatelessWidget {
@@ -210,12 +201,12 @@ class BigNumber extends StatelessWidget {
       children: [
         TextSpan(
           text: value,
-          style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.8, color: color),
+          style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w500, letterSpacing: -0.8, color: color),
         ),
         if (unit != null)
           TextSpan(
             text: unit,
-            style: TextStyle(fontSize: size * 0.55, fontWeight: FontWeight.w700, color: K.outline),
+            style: TextStyle(fontSize: size * 0.55, fontWeight: FontWeight.w500, color: K.outline),
           ),
       ],
     ),
@@ -228,43 +219,52 @@ int coverPercent(double share) => (share.clamp(0.0, 1.0) * 100 + 1e-9).floor();
 
 /// A ring filled to [share], with the percent in the middle and an optional
 /// word under it. It sweeps clockwise from the top, or the other way in RTL.
+/// With [segments], the filled part is split into soft colour arcs, one per
+/// part, as in the template; their shares add up to [share].
 class CoverRing extends StatelessWidget {
   final double share;
   final double size;
   final Color color;
   final String? label;
+  final List<(double, Color)>? segments;
 
   /// A small icon above the percent, for the big ring.
   final IconData? icon;
-  const CoverRing({super.key, required this.share, required this.size, required this.color, this.label, this.icon});
+  const CoverRing({super.key, required this.share, required this.size, required this.color, this.label, this.icon, this.segments});
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final big = size >= 90;
     final pct = '${coverPercent(share)}%';
+    final parts = segments ?? [(share, color)];
     return Semantics(
       label: label == null ? pct : '$pct $label',
       child: ExcludeSemantics(
         child: SizedBox.square(
           dimension: size,
           child: CustomPaint(
-            painter: _RingPainter(share.clamp(0.0, 1.0), color, size * (big ? 0.1 : 0.12), Directionality.of(context) == TextDirection.rtl),
+            painter: _RingPainter(
+              [for (final (v, c) in parts) (v.clamp(0.0, 1.0), c)],
+              size * (big ? 0.1 : 0.12),
+              Directionality.of(context) == TextDirection.rtl,
+              inner: big,
+            ),
             child: Padding(
-              padding: EdgeInsets.all(size * 0.2),
+              padding: EdgeInsets.all(size * 0.22),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (icon != null) ...[Icon(icon, size: 26, color: K.onSurfaceVariant), const SizedBox(height: 6)],
+                    if (icon != null) ...[Icon(icon, size: 28, color: K.outline), const SizedBox(height: 4)],
                     Text(
                       pct,
                       style: big
-                          ? tt.displaySmall?.copyWith(fontSize: 44, fontWeight: FontWeight.w500, letterSpacing: -1.6)
-                          : tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ? tt.displaySmall?.copyWith(fontSize: 48, fontWeight: FontWeight.w500, letterSpacing: -2)
+                          : tt.titleSmall?.copyWith(fontWeight: FontWeight.w500),
                     ),
-                    if (label != null) Text(label!, style: tt.labelSmall?.copyWith(color: K.onSurfaceVariant)),
+                    if (label != null) Text(label!, style: tt.bodySmall?.copyWith(color: K.outline)),
                   ],
                 ),
               ),
@@ -277,11 +277,13 @@ class CoverRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  final double share;
-  final Color color;
+  final List<(double, Color)> parts;
   final double stroke;
   final bool rtl;
-  _RingPainter(this.share, this.color, this.stroke, this.rtl);
+
+  /// A thin circle inside the ring, as in the template's big ring.
+  final bool inner;
+  _RingPainter(this.parts, this.stroke, this.rtl, {this.inner = false});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -291,11 +293,30 @@ class _RingPainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, 2 * math.pi, false, pen..color = K.surfaceMid);
-    if (share > 0) canvas.drawArc(rect, -math.pi / 2, (rtl ? -1 : 1) * 2 * math.pi * share, false, pen..color = color);
+    if (inner) {
+      final line = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = K.outlineVariant;
+      canvas.drawCircle(size.center(Offset.zero), size.width / 2 - stroke * 1.9, line);
+    }
+    // Later arcs are drawn first, so each round cap sits over the next arc.
+    final dir = rtl ? -1.0 : 1.0;
+    final starts = <double>[];
+    var at = -math.pi / 2;
+    for (final (v, _) in parts) {
+      starts.add(at);
+      at += dir * 2 * math.pi * v;
+    }
+    for (var i = parts.length - 1; i >= 0; i--) {
+      final (v, c) = parts[i];
+      if (v <= 0) continue;
+      canvas.drawArc(rect, starts[i], dir * 2 * math.pi * v, false, pen..color = c);
+    }
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.share != share || old.color != color || old.stroke != stroke || old.rtl != rtl;
+  bool shouldRepaint(_RingPainter old) => old.stroke != stroke || old.rtl != rtl || old.inner != inner || old.parts.toString() != parts.toString();
 }
 
 /// A settings line in its own outlined box: icon, label, and a control or an
@@ -310,26 +331,23 @@ class OutlineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: K.rRow),
+    shape: const RoundedRectangleBorder(
+      borderRadius: K.rRow,
+      side: BorderSide(color: K.outlineVariant),
+    ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 6),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: K.onSurfaceVariant),
+              Icon(icon, size: 22, color: K.onSurface),
               const SizedBox(width: 12),
               Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyLarge)),
-              trailing ??
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: const BoxDecoration(color: K.surfaceMid, shape: BoxShape.circle),
-                    child: const Icon(Icons.chevron_right_rounded, size: 18, color: K.onSurfaceVariant),
-                  ),
+              trailing ?? const CircleChevron(),
             ],
           ),
         ),
@@ -338,42 +356,64 @@ class OutlineRow extends StatelessWidget {
   );
 }
 
-/// One real count: an icon in a soft circle, the number, and a small label.
+/// The template's small arrow in a thin circle, at the end of a row or a
+/// "View all" link.
+class CircleChevron extends StatelessWidget {
+  final double size;
+  const CircleChevron({super.key, this.size = 20});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: Border.all(color: K.outline, width: 1.2),
+    ),
+    // The icon turns round by itself in Arabic.
+    child: Icon(Icons.chevron_right_rounded, size: size * 0.75, color: K.outline),
+  );
+}
+
+/// One real count, as in the template's profile: a coloured icon, the
+/// number, and a small grey label. Tapping it can jump to what it counts.
 class StatChip extends StatelessWidget {
   final IconData icon;
   final String value;
   final String label;
-  const StatChip({super.key, required this.icon, required this.value, required this.label});
+  final Color color;
+  final VoidCallback? onTap;
+  const StatChip({super.key, required this.icon, required this.value, required this.label, this.color = K.accent, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 24, color: color),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: tt.titleMedium?.copyWith(fontSize: 17)),
+          ),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: tt.bodySmall?.copyWith(fontSize: 12, color: K.outline),
+          ),
+        ],
+      ),
+    );
     return Semantics(
+      button: onTap != null,
       label: '$value $label',
       child: ExcludeSemantics(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(color: K.accentSoft, shape: BoxShape.circle),
-              child: Icon(icon, size: 20, color: K.accentInk),
-            ),
-            const SizedBox(height: 6),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(value, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            ),
-            Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: tt.labelSmall?.copyWith(color: K.onSurfaceVariant),
-            ),
-          ],
-        ),
+        child: onTap == null ? body : InkWell(borderRadius: K.r12, onTap: onTap, child: body),
       ),
     );
   }
@@ -442,8 +482,9 @@ class PastelTile extends StatelessWidget {
   }
 }
 
-/// Equal tabs in a white pill; the chosen one is filled Rescue Red. Each tab shows
-/// its count in brackets.
+/// Equal tabs side by side, as in the template: the chosen one filled
+/// Rescue Red with white words, the others white with a hairline. A tab can
+/// show a count in brackets.
 class ViewSwitch<T> extends StatelessWidget {
   /// Value, label and an optional count shown after the label.
   final List<(T, String, int?)> items;
@@ -454,45 +495,42 @@ class ViewSwitch<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelLarge;
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: K.outlineVariant),
-      ),
-      child: Row(
-        children: [
-          for (final (v, label, count) in items)
-            Expanded(
-              child: Semantics(
-                container: true,
-                button: true,
-                selected: v == value,
-                label: count == null ? label : '$label $count',
-                onTap: () => onChanged(v),
-                child: ExcludeSemantics(
-                  child: AnimatedContainer(
-                    duration: K.fast,
-                    curve: K.curve,
-                    decoration: BoxDecoration(color: v == value ? K.accent : Colors.transparent, borderRadius: BorderRadius.circular(99)),
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(99),
-                        onTap: () => onChanged(v),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  count == null ? label : '$label ($count)',
-                                  maxLines: 1,
-                                  style: style?.copyWith(color: v == value ? Colors.white : K.onSurfaceVariant),
-                                ),
+    return Row(
+      children: [
+        for (final (i, (v, label, count)) in items.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Semantics(
+              container: true,
+              button: true,
+              selected: v == value,
+              label: count == null ? label : '$label $count',
+              onTap: () => onChanged(v),
+              child: ExcludeSemantics(
+                child: AnimatedContainer(
+                  duration: K.fast,
+                  curve: K.curve,
+                  decoration: BoxDecoration(
+                    color: v == value ? K.accent : Colors.white,
+                    borderRadius: K.r12,
+                    border: Border.all(color: v == value ? K.accent : K.outlineVariant),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      borderRadius: K.r12,
+                      onTap: () => onChanged(v),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 46),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                count == null ? label : '$label ($count)',
+                                maxLines: 1,
+                                style: style?.copyWith(color: v == value ? Colors.white : K.onSurface),
                               ),
                             ),
                           ),
@@ -503,8 +541,9 @@ class ViewSwitch<T> extends StatelessWidget {
                 ),
               ),
             ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -515,12 +554,15 @@ class Pill extends StatelessWidget {
   final Color color;
   final bool filled;
   final IconData? icon;
-  const Pill(this.text, {super.key, required this.color, this.filled = false, this.icon});
+
+  /// White behind the words, for use on a pastel row.
+  final bool white;
+  const Pill(this.text, {super.key, required this.color, this.filled = false, this.icon, this.white = false});
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(color: filled ? color : color.withValues(alpha: 0.11), borderRadius: const BorderRadius.all(Radius.circular(99))),
+    padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(color: filled ? color : (white ? Colors.white : color.withValues(alpha: 0.11)), borderRadius: K.r8),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -530,7 +572,7 @@ class Pill extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w500, height: 16 / 12.5, color: filled ? Colors.white : ink(color)),
+            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w400, height: 16 / 12.5, color: filled ? Colors.white : ink(color)),
           ),
         ),
       ],
@@ -543,9 +585,10 @@ class StatusChip extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
-  const StatusChip({super.key, required this.label, required this.icon, required this.color});
+  final bool white;
+  const StatusChip({super.key, required this.label, required this.icon, required this.color, this.white = false});
   @override
-  Widget build(BuildContext context) => Pill(label, color: color, icon: icon);
+  Widget build(BuildContext context) => Pill(label, color: color, icon: icon, white: white);
 }
 
 /// An icon in a soft circle of its colour.
@@ -727,7 +770,7 @@ class AppHeader extends StatelessWidget {
       children: [
         const SanadMark(size: 30),
         const SizedBox(width: 9),
-        Text('Sanad', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+        Text('Sanad', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500, letterSpacing: -0.4)),
         const Spacer(),
         ...actions,
       ],
@@ -857,7 +900,7 @@ class EventChip extends StatelessWidget {
                           text,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
                         ),
                         if (sub != null) Text(sub, style: metaStyle(size: 12)),
                       ],
@@ -876,8 +919,9 @@ class EventChip extends StatelessWidget {
   }
 }
 
-/// A big-button label with its icon in a white circle, as in the
-/// reference's "Start" button. [color] tints the icon to match the button.
+/// A button label: the icon and the words, as plain as the template's
+/// buttons. The icon takes the button's own colour; [color] is kept for
+/// callers and no longer used.
 class ButtonLabel extends StatelessWidget {
   final IconData icon;
   final String text;
@@ -888,12 +932,7 @@ class ButtonLabel extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(
-        width: 32,
-        height: 32,
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: Icon(icon, size: 18, color: color),
-      ),
+      Icon(icon, size: 20),
       const SizedBox(width: 10),
       Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
     ],

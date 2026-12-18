@@ -72,7 +72,11 @@ class _MedicalPageState extends State<MedicalPage> {
               runSpacing: 8,
               children: [
                 for (final b in MedicalInfo.bloodTypes)
-                  ChoiceChip(label: Text(b), selected: _blood == b, onSelected: (on) => setState(() => _blood = on ? b : null)),
+                  ChoiceChip(
+                    label: Text(b, textDirection: TextDirection.ltr),
+                    selected: _blood == b,
+                    onSelected: (on) => setState(() => _blood = on ? b : null),
+                  ),
                 ChoiceChip(label: Text(t("Don't know")), selected: _blood == null, onSelected: (_) => setState(() => _blood = null)),
               ],
             ),
@@ -123,13 +127,18 @@ class MedicalCard extends StatelessWidget {
         ),
       );
     }
-    Widget line(String label, String value) => Padding(
+    // A blood type such as "O+" keeps its order inside Arabic.
+    Widget line(String label, String value, {bool ltr = false}) => Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: tt.bodySmall?.copyWith(color: Colors.white70)),
-          Text(value, style: tt.bodyLarge?.copyWith(color: Colors.white)),
+          Text(
+            value,
+            textDirection: ltr ? TextDirection.ltr : null,
+            style: tt.bodyLarge?.copyWith(color: Colors.white),
+          ),
         ],
       ),
     );
@@ -158,7 +167,7 @@ class MedicalCard extends StatelessWidget {
             ],
           ),
           if (s.me != null && s.me!.name.isNotEmpty) Text(s.me!.name, style: tt.titleLarge?.copyWith(color: Colors.white)),
-          if (m.bloodType != null) line(t('Blood type'), m.bloodType!),
+          if (m.bloodType != null) line(t('Blood type'), m.bloodType!, ltr: true),
           if (m.allergies.isNotEmpty) line(t('Allergies'), m.allergies),
           if (m.conditions.isNotEmpty) line(t('Conditions and medicines'), m.conditions),
           if (m.contactPhone.isNotEmpty) ...[

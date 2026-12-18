@@ -64,8 +64,8 @@ class _HelpPageState extends State<HelpPage> {
         bottom: false,
         child: PageBody(
           children: [
-            const TopBar(),
-            Headline(t('No crisis yet')),
+            TopBar(title: t('No crisis yet')),
+            const SizedBox(height: 20),
             KCard(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -109,11 +109,11 @@ class _HelpPageState extends State<HelpPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 130),
           children: [
-            const TopBar(),
+            TopBar(title: t('Help')),
             const SizedBox(height: 14),
             Row(
               children: [
-                const Icon(Icons.battery_saver_rounded, size: 16, color: K.outline),
+                const Icon(Icons.battery_saver_outlined, size: 16, color: K.outline),
                 const SizedBox(width: 6),
                 Flexible(child: Text(t('Low power: map off'), style: metaStyle())),
               ],
@@ -129,10 +129,11 @@ class _HelpPageState extends State<HelpPage> {
 
     final height = MediaQuery.sizeOf(context).height;
     final top = MediaQuery.paddingOf(context).top;
+    final tt = Theme.of(context).textTheme;
     final strip = _filter == _Filter.helpers ? const <Need>[] : stripNeeds(mine: store.myActiveNeeds, sorted: store.sortedNeeds, shows: (n) => _shows(n, now));
     // Keep pins clear of the chips on top, the buttons on the end side, and
     // the sheet and card row below.
-    final mapPadding = EdgeInsetsDirectional.fromSTEB(40, top + 150, 76, height * _sheetStart + (strip.isEmpty ? 16 : 180)).resolve(Directionality.of(context));
+    final mapPadding = EdgeInsetsDirectional.fromSTEB(40, top + 190, 76, height * _sheetStart + (strip.isEmpty ? 16 : 200)).resolve(Directionality.of(context));
 
     return Stack(
       fit: StackFit.expand,
@@ -144,23 +145,50 @@ class _HelpPageState extends State<HelpPage> {
           shows: (n) => _shows(n, now),
           padding: mapPadding,
         ),
-        // The crisis chip, connection and filter chips float on the map.
+        // A soft white wash over the top of the map, as in the template, so
+        // the title reads over the streets.
+        IgnorePointer(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              height: top + 230,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xF5FFFFFF), Color(0xC0FFFFFF), Color(0x00FFFFFF)],
+                  stops: [0, 0.6, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // The crisis as the map's title, its tags and the filters on the
+        // start side; round map buttons on the end side.
         SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: EventChip(event: event, now: now, floating: true, onTap: () => showEventSheet(context)),
+                Semantics(
+                  button: true,
+                  label: '${t('Switch crisis')}: ${event.name}',
+                  child: ExcludeSemantics(
+                    child: GestureDetector(
+                      onTap: () => showEventSheet(context),
+                      child: Text(
+                        event.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w500),
+                      ),
                     ),
-                    const SizedBox(width: 8),
-                    ConnectionPill(online: store.online, floating: true, compact: true),
-                  ],
+                  ),
                 ),
+                const SizedBox(height: 10),
+                InfoTags(event: event, now: now, online: store.online, floating: true),
                 const SizedBox(height: 12),
                 SegmentPill<_Filter>(floating: true, value: _filter, onChanged: (v) => setState(() => _filter = v), items: filters),
                 const SizedBox(height: 14),
@@ -169,7 +197,7 @@ class _HelpPageState extends State<HelpPage> {
                   child: Column(
                     children: [
                       RoundIconButton(
-                        icon: Icons.near_me_rounded,
+                        icon: Icons.near_me_outlined,
                         label: t('Go to my place'),
                         floating: true,
                         onTap: () => _map.move(LatLng(store.originLat, store.originLng), 15),
@@ -208,9 +236,30 @@ class _HelpPageState extends State<HelpPage> {
                 ignoring: fade < 0.5,
                 child: Opacity(
                   opacity: fade,
-                  child: NeedStrip(
-                    needs: strip,
-                    card: (n) => MiniNeedCard(need: n, distance: distanceLabel(store.kmTo(n.lat, n.lng)), now: now, onTap: () => showNeedCard(context, n.id)),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // A small grey label over the cards, as in the template.
+                      if (strip.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 20, bottom: 4),
+                          child: Text(
+                            t('Requests'),
+                            style: metaStyle(color: K.onSurfaceVariant, size: 13).copyWith(
+                              shadows: const [
+                                Shadow(color: Colors.white, blurRadius: 6),
+                                Shadow(color: Colors.white, blurRadius: 12),
+                              ],
+                            ),
+                          ),
+                        ),
+                      NeedStrip(
+                        needs: strip,
+                        card: (n) =>
+                            MiniNeedCard(need: n, distance: distanceLabel(store.kmTo(n.lat, n.lng)), now: now, onTap: () => showNeedCard(context, n.id)),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -227,8 +276,8 @@ class _HelpPageState extends State<HelpPage> {
           builder: (context, scroll) => DecoratedBox(
             decoration: const BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
-              boxShadow: [BoxShadow(color: Color(0x24151A14), blurRadius: 30, offset: Offset(0, -6))],
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              boxShadow: [BoxShadow(color: Color(0x1A141416), blurRadius: 24, offset: Offset(0, -4))],
             ),
             child: ListView(
               controller: scroll,
@@ -237,8 +286,8 @@ class _HelpPageState extends State<HelpPage> {
                 Center(
                   child: Container(
                     margin: const EdgeInsets.only(top: 10, bottom: 8),
-                    width: 40,
-                    height: 5,
+                    width: 36,
+                    height: 4,
                     decoration: BoxDecoration(color: K.surfaceHighest, borderRadius: BorderRadius.circular(9)),
                   ),
                 ),
@@ -259,43 +308,50 @@ class _HelpPageState extends State<HelpPage> {
       Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 4, 14),
         child: needHelp
-            ? Text(t('What do you need?'), style: tt.headlineSmall)
+            ? Text(t('What do you need?'), style: tt.headlineMedium)
             : Row(
                 children: [
-                  Flexible(child: Text(t('Who needs help?'), style: tt.headlineSmall)),
+                  Flexible(child: Text(t('Who needs help?'), style: tt.headlineMedium)),
                   const SizedBox(width: 8),
-                  Text('$openCount', style: tt.headlineSmall?.copyWith(color: K.outline)),
+                  Text('$openCount', style: tt.headlineMedium?.copyWith(color: K.outline)),
                 ],
               ),
       ),
       if (needHelp) const _AskHero() else const _HelperHero(),
       const SizedBox(height: 16),
-      // Real counts; a tap jumps to the list each one counts.
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: PastelTile(
-                value: '$openCount',
-                label: t('open requests'),
-                color: K.pastelAmber,
-                icon: Icons.front_hand_rounded,
-                onTap: () => setState(() => _filter = _Filter.all),
-              ),
+      // Real counts, as in the template's profile stats; a tap jumps to the
+      // list each one counts.
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: StatChip(
+              icon: Icons.front_hand_outlined,
+              value: '$openCount',
+              label: t('open requests'),
+              color: K.amber,
+              onTap: () => setState(() => _filter = _Filter.all),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: PastelTile(
-                value: '${freeHelpers(store.activeOffers, store.busyCounts)}',
-                label: t('helpers free'),
-                color: K.pastelLilac,
-                icon: Icons.volunteer_activism_rounded,
-                onTap: () => setState(() => _filter = _Filter.helpers),
-              ),
+          ),
+          Expanded(
+            child: StatChip(
+              icon: Icons.sos_outlined,
+              value: '${store.eventNeeds.where((n) => n.status == NeedStatus.open && _urgency(n, store.now()) == Urgency.critical).length}',
+              label: t('critical'),
+              color: K.red,
+              onTap: () => setState(() => _filter = _Filter.critical),
             ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: StatChip(
+              icon: Icons.volunteer_activism_outlined,
+              value: '${freeHelpers(store.activeOffers, store.busyCounts)}',
+              label: t('helpers free'),
+              color: K.green,
+              onTap: () => setState(() => _filter = _Filter.helpers),
+            ),
+          ),
+        ],
       ),
       ...(_filter == _Filter.helpers ? _helpers(context) : _needs(context)),
     ];
@@ -418,11 +474,11 @@ class _HelperHero extends StatelessWidget {
       );
     }
     final card = KCard(
-      color: K.surfaceMid,
+      color: K.tintGreen,
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          const TintIcon(Icons.check_circle_rounded, color: K.green, size: 48),
+          const Avatar(icon: Icons.check_rounded, color: K.green),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -616,7 +672,7 @@ class _Callout extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w600, color: K.onSurface),
+                      style: const TextStyle(fontFamily: K.font, fontSize: 13.5, fontWeight: FontWeight.w500, color: K.onSurface),
                     ),
                     Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: metaStyle(size: 12)),
                   ],
