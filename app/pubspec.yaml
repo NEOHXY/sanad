@@ -70,13 +70,15 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   fonts:
-    - family: Quicksand
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Quicksand-Medium.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Quicksand-SemiBold.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Quicksand-Bold.ttf
+        - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:

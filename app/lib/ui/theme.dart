@@ -4,9 +4,10 @@ import 'package:flutter/services.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
 
-/// Design tokens. The look follows the user's reference shots (2026-12-16): a
-/// map under frosted-glass chips and buttons, white cards with big radii, one
-/// bright green for the main action, Quicksand type, and status colours.
+/// Design tokens. The look follows the new-look spec (2026-12-18,
+/// docs/superpowers/specs): a white page, Inter type, one green for the main
+/// action, dark chosen chips, solid white surfaces over the map, and status
+/// colours.
 class K {
   static const surface = Colors.white;
   static const surfaceLow = Color(0xFFF7F8F6);
@@ -46,12 +47,19 @@ class K {
   static const error = Color(0xFFBA1A1A);
   static const errorContainer = Color(0xFFFFDAD6);
 
-  static const font = 'Quicksand';
+  static const font = 'Inter';
 
   static const r8 = BorderRadius.all(Radius.circular(10));
   static const r12 = BorderRadius.all(Radius.circular(14));
   static const r16 = BorderRadius.all(Radius.circular(18));
-  static const rCard = BorderRadius.all(Radius.circular(28));
+  static const rCard = BorderRadius.all(Radius.circular(24));
+
+  /// Outlined settings rows.
+  static const rRow = BorderRadius.all(Radius.circular(18));
+
+  /// Number tiles (dark text on both passes 12:1).
+  static const pastelAmber = Color(0xFFFBE9A6);
+  static const pastelGreen = Color(0xFFD9EFCB);
   static const shadow = [
     BoxShadow(color: Color(0x0F151A14), blurRadius: 28, offset: Offset(0, 10)),
     BoxShadow(color: Color(0x08151A14), blurRadius: 4, offset: Offset(0, 1)),
@@ -153,18 +161,18 @@ ThemeData buildTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: K.surface,
     textTheme: t.copyWith(
-      displaySmall: t.displaySmall?.copyWith(fontSize: 36, height: 42 / 36, fontWeight: FontWeight.w700, letterSpacing: -0.9),
-      headlineMedium: t.headlineMedium?.copyWith(fontSize: 30, height: 35 / 30, fontWeight: FontWeight.w700, letterSpacing: -0.7),
-      headlineSmall: t.headlineSmall?.copyWith(fontSize: 24, height: 29 / 24, fontWeight: FontWeight.w700, letterSpacing: -0.4),
-      titleLarge: t.titleLarge?.copyWith(fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w700, letterSpacing: -0.2),
-      titleMedium: t.titleMedium?.copyWith(fontSize: 16.5, height: 22 / 16.5, fontWeight: FontWeight.w700),
-      titleSmall: t.titleSmall?.copyWith(fontSize: 14.5, height: 20 / 14.5, fontWeight: FontWeight.w700),
-      bodyLarge: t.bodyLarge?.copyWith(fontSize: 17, height: 25 / 17, fontWeight: FontWeight.w600),
-      bodyMedium: t.bodyMedium?.copyWith(fontSize: 16, height: 23 / 16, fontWeight: FontWeight.w600),
-      bodySmall: t.bodySmall?.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: K.onSurfaceVariant),
-      labelLarge: t.labelLarge?.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700),
-      labelMedium: t.labelMedium?.copyWith(fontSize: 12.5, height: 16 / 12.5, fontWeight: FontWeight.w700),
-      labelSmall: t.labelSmall?.copyWith(fontSize: 12, height: 15 / 12, fontWeight: FontWeight.w700, letterSpacing: 0.1),
+      displaySmall: t.displaySmall?.copyWith(fontSize: 34, height: 40 / 34, fontWeight: FontWeight.w700, letterSpacing: -0.9),
+      headlineMedium: t.headlineMedium?.copyWith(fontSize: 28, height: 34 / 28, fontWeight: FontWeight.w700, letterSpacing: -0.7),
+      headlineSmall: t.headlineSmall?.copyWith(fontSize: 23, height: 28 / 23, fontWeight: FontWeight.w700, letterSpacing: -0.5),
+      titleLarge: t.titleLarge?.copyWith(fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w600, letterSpacing: -0.3),
+      titleMedium: t.titleMedium?.copyWith(fontSize: 16.5, height: 22 / 16.5, fontWeight: FontWeight.w600, letterSpacing: -0.2),
+      titleSmall: t.titleSmall?.copyWith(fontSize: 14.5, height: 20 / 14.5, fontWeight: FontWeight.w600),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 16.5, height: 24 / 16.5, fontWeight: FontWeight.w400),
+      bodyMedium: t.bodyMedium?.copyWith(fontSize: 15.5, height: 22 / 15.5, fontWeight: FontWeight.w400),
+      bodySmall: t.bodySmall?.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w400, color: K.onSurfaceVariant),
+      labelLarge: t.labelLarge?.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600),
+      labelMedium: t.labelMedium?.copyWith(fontSize: 12.5, height: 16 / 12.5, fontWeight: FontWeight.w500),
+      labelSmall: t.labelSmall?.copyWith(fontSize: 12, height: 15 / 12, fontWeight: FontWeight.w500, letterSpacing: 0.1),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()}),
     appBarTheme: const AppBarTheme(
@@ -174,7 +182,7 @@ ThemeData buildTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontFamily: K.font, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: K.onSurface),
+      titleTextStyle: TextStyle(fontFamily: K.font, fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: K.onSurface),
     ),
     cardTheme: const CardThemeData(
       elevation: 0,
@@ -191,7 +199,7 @@ ThemeData buildTheme() {
         minimumSize: const Size(0, 58),
         padding: const EdgeInsets.symmetric(horizontal: 24),
         iconSize: 22,
-        textStyle: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: K.font, fontSize: 16.5, fontWeight: FontWeight.w600),
         shape: const StadiumBorder(),
       ),
     ),
@@ -202,24 +210,30 @@ ThemeData buildTheme() {
         backgroundColor: const Color(0x0F151A14),
         foregroundColor: K.onSurface,
         side: BorderSide.none,
-        textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w600),
         shape: const StadiumBorder(),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: K.accentInk,
-        textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
       shape: const StadiumBorder(),
-      // A green edge and tint on the selected chip, so the choice is clear at a glance.
-      side: WidgetStateBorderSide.resolveWith((states) => states.contains(WidgetState.selected) ? const BorderSide(color: K.accent, width: 1.6) : hairline),
+      // The chosen chip is a dark pill with white words (white on it: 16:1).
+      side: WidgetStateBorderSide.resolveWith((states) => states.contains(WidgetState.selected) ? const BorderSide(color: K.inverseSurface) : hairline),
       backgroundColor: Colors.white,
-      selectedColor: K.accentSoft,
-      checkmarkColor: K.accentInk,
-      labelStyle: const TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w700, color: K.onSurface),
+      selectedColor: K.inverseSurface,
+      checkmarkColor: Colors.white,
+      labelStyle: TextStyle(
+        fontFamily: K.font,
+        fontSize: 14.5,
+        fontWeight: FontWeight.w500,
+        color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : K.onSurface),
+      ),
+      secondaryLabelStyle: const TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w500, color: Colors.white),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     ),
     inputDecorationTheme: const InputDecorationTheme(
@@ -259,7 +273,7 @@ ThemeData buildTheme() {
       backgroundColor: K.inverseSurface,
       // Light green on the dark toast: 9.8:1.
       actionTextColor: Color(0xFF9BD88A),
-      contentTextStyle: TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
+      contentTextStyle: TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w500, color: Colors.white),
       shape: StadiumBorder(),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: K.accent, linearTrackColor: K.surfaceHigh),

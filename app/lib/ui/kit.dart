@@ -95,23 +95,23 @@ class KCard extends StatelessWidget {
   final VoidCallback? onTap;
   const KCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.color, this.borderColor, this.onTap});
 
+  /// On the white page: a plain card has a hairline edge and no shadow, a
+  /// tinted card has neither, and [borderColor] replaces the hairline.
   @override
   Widget build(BuildContext context) {
-    final plain = color == null;
     final edge = borderColor;
-    return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: K.rCard, boxShadow: plain ? K.shadow : null),
-      child: Material(
-        color: color ?? Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: K.rCard,
-          side: edge == null ? BorderSide.none : BorderSide(color: edge, width: borderColor == null ? 1 : 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
-        ),
+    final side = edge != null
+        ? BorderSide(color: edge, width: 1.5)
+        : color == null
+        ? const BorderSide(color: K.outlineVariant)
+        : BorderSide.none;
+    return Material(
+      color: color ?? Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: K.rCard, side: side),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
@@ -218,9 +218,9 @@ class KGroup extends StatelessWidget {
   }
 }
 
-/// Small bold grey text for times, distances and units.
+/// Small grey text for times, distances and units.
 TextStyle metaStyle({Color color = K.outline, double size = 12.5}) =>
-    TextStyle(fontFamily: K.font, fontSize: size, fontWeight: FontWeight.w700, letterSpacing: 0.1, height: 1.35, color: color);
+    TextStyle(fontFamily: K.font, fontSize: size, fontWeight: FontWeight.w500, letterSpacing: 0.1, height: 1.35, color: color);
 
 /// "350 m · 12 min ago" style text.
 class MetaLine extends StatelessWidget {
@@ -346,7 +346,7 @@ class Pill extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w700, height: 16 / 12.5, color: filled ? Colors.white : ink(color)),
+            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w500, height: 16 / 12.5, color: filled ? Colors.white : ink(color)),
           ),
         ),
       ],

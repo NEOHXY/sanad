@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sanad/features/help/help_page.dart';
@@ -26,5 +28,29 @@ void main() {
     expect(labelSlide(200, 400, 220), 0);
     expect(labelSlide(30, 400, 220), 88); // 118 - 30
     expect(labelSlide(390, 400, 220), -108); // 282 - 390
+  });
+
+  test('Inter is bundled in four weights', () {
+    expect(K.font, 'Inter');
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      expect(File('assets/fonts/Inter-$w.ttf').existsSync(), isTrue, reason: w);
+    }
+    expect(File('assets/fonts/Quicksand-Bold.ttf').existsSync(), isFalse);
+  });
+
+  test('type weights follow the spec', () {
+    final tt = buildTheme().textTheme;
+    expect(tt.bodyMedium!.fontWeight, FontWeight.w400);
+    expect(tt.labelMedium!.fontWeight, FontWeight.w500);
+    expect(tt.titleMedium!.fontWeight, FontWeight.w600);
+    expect(tt.headlineSmall!.fontWeight, FontWeight.w700);
+  });
+
+  test('chosen chips are dark; pastel tiles keep dark text', () {
+    expect(buildTheme().chipTheme.selectedColor, K.inverseSurface);
+    expect(contrast(Colors.white, K.inverseSurface), greaterThanOrEqualTo(4.5));
+    expect(contrast(K.onSurface, K.pastelAmber), greaterThanOrEqualTo(4.5));
+    expect(contrast(K.onSurface, K.pastelGreen), greaterThanOrEqualTo(4.5));
+    expect(K.rCard, const BorderRadius.all(Radius.circular(24)));
   });
 }

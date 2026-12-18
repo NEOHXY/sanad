@@ -86,7 +86,7 @@ Your name, and your phone number if you add one, are shown only to the people yo
 
 - App icon and in-app icons: [Material Icons](https://fonts.google.com/icons) by Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app icon is the "volunteer_activism" (rounded) icon in white on green.
 - Map: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Humanitarian (HOT) style hosted by OpenStreetMap France.
-- Font: [Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily) by The Quicksand Project Authors, SIL Open Font License 1.1 (`app/assets/fonts/LICENSE.txt`).
+- Font: [Inter](https://github.com/rsms/inter) by The Inter Project Authors, SIL Open Font License 1.1 (`app/assets/fonts/LICENSE.txt`).
 
 ## Licence
 
