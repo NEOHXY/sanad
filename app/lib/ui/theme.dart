@@ -4,39 +4,46 @@ import 'package:flutter/services.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
 
-/// Design tokens. The look follows the new-look spec (2026-12-18,
-/// docs/superpowers/specs): a white page, Inter type, one green for the main
-/// action, dark chosen chips, solid white surfaces over the map, and status
-/// colours.
+/// Design tokens. The look follows the template shots (2026-12-18, see the
+/// spec in docs/superpowers/specs): a soft lavender page with white panels,
+/// Inter type, Rescue Red for emphasis (main buttons, the chosen tab and
+/// switch, links), dark chosen chips, big light numbers on pastel tiles, and
+/// status colours.
 class K {
   static const surface = Colors.white;
-  static const surfaceLow = Color(0xFFF7F8F6);
-  static const surfaceMid = Color(0xFFF1F3EF);
-  static const surfaceHigh = Color(0xFFE8EBE6);
-  static const surfaceHighest = Color(0xFFDDE1DA);
-  static const onSurface = Color(0xFF151A14);
-  static const onSurfaceVariant = Color(0xFF5B6359);
-  static const secondary = Color(0xFF6E766C);
+  static const surfaceLow = Color(0xFFF6F6F9);
+  static const surfaceMid = Color(0xFFF0F0F4);
+  static const surfaceHigh = Color(0xFFE6E7EC);
+  static const surfaceHighest = Color(0xFFD9DAE1);
+  static const onSurface = Color(0xFF15171C);
+  static const onSurfaceVariant = Color(0xFF5A5E68);
+  static const secondary = Color(0xFF6A6E79);
 
-  /// Hints and grey meta text: 4.5:1 on white.
-  static const outline = Color(0xFF70796E);
-  static const outlineVariant = Color(0xFFE3E7E1);
-  static const inverseSurface = Color(0xFF1B2119);
+  /// Hints and grey meta text: 5.2:1 on white, 4.7:1 on the page.
+  static const outline = Color(0xFF696D7A);
+  static const outlineVariant = Color(0xFFE8E8EE);
 
-  /// The accent: filled buttons, the selected tab, switches, the logo.
-  /// White text on it is 4.6:1, so labels of any size pass.
-  static const accent = Color(0xFF358625);
+  /// Dark chips and dark buttons.
+  static const inverseSurface = Color(0xFF17181D);
 
-  /// Green for text and small icons on white (5.4:1).
-  static const accentInk = Color(0xFF2A7A24);
-  static const accentSoft = Color(0xFFEAF5E3);
+  /// The page wash behind every main tab, top to bottom.
+  static const pageTop = Color(0xFFECE8FB);
+  static const pageBottom = Color(0xFFF6F6FA);
+
+  /// Rescue Red, the emphasis: filled buttons, the chosen tab and switch,
+  /// links, the logo. White text on it is 5.1:1, so labels of any size pass.
+  static const accent = Color(0xFFC9382F);
+
+  /// Red for text and small icons on white (6.5:1).
+  static const accentInk = Color(0xFFB3261E);
+  static const accentSoft = Color(0xFFFDECEA);
 
   /// "Claimed / on the way".
   static const blue = Color(0xFF1D56C4);
 
-  static const night = Color(0xFF0E140D);
-  static const nightCard = Color(0xFF182016);
-  static const nightLine = Color(0xFF2B3628);
+  static const night = Color(0xFF101114);
+  static const nightCard = Color(0xFF1C1D22);
+  static const nightLine = Color(0xFF2E3037);
 
   // Status colours only.
   static const red = Color(0xFFDC2626);
@@ -54,12 +61,15 @@ class K {
   static const r16 = BorderRadius.all(Radius.circular(18));
   static const rCard = BorderRadius.all(Radius.circular(24));
 
+  /// White panels that group a block on the page.
+  static const rPanel = BorderRadius.all(Radius.circular(28));
+
   /// Outlined settings rows.
   static const rRow = BorderRadius.all(Radius.circular(18));
 
-  /// Number tiles (dark text on both passes 12:1).
-  static const pastelAmber = Color(0xFFFBE9A6);
-  static const pastelGreen = Color(0xFFD9EFCB);
+  /// Number tiles, as in the template (dark text on both passes 11:1).
+  static const pastelAmber = Color(0xFFF7DE8A);
+  static const pastelLilac = Color(0xFFDCD3FB);
   static const shadow = [
     BoxShadow(color: Color(0x0F151A14), blurRadius: 28, offset: Offset(0, 10)),
     BoxShadow(color: Color(0x08151A14), blurRadius: 4, offset: Offset(0, 1)),
@@ -147,7 +157,7 @@ ThemeData buildTheme() {
     outline: K.outline,
     outlineVariant: K.outlineVariant,
     inverseSurface: K.inverseSurface,
-    onInverseSurface: Color(0xFFEFF5EC),
+    onInverseSurface: Color(0xFFF2F2F5),
     surfaceTint: Colors.transparent,
   );
   final base = ThemeData(useMaterial3: true, fontFamily: K.font, colorScheme: scheme);
@@ -201,10 +211,11 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         // The sample's soft "transparent" secondary button: a faint tint, no edge.
+        // The template's white secondary button with a hairline.
         minimumSize: const Size(0, 52),
-        backgroundColor: const Color(0x0F151A14),
+        backgroundColor: Colors.white,
         foregroundColor: K.onSurface,
-        side: BorderSide.none,
+        side: const BorderSide(color: K.outlineVariant),
         textStyle: const TextStyle(fontFamily: K.font, fontSize: 15, fontWeight: FontWeight.w600),
         shape: const StadiumBorder(),
       ),
@@ -266,8 +277,8 @@ ThemeData buildTheme() {
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: K.inverseSurface,
-      // Light green on the dark toast: 9.8:1.
-      actionTextColor: Color(0xFF9BD88A),
+      // Light red on the dark toast: 9.6:1.
+      actionTextColor: Color(0xFFFFB4AB),
       contentTextStyle: TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w500, color: Colors.white),
       shape: StadiumBorder(),
     ),

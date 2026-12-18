@@ -188,7 +188,7 @@ class _PledgePageState extends State<PledgePage> {
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
                   child: Row(
                     children: [
-                      TintIcon(item.icon, color: shortItems.contains(item) ? K.red : K.accent, size: 40),
+                      TintIcon(item.icon, color: shortItems.contains(item) ? K.red : K.green, size: 40),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

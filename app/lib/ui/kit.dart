@@ -11,13 +11,38 @@ import 'theme.dart';
 /// Low power: Help shows the list only, with no map to draw or download.
 final lowPower = ValueNotifier<bool>(false);
 
-/// The plain white page behind every main tab.
+/// The template's soft lavender wash behind every main tab. Flat in low power.
 class SkyBackground extends StatelessWidget {
   final Widget child;
   const SkyBackground({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) => ColoredBox(color: K.surface, child: child);
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: lowPower,
+    builder: (context, low, child) => DecoratedBox(
+      decoration: low
+          ? const BoxDecoration(color: K.pageBottom)
+          : const BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment(0, 0.4), colors: [K.pageTop, K.pageBottom]),
+            ),
+      child: child,
+    ),
+    child: child,
+  );
+}
+
+/// A white panel that groups a block on the page, as in the template.
+class KPanel extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  const KPanel({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: padding,
+    decoration: const BoxDecoration(color: Colors.white, borderRadius: K.rPanel),
+    child: child,
+  );
 }
 
 /// White card: radius 24 and a hairline edge, no shadow (one or the other,
@@ -208,7 +233,10 @@ class CoverRing extends StatelessWidget {
   final double size;
   final Color color;
   final String? label;
-  const CoverRing({super.key, required this.share, required this.size, required this.color, this.label});
+
+  /// A small icon above the percent, for the big ring.
+  final IconData? icon;
+  const CoverRing({super.key, required this.share, required this.size, required this.color, this.label, this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +257,13 @@ class CoverRing extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(pct, style: (big ? tt.headlineMedium : tt.titleSmall)?.copyWith(fontWeight: FontWeight.w700)),
+                    if (icon != null) ...[Icon(icon, size: 26, color: K.onSurfaceVariant), const SizedBox(height: 6)],
+                    Text(
+                      pct,
+                      style: big
+                          ? tt.displaySmall?.copyWith(fontSize: 44, fontWeight: FontWeight.w500, letterSpacing: -1.6)
+                          : tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                     if (label != null) Text(label!, style: tt.labelSmall?.copyWith(color: K.onSurfaceVariant)),
                   ],
                 ),
@@ -276,10 +310,7 @@ class OutlineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white,
-    shape: const RoundedRectangleBorder(
-      borderRadius: K.rRow,
-      side: BorderSide(color: K.outlineVariant),
-    ),
+    shape: const RoundedRectangleBorder(borderRadius: K.rRow),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
@@ -354,8 +385,9 @@ class PastelTile extends StatelessWidget {
   final String value;
   final String label;
   final Color color;
+  final IconData? icon;
   final VoidCallback? onTap;
-  const PastelTile({super.key, required this.value, required this.label, required this.color, this.onTap});
+  const PastelTile({super.key, required this.value, required this.label, required this.color, this.icon, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -376,12 +408,24 @@ class PastelTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (icon != null) ...[
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: const BoxDecoration(color: Color(0x80FFFFFF), shape: BoxShape.circle),
+                      child: Icon(icon, size: 18, color: K.onSurface),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(value, style: tt.headlineMedium?.copyWith(color: K.onSurface)),
+                    child: Text(
+                      value,
+                      style: tt.displaySmall?.copyWith(fontSize: 40, fontWeight: FontWeight.w400, letterSpacing: -1.6, color: K.onSurface),
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     label,
                     maxLines: 2,
@@ -398,7 +442,7 @@ class PastelTile extends StatelessWidget {
   }
 }
 
-/// Equal tabs in a white pill; the chosen one is filled green. Each tab shows
+/// Equal tabs in a white pill; the chosen one is filled Rescue Red. Each tab shows
 /// its count in brackets.
 class ViewSwitch<T> extends StatelessWidget {
   final List<(T, String, int)> items;
@@ -504,7 +548,7 @@ class TintIcon extends StatelessWidget {
   final IconData icon;
   final Color color;
   final double size;
-  const TintIcon(this.icon, {super.key, this.color = K.accent, this.size = 44});
+  const TintIcon(this.icon, {super.key, this.color = K.inverseSurface, this.size = 44});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -653,7 +697,7 @@ class EmptyNote extends StatelessWidget {
   );
 }
 
-/// The Sanad mark: a green circle.
+/// The Sanad mark: a Rescue Red circle.
 class SanadMark extends StatelessWidget {
   final double size;
   const SanadMark({super.key, this.size = 32});
@@ -795,8 +839,8 @@ class EventChip extends StatelessWidget {
                   Container(
                     width: 38,
                     height: 38,
-                    decoration: const BoxDecoration(color: K.accent, shape: BoxShape.circle),
-                    child: Icon(e?.type.icon ?? Icons.add_rounded, size: 20, color: Colors.white),
+                    decoration: const BoxDecoration(color: K.accentSoft, shape: BoxShape.circle),
+                    child: Icon(e?.type.icon ?? Icons.add_rounded, size: 20, color: K.accentInk),
                   ),
                   const SizedBox(width: 10),
                   Flexible(

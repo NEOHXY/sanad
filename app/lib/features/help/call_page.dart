@@ -540,7 +540,7 @@ class _CallPageState extends State<CallPage> {
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
         child: Row(
           children: [
-            TintIcon(Icons.location_on_rounded, color: _place == null ? K.amber : K.accent, size: 40),
+            TintIcon(Icons.location_on_rounded, color: _place == null ? K.amber : K.green, size: 40),
             const SizedBox(width: 12),
             Expanded(child: Text(_place == null ? t('Pin their place') : t('Pinned on map'), style: tt.bodyLarge)),
             Text(_place == null ? t('Pick') : t('Change'), style: tt.labelLarge?.copyWith(color: K.accentInk)),

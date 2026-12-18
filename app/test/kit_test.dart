@@ -81,7 +81,7 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               StatChip(icon: Icons.history_rounded, value: '12345', label: 'Changes logged here'),
-              PastelTile(value: '2307', label: 'helpers free right now', color: K.pastelGreen),
+              PastelTile(value: '2307', label: 'helpers free right now', color: K.pastelLilac),
             ],
           ),
         ),

@@ -273,3 +273,20 @@ These are the builder's call:
 - icon choices;
 - animation timing (use `K.fast` and `K.medium`);
 - the sheet's start height, within the 300 dp rule.
+
+
+## Template pass, Rescue Red (2026-12-18, later the same day)
+
+The user found the first pass too plain and asked to move the content into the two template shots (Nixtio's "Local Social Network App" and Outcrowd's "Social Activity Mobile App") with ResQCall's Rescue Red for emphasis. This overrides the colours above.
+
+- **Emphasis:** Rescue Red `#C9382F` (white text 5.1:1), text red `#B3261E` (6.5:1 on white), soft red `#FDECEA`. It marks each screen's main button, the chosen tab and view switch, links and the logo.
+- **Green stays for "good":** free helpers, verified updates, done, a set place, a saved key.
+- **Page:** a soft lavender wash (`#ECE8FB` to `#F6F6FA`) behind the tabs, flat in low power. Greys are neutral, not green-tinted. White panels (radius 28) group blocks.
+- **Top of each tab:** the crisis in a white pill on the start side and a round wifi button on the end, as in the template's location pill and bell. The logo row is gone from the tabs; Welcome keeps it.
+- **Tiles:** yellow `#F7DE8A` and lilac `#DCD3FB`, an icon in a white circle on top and a big light number (40, weight 400).
+- **List buttons:** "I'll go" is dark (`#17181D`), so a long list doesn't turn red.
+- **Supplies:** the view switch sits under the heading; a 210 dp ring with an icon over the percent; then "By centre", a bar per centre with its percent, as in the template's list under the ring.
+- **Updates:** each card is tinted by its kind (road, evacuate, shelter, water, aid, warning, notice), as in the template's inbox rows; an unverified one stays white with a red edge.
+- **Me:** the profile and its three counts sit in one white panel; settings rows are white with no edge.
+- **SOS page:** neutral dark greys. ResQCall's own screens (call choices, calling rings) are features for later.
+- **App icon:** the same white mark, now on Rescue Red (the adaptive background colour and the round PNGs for older phones).

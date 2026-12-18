@@ -23,6 +23,18 @@ String expiryText(Bulletin b, DateTime now) {
   return t('expires in {n} d', {'n': h ~/ 24});
 }
 
+/// A soft tint for each kind of bulletin, as in the template's inbox rows.
+/// Dark text passes 4.5:1 on each.
+Color bulletinTint(BulletinCategory c) => switch (c) {
+  BulletinCategory.roadClosed => const Color(0xFFF8E7DC),
+  BulletinCategory.evacuate => const Color(0xFFFBE3E1),
+  BulletinCategory.shelterOpen => const Color(0xFFE5F1DF),
+  BulletinCategory.waterLevel => const Color(0xFFE0ECF8),
+  BulletinCategory.aid => const Color(0xFFFBF0C9),
+  BulletinCategory.warning => const Color(0xFFFCEBD2),
+  BulletinCategory.other => const Color(0xFFECE8FB),
+};
+
 void openScan(BuildContext context) => Navigator.push(context, MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const ScanPage()));
 
 /// The Updates tab: signed bulletins for the current crisis, shared and
@@ -112,9 +124,11 @@ class _BulletinCardState extends State<BulletinCard> {
     final expired = b.isExpired(now);
     final bad = trust != null && !trust.ok;
     final text = Theme.of(context).textTheme;
-    final color = bad ? K.red : (expired ? K.outline : K.accent);
+    final color = bad ? K.red : (expired ? K.outline : K.green);
 
+    // A bad one stays white with a red edge, so it never looks like the rest.
     final card = KCard(
+      color: bad ? null : bulletinTint(b.category),
       borderColor: bad ? K.red.withValues(alpha: 0.45) : null,
       onTap: () => setState(() => _open = !_open),
       child: Column(
@@ -125,7 +139,12 @@ class _BulletinCardState extends State<BulletinCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TintIcon(b.category.icon, color: color, size: 40),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: Icon(b.category.icon, size: 22, color: ink(color)),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -140,7 +159,7 @@ class _BulletinCardState extends State<BulletinCard> {
                       style: text.bodyMedium?.copyWith(color: K.onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
-                    MetaLine([if (b.area.isNotEmpty) b.area, agoText(b.createdAt, now), expiryText(b, now)]),
+                    MetaLine([if (b.area.isNotEmpty) b.area, agoText(b.createdAt, now), expiryText(b, now)], color: K.onSurfaceVariant),
                   ],
                 ),
               ),

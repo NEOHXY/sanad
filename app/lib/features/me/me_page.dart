@@ -24,57 +24,65 @@ class MePage extends StatelessWidget {
         // Clear of the status bar on top and the floating nav bar below.
         padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, 120),
         children: [
-          // The profile: a big initial, the name and phone. Tap to edit.
-          Semantics(
-            button: true,
-            label: t('Edit profile'),
-            child: InkWell(
-              borderRadius: K.rCard,
-              onTap: () => _editProfile(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
+          // The profile panel, as in the template: a big initial, the name and
+          // phone (tap to edit), then the three counts.
+          KPanel(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
+            child: Column(
+              children: [
+                Semantics(
+                  button: true,
+                  label: t('Edit profile'),
+                  child: InkWell(
+                    borderRadius: K.rCard,
+                    onTap: () => _editProfile(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 44,
+                            backgroundColor: K.accentSoft,
+                            child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: tt.headlineMedium?.copyWith(color: K.accentInk)),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text(me.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(Icons.edit_rounded, size: 18, color: K.onSurfaceVariant),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(me.phone ?? t('No phone'), style: tt.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CircleAvatar(
-                      radius: 44,
-                      backgroundColor: K.accentSoft,
-                      child: Text(me.name.isEmpty ? '?' : me.name[0].toUpperCase(), style: tt.headlineMedium?.copyWith(color: K.accentInk)),
+                    Expanded(
+                      child: StatChip(icon: Icons.campaign_rounded, value: '${counts.posted}', label: t('Posted')),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(me.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge),
-                        ),
-                        const SizedBox(width: 6),
-                        const Icon(Icons.edit_rounded, size: 18, color: K.onSurfaceVariant),
-                      ],
+                    Expanded(
+                      child: StatChip(icon: Icons.volunteer_activism_rounded, value: '${counts.helped}', label: t('Helped')),
                     ),
-                    const SizedBox(height: 2),
-                    Text(me.phone ?? t('No phone'), style: tt.bodySmall),
+                    Expanded(
+                      child: FutureBuilder<int>(
+                        future: store.changeCount(),
+                        builder: (context, snap) => StatChip(icon: Icons.history_rounded, value: '${snap.data ?? 0}', label: t('Changes')),
+                      ),
+                    ),
                   ],
                 ),
-              ),
+              ],
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: StatChip(icon: Icons.campaign_rounded, value: '${counts.posted}', label: t('Posted')),
-              ),
-              Expanded(
-                child: StatChip(icon: Icons.volunteer_activism_rounded, value: '${counts.helped}', label: t('Helped')),
-              ),
-              Expanded(
-                child: FutureBuilder<int>(
-                  future: store.changeCount(),
-                  builder: (context, snap) => StatChip(icon: Icons.history_rounded, value: '${snap.data ?? 0}', label: t('Changes')),
-                ),
-              ),
-            ],
           ),
           const SizedBox(height: 20),
           FilledButton(

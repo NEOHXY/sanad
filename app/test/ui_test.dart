@@ -50,7 +50,7 @@ void main() {
     expect(buildTheme().chipTheme.selectedColor, K.inverseSurface);
     expect(contrast(Colors.white, K.inverseSurface), greaterThanOrEqualTo(4.5));
     expect(contrast(K.onSurface, K.pastelAmber), greaterThanOrEqualTo(4.5));
-    expect(contrast(K.onSurface, K.pastelGreen), greaterThanOrEqualTo(4.5));
+    expect(contrast(K.onSurface, K.pastelLilac), greaterThanOrEqualTo(4.5));
     expect(K.rCard, const BorderRadius.all(Radius.circular(24)));
   });
 }

@@ -181,9 +181,10 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 ### 3.4 Supply Ledger
 
 **The Supplies tab** has three views and two buttons: **Pledge** and **Receive**.
-- The three views switch with a green tab bar.
+- The three views switch with a tab bar under the heading.
 - **Short ("What's short?"):**
   - **Cover ring:** how much of everything needed is there or on the way, for example "76% covered", with "{n} items short at {n} centres". It rounds down, so a centre that is still short never shows 100%. Hidden when nothing is needed.
+  - **By centre:** one bar per centre with its percent, lowest first, coloured by level. Tap one to open the centre.
   - **Suggested moves:** spare stock at one centre, sent to a centre that is short. Nearest giver first, and each move has a **Send** button.
   - **Short now:** each item a centre is short of.
 - **Centres:** every relief centre, nearest first, each with its own cover ring and marked "All good" or "{n} short", plus **Add a centre**.

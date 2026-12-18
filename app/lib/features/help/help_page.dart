@@ -276,14 +276,21 @@ class _HelpPageState extends State<HelpPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: PastelTile(value: '$openCount', label: t('open requests'), color: K.pastelAmber, onTap: () => setState(() => _filter = _Filter.all)),
+              child: PastelTile(
+                value: '$openCount',
+                label: t('open requests'),
+                color: K.pastelAmber,
+                icon: Icons.front_hand_rounded,
+                onTap: () => setState(() => _filter = _Filter.all),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: PastelTile(
                 value: '${freeHelpers(store.activeOffers, store.busyCounts)}',
                 label: t('helpers free'),
-                color: K.pastelGreen,
+                color: K.pastelLilac,
+                icon: Icons.volunteer_activism_rounded,
                 onTap: () => setState(() => _filter = _Filter.helpers),
               ),
             ),
@@ -544,7 +551,7 @@ class _BoardMap extends StatelessWidget {
                       const SizedBox(height: 4),
                       SizedBox.square(
                         dimension: 30,
-                        child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person_rounded : o.capabilities.first.icon),
+                        child: Pin(color: K.green, outlined: true, icon: o.capabilities.isEmpty ? Icons.person_rounded : o.capabilities.first.icon),
                       ),
                     ],
                   ),
@@ -554,7 +561,7 @@ class _BoardMap extends StatelessWidget {
                   point: LatLng(o.lat, o.lng),
                   width: 28,
                   height: 28,
-                  child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person_rounded : o.capabilities.first.icon),
+                  child: Pin(color: K.green, outlined: true, icon: o.capabilities.isEmpty ? Icons.person_rounded : o.capabilities.first.icon),
                 ),
             // Most urgent drawn last, so it sits on top.
             for (final n in needs.reversed) needMarker(n),

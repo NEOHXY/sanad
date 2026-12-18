@@ -43,6 +43,12 @@ class _SuppliesPageState extends State<SuppliesPage> {
       ]);
     } else {
       body.addAll([
+        ViewSwitch<_View>(
+          items: [(_View.short, t('Short'), shortages.length), (_View.centres, t('Centres'), ledger.centres.length), (_View.pledges, t('Pledges'), open)],
+          value: _view,
+          onChanged: (v) => setState(() => _view = v),
+        ),
+        const SizedBox(height: 14),
         Row(
           children: [
             Expanded(
@@ -55,12 +61,6 @@ class _SuppliesPageState extends State<SuppliesPage> {
               child: OutlinedButton.icon(onPressed: () => showReceive(context), icon: const Icon(Icons.qr_code_scanner_rounded), label: Text(t('Receive'))),
             ),
           ],
-        ),
-        const SizedBox(height: 22),
-        ViewSwitch<_View>(
-          items: [(_View.short, t('Short'), shortages.length), (_View.centres, t('Centres'), ledger.centres.length), (_View.pledges, t('Pledges'), open)],
-          value: _view,
-          onChanged: (v) => setState(() => _view = v),
         ),
         ...switch (_view) {
           _View.short => _short(context, ledger, shortages),
@@ -81,10 +81,13 @@ class _SuppliesPageState extends State<SuppliesPage> {
             padding: const EdgeInsets.only(top: 18),
             child: _CoverSummary(share: share, items: shortages.length, centres: ledger.centres.where((c) => ledger.shortCount(c) > 0).length),
           );
-    if (shortages.isEmpty) return [?summary, EmptyNote(icon: Icons.check_circle_outline_rounded, title: t('Nothing short'))];
+    final bars = _CentreBars.of(ledger);
+    final byCentre = bars.isEmpty ? null : KSection(t('By centre'), children: [_CentreBars(rows: bars)]);
+    if (shortages.isEmpty) return [?summary, ?byCentre, EmptyNote(icon: Icons.check_circle_outline_rounded, title: t('Nothing short'))];
     final moves = ledger.transfers();
     return [
       ?summary,
+      ?byCentre,
       if (moves.isNotEmpty)
         KSection(
           t('Suggested moves'),
@@ -123,8 +126,8 @@ class _SuppliesPageState extends State<SuppliesPage> {
   }
 }
 
-/// The big ring: how much of everything needed is there or on the way, with
-/// how many items and centres are still short beside it.
+/// The big ring, as in the template: how much of everything needed is there
+/// or on the way, with how many items and centres are still short under it.
 class _CoverSummary extends StatelessWidget {
   final double share;
   final int items;
@@ -134,23 +137,77 @@ class _CoverSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return KCard(
-      child: Row(
+    return KPanel(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+      child: Column(
         children: [
-          CoverRing(share: share, size: 120, color: levelColor(coverLevel(share)), label: t('covered')),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(items == 1 ? t('1 item short') : t('{n} items short', {'n': items}), style: tt.titleMedium),
-                if (centres > 0) ...[
-                  const SizedBox(height: 4),
-                  Text(centres == 1 ? t('at 1 centre') : t('at {n} centres', {'n': centres}), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
-                ],
-              ],
+          CoverRing(share: share, size: 210, color: levelColor(coverLevel(share)), label: t('covered'), icon: Icons.inventory_2_outlined),
+          const SizedBox(height: 18),
+          if (items > 0)
+            Text(
+              [
+                items == 1 ? t('1 item short') : t('{n} items short', {'n': items}),
+                if (centres > 0) centres == 1 ? t('at 1 centre') : t('at {n} centres', {'n': centres}),
+              ].join(' '),
+              textAlign: TextAlign.center,
+              style: tt.titleMedium,
             ),
-          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One bar per centre, lowest cover first: the name, its percent, and a bar
+/// in its level colour, as in the template's list under the ring.
+class _CentreBars extends StatelessWidget {
+  final List<(Centre, double)> rows;
+  const _CentreBars({required this.rows});
+
+  static List<(Centre, double)> of(Ledger ledger) => [
+    for (final c in ledger.centres)
+      if (ledger.coverOf(c) case final share?) (c, share),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return KPanel(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        children: [
+          for (final (c, share) in rows)
+            InkWell(
+              onTap: () => openCentre(context, c.id),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(c.name, style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                        ),
+                        const SizedBox(width: 12),
+                        Text('${coverPercent(share)}%', style: tt.labelLarge?.copyWith(color: K.onSurfaceVariant)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: LinearProgressIndicator(
+                        value: share.clamp(0.0, 1.0),
+                        minHeight: 10,
+                        color: levelColor(coverLevel(share)),
+                        backgroundColor: K.surfaceMid,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

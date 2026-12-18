@@ -106,7 +106,7 @@ class NeedCard extends StatelessWidget {
   }
 }
 
-/// Green "I'll go" pill: claims the need in one tap.
+/// Dark "I'll go" pill: claims the need in one tap.
 class _GoPill extends StatelessWidget {
   final Need need;
   const _GoPill({required this.need});
@@ -125,11 +125,11 @@ class _GoPill extends StatelessWidget {
         // 48 dp, Android's smallest touch size.
         height: 48,
         child: FilledButton(
-          // Light green: one card among many. Solid green is kept for each
-          // screen's main action, so the list doesn't turn green.
+          // Dark, as in the template: one card among many. Rescue Red is kept
+          // for each screen's main action, so the list doesn't turn red.
           style: FilledButton.styleFrom(
-            backgroundColor: K.accentSoft,
-            foregroundColor: K.accentInk,
+            backgroundColor: K.inverseSurface,
+            foregroundColor: Colors.white,
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: 18),
           ),
@@ -162,7 +162,7 @@ class OfferCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TintIcon(offer.capabilities.isEmpty ? Icons.person_rounded : offer.capabilities.first.icon, color: K.accent, size: 48),
+          TintIcon(offer.capabilities.isEmpty ? Icons.person_rounded : offer.capabilities.first.icon, color: K.green, size: 48),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

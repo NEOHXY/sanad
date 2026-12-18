@@ -66,7 +66,7 @@ class CentrePage extends StatelessWidget {
                       point: LatLng(c.lat, c.lng),
                       width: 40,
                       height: 40,
-                      child: Pin(color: K.accent, icon: c.kind.icon, ring: true),
+                      child: Pin(color: K.inverseSurface, icon: c.kind.icon, ring: true),
                     ),
                   ],
                 ),
