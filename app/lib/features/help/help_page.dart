@@ -97,7 +97,7 @@ class _HelpPageState extends State<HelpPage> {
           showNeeds: _filter != _Filter.helpers,
           showHelpers: _filter == _Filter.all || _filter == _Filter.helpers,
           shows: (n) => _shows(n, now),
-          padding: EdgeInsets.fromLTRB(40, top + 150, 76, height * _sheetStart + 16),
+          padding: EdgeInsetsDirectional.fromSTEB(40, top + 150, 76, height * _sheetStart + 16).resolve(Directionality.of(context)),
         ),
         // The crisis chip, connection and filter chips float on the map.
         SafeArea(
@@ -146,7 +146,12 @@ class _HelpPageState extends State<HelpPage> {
                         onTap: () {
                           final pts = [for (final n in store.sortedNeeds.where((n) => n.status.isActive)) LatLng(n.lat, n.lng)];
                           if (pts.length > 1) {
-                            _map.fitCamera(CameraFit.coordinates(coordinates: pts, padding: EdgeInsets.fromLTRB(40, top + 150, 76, height * _sheetStart + 16)));
+                            _map.fitCamera(
+                              CameraFit.coordinates(
+                                coordinates: pts,
+                                padding: EdgeInsetsDirectional.fromSTEB(40, top + 150, 76, height * _sheetStart + 16).resolve(Directionality.of(context)),
+                              ),
+                            );
                           }
                         },
                       ),
@@ -326,7 +331,7 @@ class _HelperHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(t('You are helping'), style: tt.titleMedium),
-                Text(o.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                Text(listText(o.capabilities.map((c) => t(c.label))), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
                 const SizedBox(height: 4),
                 MetaLine([
                   t('until {time}', {'time': TimeOfDay.fromDateTime(o.availableUntil).format(context)}),

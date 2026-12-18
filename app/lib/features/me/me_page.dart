@@ -22,7 +22,7 @@ class MePage extends StatelessWidget {
         // Clear of the status bar on top and the floating nav bar below.
         padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 16, 120),
         children: [
-          const Headline('Me'),
+          Headline(t('Me')),
           KCard(
             onTap: () => _editProfile(context),
             child: Row(
@@ -41,7 +41,7 @@ class MePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(me.name, style: tt.titleMedium),
-                      Text(me.phone ?? 'No phone', style: tt.bodySmall),
+                      Text(me.phone ?? t('No phone'), style: tt.bodySmall),
                     ],
                   ),
                 ),
@@ -59,14 +59,14 @@ class MePage extends StatelessWidget {
             child: ButtonLabel(Icons.health_and_safety_rounded, t("I'm safe")),
           ),
           if (offer != null) ...[
-            const SectionTitle('My offer'),
+            SectionTitle(t('My offer')),
             KCard(
               child: Row(
                 children: [
                   const Icon(Icons.handshake_outlined, color: K.accent),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(offer.capabilities.map((c) => c.label).join(', '), style: tt.bodyLarge)),
-                  TextButton(onPressed: () => store.stopOffer(offer), child: const Text('Stop')),
+                  Expanded(child: Text(listText(offer.capabilities.map((c) => t(c.label))), style: tt.bodyLarge)),
+                  TextButton(onPressed: () => store.stopOffer(offer), child: Text(t('Stop'))),
                 ],
               ),
             ),
@@ -90,12 +90,12 @@ class MePage extends StatelessWidget {
           ),
           const SectionTitle('AI'),
           const AiCard(),
-          const SectionTitle('Demo'),
+          SectionTitle(t('Demo')),
           KCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('A made-up flood and fire in Melaka, with needs, volunteers and relief centres.', style: tt.bodyMedium),
+                Text(t('A made-up flood and fire in Melaka, with needs, volunteers and relief centres.'), style: tt.bodyMedium),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -105,11 +105,11 @@ class MePage extends StatelessWidget {
                             ? null
                             : () async {
                                 await store.loadDemo();
-                                if (context.mounted) toast(context, 'Demo crisis loaded');
+                                if (context.mounted) toast(context, t('Demo crisis loaded'));
                               },
                         child: store.demoLoading
                             ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4))
-                            : Text(store.hasDemo ? 'Reload' : 'Load demo'),
+                            : Text(store.hasDemo ? t('Reload') : t('Load demo')),
                       ),
                     ),
                     if (store.hasDemo) ...[
@@ -118,9 +118,9 @@ class MePage extends StatelessWidget {
                         child: OutlinedButton(
                           onPressed: () async {
                             await store.removeDemo();
-                            if (context.mounted) toast(context, 'Demo removed');
+                            if (context.mounted) toast(context, t('Demo removed'));
                           },
-                          child: const Text('Remove'),
+                          child: Text(t('Remove')),
                         ),
                       ),
                     ],
@@ -132,7 +132,8 @@ class MePage extends StatelessWidget {
           const SizedBox(height: 24),
           FutureBuilder<int>(
             future: store.changeCount(),
-            builder: (context, snap) => Text('Sanad 1.0 · works offline · ${snap.data ?? 0} changes logged', style: tt.bodySmall, textAlign: TextAlign.center),
+            builder: (context, snap) =>
+                Text(t('Sanad 1.0 · works offline · {n} changes logged', {'n': snap.data ?? 0}), style: tt.bodySmall, textAlign: TextAlign.center),
           ),
         ],
       ),
@@ -146,26 +147,26 @@ class MePage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Edit profile'),
+        title: Text(t('Edit profile')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: t('Name')),
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: phone,
-              decoration: const InputDecoration(labelText: 'Phone (optional)'),
+              decoration: InputDecoration(labelText: t('Phone (optional)')),
               keyboardType: TextInputType.phone,
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t('Save'))),
         ],
       ),
     );

@@ -238,7 +238,7 @@ class NeedDetail extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(m.offer.name, style: tt.titleMedium),
-                        Text((m.fits.isEmpty ? m.offer.capabilities : m.fits).map((c) => t(c.label)).join(', '), style: tt.bodySmall),
+                        Text(listText((m.fits.isEmpty ? m.offer.capabilities : m.fits).map((c) => t(c.label))), style: tt.bodySmall),
                       ],
                     ),
                   ),

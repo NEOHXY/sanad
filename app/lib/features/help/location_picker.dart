@@ -48,8 +48,8 @@ class _LocationPickerState extends State<LocationPicker> {
             ),
           ),
         ),
-        Positioned(
-          right: 16,
+        PositionedDirectional(
+          end: 16,
           bottom: 104,
           child: FloatingActionButton.small(
             heroTag: 'gps',

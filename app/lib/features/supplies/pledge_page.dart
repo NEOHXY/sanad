@@ -185,7 +185,7 @@ class _PledgePageState extends State<PledgePage> {
             children: [
               for (final item in order)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
                   child: Row(
                     children: [
                       TintIcon(item.icon, color: shortItems.contains(item) ? K.red : K.accent, size: 40),

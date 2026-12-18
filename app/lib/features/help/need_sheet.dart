@@ -89,7 +89,7 @@ class _NeedCard extends StatelessWidget {
                     ),
                     if (n.flags.isNotEmpty) ...[
                       const SizedBox(height: 12),
-                      Text(n.flags.map((f) => t(f.label)).join(', '), style: tt.bodyLarge?.copyWith(color: K.onSurfaceVariant)),
+                      Text(listText(n.flags.map((f) => t(f.label))), style: tt.bodyLarge?.copyWith(color: K.onSurfaceVariant)),
                     ],
                     const SizedBox(height: 20),
                     SizedBox(
@@ -111,7 +111,7 @@ class _NeedCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 14, 16, 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(22, 14, 16, 14),
                 child: Row(
                   children: [
                     CircleAvatar(

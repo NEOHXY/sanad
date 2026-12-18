@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'ar.dart';
-import 'ms.dart';
+import 'words.dart';
 
 /// UI languages. English is the source; Malay and Arabic look strings up by
 /// their English text and fall back to English when a line is missing.
@@ -21,12 +20,20 @@ enum Lang {
 Lang lang = Lang.en;
 
 /// Translates [en] into the current language and fills `{name}` slots.
+/// In Arabic a filled-in name or place keeps its own direction, so "Hamid B."
+/// does not lose its full stop to the other side.
 String t(String en, [Map<String, Object?> args = const {}]) {
   var s = switch (lang) {
     Lang.en => en,
-    Lang.ms => ms[en] ?? en,
-    Lang.ar => ar[en] ?? en,
+    Lang.ms => _ms[en] ?? en,
+    Lang.ar => _ar[en] ?? en,
   };
-  args.forEach((k, v) => s = s.replaceAll('{$k}', '$v'));
+  args.forEach((k, v) => s = s.replaceAll('{$k}', v is String && lang.rtl ? '\u2068$v\u2069' : '$v'));
   return s;
 }
+
+/// "a, b, c" with the comma of the current language.
+String listText(Iterable<String> items) => items.join(lang == Lang.ar ? '، ' : ', ');
+
+final _ms = {for (final w in words) w.$1: w.$2};
+final _ar = {for (final w in words) w.$1: w.$3};

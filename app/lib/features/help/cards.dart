@@ -56,7 +56,7 @@ class NeedCard extends StatelessWidget {
                   needTitle(need),
                   style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: closed ? K.onSurfaceVariant : K.onSurface),
                 ),
-                if (need.flags.isNotEmpty) Text(need.flags.map((f) => t(f.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                if (need.flags.isNotEmpty) Text(listText(need.flags.map((f) => t(f.label))), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
                 if (need.note.isNotEmpty) Text(need.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall),
                 const SizedBox(height: 6),
                 MetaLine([distanceLabel(store.kmTo(need.lat, need.lng)), agoText(need.createdAt, now), withWho]),
@@ -128,7 +128,7 @@ class OfferCard extends StatelessWidget {
                   style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(offer.capabilities.map((c) => t(c.label)).join(', '), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
+                Text(listText(offer.capabilities.map((c) => t(c.label))), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),
                 const SizedBox(height: 6),
                 MetaLine([
                   distanceLabel(store.kmTo(offer.lat, offer.lng)),

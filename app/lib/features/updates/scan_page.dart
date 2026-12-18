@@ -100,7 +100,7 @@ class _ScanPageState extends State<ScanPage> {
   String _summary() => [
     if (_updates > 0) t('{n} new updates', {'n': _updates}),
     if (_updates > _verified) t('{n} unverified', {'n': _updates - _verified}),
-    if (_crises.isNotEmpty) t('New crisis: {name}', {'name': _crises.join(', ')}),
+    if (_crises.isNotEmpty) t('New crisis: {name}', {'name': listText(_crises)}),
   ].join(' · ');
 
   Future<void> _offerKey(AppStore s, SignKey key) async {
@@ -202,7 +202,7 @@ class _ScanPageState extends State<ScanPage> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 16, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 16, 0),
                   child: Row(
                     children: [
                       IconButton(
