@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'theme.dart';
 
-/// OpenStreetMap base map. Tiles need a connection; with no signal the map is
-/// blank but the markers still show. TODO: cache tiles for the demo area.
+/// OpenStreetMap base map in the Humanitarian (HOT) style, hosted by
+/// OpenStreetMap France. Their rules (openstreetmap.fr/usage): free for
+/// not-for-profit apps with moderate traffic, a User-Agent that names the
+/// app, and a visible credit linking to osm.org/copyright.
+/// (tile.openstreetmap.org did not answer from our network, 2026-12-17.)
+///
+/// Tiles seen online are kept 7 days, so the map still shows with no signal.
+/// shortcut: only areas already seen online show offline; to cover a whole
+/// area ahead, ship a tile package with the app.
 class BaseMap extends StatelessWidget {
   final LatLng center;
   final double zoom;
@@ -20,6 +28,9 @@ class BaseMap extends StatelessWidget {
   /// Room to keep clear around [fitTo], for chips and sheets over the map.
   final EdgeInsets fitPadding;
 
+  /// Lifts the map credit above a sheet that covers the bottom of the map.
+  final double creditGap;
+
   const BaseMap({
     super.key,
     required this.center,
@@ -30,6 +41,7 @@ class BaseMap extends StatelessWidget {
     this.onMove,
     this.fitTo,
     this.fitPadding = const EdgeInsets.fromLTRB(48, 48, 48, 220),
+    this.creditGap = 0,
   });
 
   @override
@@ -46,9 +58,24 @@ class BaseMap extends StatelessWidget {
       interactionOptions: InteractionOptions(flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none),
     ),
     children: [
-      TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'my.sanad.app'),
+      TileLayer(
+        urlTemplate: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+        subdomains: const ['a', 'b', 'c'],
+        tileProvider: NetworkTileProvider(
+          // OSM France turns away flutter_map's own agent; it asks for one naming the app.
+          headers: {'User-Agent': 'Sanad/1.0 (Android; my.sanad.app)'},
+          cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(overrideFreshAge: const Duration(days: 7)),
+        ),
+      ),
       ...layers,
-      SimpleAttributionLayer.singleLink(text: '© OpenStreetMap contributors'),
+      Padding(
+        padding: EdgeInsets.only(bottom: creditGap),
+        child: SimpleAttributionLayer.singleLink(
+          text: '© OpenStreetMap contributors · HOT style, OSM France',
+          textStyle: const TextStyle(fontSize: 11, decoration: TextDecoration.underline),
+          onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
+        ),
+      ),
     ],
   );
 }

@@ -397,6 +397,7 @@ class _BoardMap extends StatelessWidget {
       zoom: 14,
       fitTo: points,
       fitPadding: padding,
+      creditGap: padding.bottom,
       layers: [
         MarkerLayer(
           markers: [

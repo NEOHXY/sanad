@@ -54,6 +54,8 @@ class CentrePage extends StatelessWidget {
               center: LatLng(c.lat, c.lng),
               zoom: 15.5,
               interactive: false,
+              // The card below overlaps the map by 36.
+              creditGap: 36,
               layers: [
                 MarkerLayer(
                   markers: [

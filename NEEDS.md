@@ -76,7 +76,7 @@ Each line is a guess. If one is wrong, the plan changes.
 | 8. The Limits page, then the roadmap | Limits built 2026-12-17 (Me → Limits); roadmap slide not made |
 
 **Gaps outside the script:**
-- **Map offline:** in airplane mode the Help map is a blank grid with pins and no streets (see `ui/map.dart`). Since the Help tab is map-first, this shows in every offline shot. flutter_map 8 may cache tiles it has already shown (TODO verify). Found 2026-12-17: the map is blank even online, because `tile.openstreetmap.org` does not answer from this PC's network (it times out), while other OpenStreetMap tile servers do.
+- **Map offline:** fixed 2026-12-17. The old server, `tile.openstreetmap.org`, did not answer from this PC's network, so the map was blank even online. The map now uses the Humanitarian (HOT) style hosted by OpenStreetMap France, and keeps tiles it has shown for 7 days. Checked on the emulator: in airplane mode, after closing and reopening the app, the Help map still shows streets. Areas never opened online stay blank.
 - **Me tab:** language switch, low-power switch and Limits added 2026-12-17.
 - **Launcher icon:** still the Flutter default.
 - **Repo:** has no GitHub remote yet, so there's nowhere to put an APK release.
@@ -94,7 +94,7 @@ Each method was found with the ponytail skill's ladder (DietrichGebert/ponytail)
 | 1 | I'm Safe, one tap (step 7) | Reuse | SOS already finds the place and opens the SMS app with a filled message. Share that one helper; I'm Safe calls it with "I am safe." | Saved family contacts (the SMS app picks who), sending by itself, mesh broadcast, a "last check-in" time (we only know the SMS app opened, not that it sent) |
 | 2 | Limits (step 8) | Reuse | `showInfoSheet` in kit.dart, one tap from Me. The text comes from PLAN.md section 7, cut to what is built (no mesh). | A separate page |
 | 3 | Me settings | Reuse | `LanguageButton` from the welcome page, and `setLowPower` / `lowPower` already in the store and kit. Two rows on Me. | Turning low power on by itself at 20% battery |
-| 4 | Offline map | Installed package, no code | flutter_map 8.4 caches every tile it shows (built-in cache, 1 GB) and serves it offline while it is fresh by OpenStreetMap's HTTP headers. Open the demo area online before recording, then switch to airplane mode. | Downloading tiles ahead (OSM's tile policy forbids bulk downloads) |
+| 4 | Offline map | Installed package, one setting | flutter_map 8.4 caches every tile it shows. HOT tiles count as fresh for only about 14 hours, and a stale tile is dropped when offline, so the cache keeps tiles fresh for 7 days (`overrideFreshAge`). Open the demo area online before recording, then switch to airplane mode. | Downloading tiles ahead (no bulk downloads; ship a tile package if ever needed) |
 | 5 | Malay and Arabic, demo path | Reuse | Fill the `ms` and `ar` maps that `t()` already reads; `Lang.rtl` already exists. Collect the demo-path strings with a grep for `t('...')`. A native speaker checks them (TODO verify). | Other screens |
 | 6 | Launcher icon | Platform | An Android adaptive icon in XML: the app's own heart-hand mark as a vector, on the accent green. | `flutter_launcher_icons` (a new package for a few files); Android 7 and older keep the default icon |
 | 7 | README, release APK | Platform | `flutter build apk --release`. The Flutter template signs it with the debug key. Shortcut: fine for a hackathon download; a real keystore is needed before the Play Store. | A GitHub release until the repo has a remote (your call) |

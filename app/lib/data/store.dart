@@ -271,7 +271,7 @@ class AppStore extends ChangeNotifier {
   Future<void> _checkNet() async {
     bool on;
     try {
-      final r = await InternetAddress.lookup('tile.openstreetmap.org').timeout(const Duration(seconds: 4));
+      final r = await InternetAddress.lookup('a.tile.openstreetmap.fr').timeout(const Duration(seconds: 4));
       on = r.isNotEmpty && r.first.rawAddress.isNotEmpty;
     } catch (_) {
       on = false;

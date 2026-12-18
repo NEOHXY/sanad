@@ -52,6 +52,8 @@ class NeedDetail extends StatelessWidget {
               center: LatLng(plat, plng),
               zoom: 15.5,
               interactive: false,
+              // The card below overlaps the map by 36.
+              creditGap: 36,
               layers: [
                 if (!exact)
                   CircleLayer(
