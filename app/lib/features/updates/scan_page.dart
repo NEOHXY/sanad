@@ -177,8 +177,9 @@ class _ScanPageState extends State<ScanPage> {
             controller: _camera,
             onDetect: (capture) => _handle(capture.barcodes),
             errorBuilder: (context, error) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
+              // Narrower than the 260 frame below, so the words sit inside it.
+              child: SizedBox(
+                width: 212,
                 child: Text(
                   t('Camera not available. Use a photo instead.'),
                   textAlign: TextAlign.center,

@@ -81,6 +81,8 @@ Each line is a guess. If one is wrong, the plan changes.
 - **Me tab:** language switch, low-power switch and Limits added 2026-12-17.
 - **Malay and Arabic:** done 2026-12-18 for every screen, not only the demo path; Arabic runs right to left. Checked on the emulator: all four tabs in both languages, plus a need card and the trust sheet in Arabic. The demo's own posts (crisis name, need notes, bulletins, centre names) stay in English by choice. In Arabic, a Latin name ending in a full stop and shown on its own ("Hafiz Z.") shows the stop on the wrong side. Not checked by a native speaker (TODO verify).
 - **Launcher icon:** done 2026-12-18. The home screen, recent apps and the splash screen show the app's heart-hand mark on green.
+- **Needs and offers stay on one phone:** QR codes carry crises, updates, keys, centres and pledges, but not needs or helper offers. The README says so under Honest limits.
+- **README and release APK:** done 2026-12-18. The README is at the repo root. The release APK (71 MB, Android 7.0+, debug-signed, no key inside) installs on a cleared app and runs the demo on the emulator.
 - **Repo:** has no GitHub remote yet, so there's nowhere to put an APK release.
 - **SOS:** "SMS 999" opens the SMS app with no recipient. Whether 999 accepts SMS in Malaysia is unverified (TODO verify).
 
