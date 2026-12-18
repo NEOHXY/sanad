@@ -153,10 +153,10 @@ ThemeData buildTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: K.surface,
     textTheme: t.copyWith(
-      displaySmall: t.displaySmall?.copyWith(fontSize: 36, height: 42 / 36, fontWeight: FontWeight.w800, letterSpacing: -0.9),
-      headlineMedium: t.headlineMedium?.copyWith(fontSize: 30, height: 35 / 30, fontWeight: FontWeight.w800, letterSpacing: -0.7),
-      headlineSmall: t.headlineSmall?.copyWith(fontSize: 24, height: 29 / 24, fontWeight: FontWeight.w800, letterSpacing: -0.4),
-      titleLarge: t.titleLarge?.copyWith(fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w800, letterSpacing: -0.2),
+      displaySmall: t.displaySmall?.copyWith(fontSize: 36, height: 42 / 36, fontWeight: FontWeight.w700, letterSpacing: -0.9),
+      headlineMedium: t.headlineMedium?.copyWith(fontSize: 30, height: 35 / 30, fontWeight: FontWeight.w700, letterSpacing: -0.7),
+      headlineSmall: t.headlineSmall?.copyWith(fontSize: 24, height: 29 / 24, fontWeight: FontWeight.w700, letterSpacing: -0.4),
+      titleLarge: t.titleLarge?.copyWith(fontSize: 20, height: 25 / 20, fontWeight: FontWeight.w700, letterSpacing: -0.2),
       titleMedium: t.titleMedium?.copyWith(fontSize: 16.5, height: 22 / 16.5, fontWeight: FontWeight.w700),
       titleSmall: t.titleSmall?.copyWith(fontSize: 14.5, height: 20 / 14.5, fontWeight: FontWeight.w700),
       bodyLarge: t.bodyLarge?.copyWith(fontSize: 17, height: 25 / 17, fontWeight: FontWeight.w600),
@@ -174,7 +174,7 @@ ThemeData buildTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontFamily: K.font, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.2, color: K.onSurface),
+      titleTextStyle: TextStyle(fontFamily: K.font, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: K.onSurface),
     ),
     cardTheme: const CardThemeData(
       elevation: 0,
@@ -191,7 +191,7 @@ ThemeData buildTheme() {
         minimumSize: const Size(0, 58),
         padding: const EdgeInsets.symmetric(horizontal: 24),
         iconSize: 22,
-        textStyle: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w800),
+        textStyle: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w700),
         shape: const StadiumBorder(),
       ),
     ),
@@ -257,6 +257,8 @@ ThemeData buildTheme() {
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: K.inverseSurface,
+      // Light green on the dark toast: 9.8:1.
+      actionTextColor: Color(0xFF9BD88A),
       contentTextStyle: TextStyle(fontFamily: K.font, fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
       shape: StadiumBorder(),
     ),

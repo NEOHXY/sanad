@@ -177,7 +177,7 @@ class TrustLine extends StatelessWidget {
     final tr = trust;
     final (icon, color, label) = switch (tr) {
       null => (Icons.hourglass_bottom_rounded, K.outline, t('Checking')),
-      _ when tr.ok => (Icons.verified_rounded, K.green, '${t('Verified')} · ${tr.byAdmin ? t('Event admin') : tr.who}'),
+      _ when tr.ok => (Icons.verified_rounded, K.green, t('Verified by {name}', {'name': tr.byAdmin ? t('Event admin') : tr.who})),
       _ => (Icons.gpp_maybe_rounded, K.red, t('Unverified. Do not forward.')),
     };
     final bad = tr != null && !tr.ok;

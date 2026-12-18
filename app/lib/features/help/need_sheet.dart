@@ -99,9 +99,12 @@ class _NeedCard extends StatelessWidget {
                               onPressed: () async {
                                 final messenger = ScaffoldMessenger.of(context);
                                 final nav = Navigator.of(context);
-                                final ok = await StoreScope.read(context).moveNeed(n, NeedStatus.claimed);
+                                final store = StoreScope.read(context);
+                                final ok = await store.moveNeed(n, NeedStatus.claimed);
                                 nav.pop();
-                                toastOn(messenger, ok ? t('You took this. Go safely.') : t('Someone already took this.'));
+                                ok
+                                    ? toastUndo(messenger, t('You took this. Go safely.'), () => store.giveBack(n))
+                                    : toastOn(messenger, t('Someone already took this.'));
                               },
                               child: ButtonLabel(Icons.directions_run_rounded, t('I\'ll go')),
                             )

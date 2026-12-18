@@ -118,7 +118,7 @@ class _BigButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(fontFamily: K.font, fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
               ),
             ),
           ],

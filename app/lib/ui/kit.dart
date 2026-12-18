@@ -84,8 +84,9 @@ class GlassCircleButton extends StatelessWidget {
   );
 }
 
-/// White card: radius 28, a faint edge and a soft wide shadow. With a
-/// [color], a flat tinted card with no shadow.
+/// White card: radius 28 and a soft wide shadow, with no edge (one or the
+/// other, never both). With a [color], a flat tinted card with no shadow.
+/// [borderColor] marks one card out, such as an unverified bulletin.
 class KCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -97,7 +98,7 @@ class KCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plain = color == null;
-    final edge = borderColor ?? (plain ? const Color(0xFFEDF0EB) : null);
+    final edge = borderColor;
     return DecoratedBox(
       decoration: BoxDecoration(borderRadius: K.rCard, boxShadow: plain ? K.shadow : null),
       child: Material(
@@ -142,7 +143,7 @@ class KSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Flexible(
-                        child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                        child: Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                       ),
                       if (info != null) InfoButton(title: title, message: info!),
                     ],
@@ -172,7 +173,7 @@ class SectionTitle extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         ),
         ?trailing,
       ],
@@ -248,7 +249,7 @@ class BigNumber extends StatelessWidget {
       children: [
         TextSpan(
           text: value,
-          style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: color),
+          style: TextStyle(fontSize: size, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.8, color: color),
         ),
         if (unit != null)
           TextSpan(
@@ -345,7 +346,7 @@ class Pill extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w800, height: 16 / 12.5, color: filled ? Colors.white : ink(color)),
+            style: TextStyle(fontFamily: K.font, fontSize: 12.5, fontWeight: FontWeight.w700, height: 16 / 12.5, color: filled ? Colors.white : ink(color)),
           ),
         ),
       ],
@@ -539,7 +540,7 @@ class AppHeader extends StatelessWidget {
       children: [
         const SanadMark(size: 30),
         const SizedBox(width: 9),
-        Text('Sanad', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -0.4)),
+        Text('Sanad', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4)),
         const Spacer(),
         ...actions,
       ],
@@ -567,19 +568,14 @@ class ConnectionPill extends StatelessWidget {
       online == null ? t('Checking') : (on ? t('Online') : t('Offline')),
       if (toShare > 0) t('{n} to share', {'n': toShare}),
     ].join(' · ');
+    // The same wifi icon everywhere, with the word beside it (no status dot).
+    final wifi = online == false ? Icons.wifi_off_rounded : Icons.wifi_rounded;
     if (glass && compact && toShare == 0) {
       return Semantics(
         label: text,
         child: Glass(
           shadow: K.shadow,
-          child: SizedBox.square(
-            dimension: 50,
-            child: Icon(
-              online == false ? Icons.wifi_off_rounded : Icons.wifi_rounded,
-              size: 22,
-              color: online == false ? const Color(0xFFFDBA74) : Colors.white,
-            ),
-          ),
+          child: SizedBox.square(dimension: 50, child: Icon(wifi, size: 22, color: online == false ? const Color(0xFFFDBA74) : Colors.white)),
         ),
       );
     }
@@ -592,11 +588,7 @@ class ConnectionPill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: online == null ? K.outline : (on ? const Color(0xFF4ADE80) : K.orange)),
-                ),
+                Icon(wifi, size: 15, color: online == null ? Colors.white70 : (on ? const Color(0xFF4ADE80) : const Color(0xFFFDBA74))),
                 const SizedBox(width: 6),
                 Text(text, style: metaStyle(color: Colors.white, size: 12)),
               ],
@@ -613,11 +605,7 @@ class ConnectionPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: online == null ? K.outline : (on ? K.green : K.orange)),
-            ),
+            Icon(wifi, size: 15, color: online == null ? K.outline : ink(on ? K.green : K.orange)),
             const SizedBox(width: 6),
             Text(text, style: metaStyle(color: K.onSurfaceVariant, size: 12)),
           ],
@@ -677,7 +665,7 @@ class EventChip extends StatelessWidget {
                           text,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         if (sub != null) Text(sub, style: metaStyle(size: 12)),
                       ],
@@ -726,4 +714,18 @@ void toast(BuildContext context, String text) => toastOn(ScaffoldMessenger.of(co
 void toastOn(ScaffoldMessengerState m, String text) {
   m.hideCurrentSnackBar();
   m.showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 3)));
+}
+
+/// A toast with "Undo", for a one-tap action that is easy to hit by mistake.
+/// It leaves after 6 seconds; a toast with an action would otherwise stay.
+void toastUndo(ScaffoldMessengerState m, String text, VoidCallback undo) {
+  m.hideCurrentSnackBar();
+  m.showSnackBar(
+    SnackBar(
+      content: Text(text),
+      duration: const Duration(seconds: 6),
+      persist: false,
+      action: SnackBarAction(label: t('Undo'), onPressed: undo),
+    ),
+  );
 }

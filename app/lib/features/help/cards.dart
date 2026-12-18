@@ -54,7 +54,7 @@ class NeedCard extends StatelessWidget {
               children: [
                 Text(
                   needTitle(need),
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: closed ? K.onSurfaceVariant : K.onSurface),
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: closed ? K.onSurfaceVariant : K.onSurface),
                 ),
                 // The need itself first, in full or nearly; the risk flags after it, smaller.
                 if (need.note.isNotEmpty)
@@ -107,10 +107,19 @@ class _GoPill extends StatelessWidget {
         // 48 dp, Android's smallest touch size.
         height: 48,
         child: FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 18)),
+          // Light green: one card among many. Solid green is kept for each
+          // screen's main action, so the list doesn't turn green.
+          style: FilledButton.styleFrom(
+            backgroundColor: K.accentSoft,
+            foregroundColor: K.accentInk,
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+          ),
           onPressed: () async {
-            final ok = await StoreScope.read(context).moveNeed(need, NeedStatus.claimed);
-            if (context.mounted) toast(context, ok ? t('You took this. Go safely.') : t('Someone already took this.'));
+            final store = StoreScope.read(context);
+            final messenger = ScaffoldMessenger.of(context);
+            final ok = await store.moveNeed(need, NeedStatus.claimed);
+            ok ? toastUndo(messenger, t('You took this. Go safely.'), () => store.giveBack(need)) : toastOn(messenger, t('Someone already took this.'));
           },
           child: Text(t('I\'ll go'), style: const TextStyle(fontSize: 16)),
         ),
@@ -143,7 +152,7 @@ class OfferCard extends StatelessWidget {
               children: [
                 Text(
                   mine ? '${offer.name} (${t('you')})' : offer.name,
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(listText(offer.capabilities.map((c) => t(c.label))), style: tt.bodyMedium?.copyWith(color: K.onSurfaceVariant)),

@@ -390,6 +390,12 @@ class AppStore extends ChangeNotifier {
 
   /// Moves a need to a new status if the move is allowed. Claiming sets me as
   /// the helper; releasing clears the helper.
+  /// Undo for "I'll go": gives the need back if it is still yours.
+  Future<void> giveBack(Need n) async {
+    final current = needs[n.id];
+    if (current != null && current.status.isActive && current.claimedById == me?.id) await moveNeed(current, NeedStatus.open);
+  }
+
   Future<bool> moveNeed(Need n, NeedStatus to) async {
     final current = needs[n.id] ?? n;
     if (!canMove(current.status, to)) return false;

@@ -104,7 +104,7 @@ class NeedDetail extends StatelessWidget {
                       Expanded(
                         child: Text(
                           t(n.category.label),
-                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: color),
+                          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: color),
                         ),
                       ),
                       StatusChip(label: t(needStatusLabel(n, now)), icon: needStatusIcon(n, now), color: color),
@@ -130,7 +130,7 @@ class NeedDetail extends StatelessWidget {
                         backgroundColor: K.accentSoft,
                         child: Text(
                           n.createdByName.isEmpty ? '?' : n.createdByName[0].toUpperCase(),
-                          style: tt.titleMedium?.copyWith(color: K.accentInk, fontWeight: FontWeight.w900),
+                          style: tt.titleMedium?.copyWith(color: K.accentInk, fontWeight: FontWeight.w700),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -141,7 +141,7 @@ class NeedDetail extends StatelessWidget {
                             Text(t('Posted by'), style: metaStyle(color: K.accentInk)),
                             Text(
                               mine ? '${ownDirection(n.createdByName)} (${t('you')})' : ownDirection(n.createdByName),
-                              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
@@ -336,7 +336,10 @@ class _Actions extends StatelessWidget {
         buttons.add(
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: big),
-            onPressed: () => go(NeedStatus.claimed, t('You took this. Go safely.')),
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              if (await store.moveNeed(need, NeedStatus.claimed)) toastUndo(messenger, t('You took this. Go safely.'), () => store.giveBack(need));
+            },
             child: ButtonLabel(Icons.directions_run_rounded, t('I\'ll go')),
           ),
         );
@@ -348,7 +351,6 @@ class _Actions extends StatelessWidget {
             child: ButtonLabel(Icons.near_me_rounded, t('On the way')),
           ),
         );
-        buttons.add(OutlinedButton(onPressed: () => go(NeedStatus.done, t('Marked done. Thank you.')), child: Text(t('Mark done'))));
       case NeedStatus.onTheWay when helping:
         buttons.add(
           FilledButton(
@@ -371,6 +373,8 @@ class _Actions extends StatelessWidget {
     }
 
     final links = <Widget>[
+      if (need.status == NeedStatus.claimed && helping)
+        TextButton(onPressed: () => go(NeedStatus.done, t('Marked done. Thank you.')), child: Text(t('Mark done'))),
       if (helping && need.status.isActive) TextButton(onPressed: () => go(NeedStatus.open, t('Released. Others can take it.')), child: Text(t('I can\'t go'))),
       if (mine && need.status.isActive)
         TextButton(
@@ -418,7 +422,8 @@ class _Actions extends StatelessWidget {
                   for (final (i, b) in buttons.indexed) ...[if (i > 0) const SizedBox(width: 12), Expanded(child: b)],
                 ],
               ),
-            if (links.isNotEmpty) Row(mainAxisAlignment: MainAxisAlignment.center, children: links),
+            // Wraps rather than overflows when the words are long (Malay).
+            if (links.isNotEmpty) Wrap(alignment: WrapAlignment.center, spacing: 8, children: links),
           ],
         ),
       ),

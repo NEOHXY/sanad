@@ -132,6 +132,8 @@ const words = <(String, String, String)>[
   ('with you', 'bersama anda', 'معك'),
   ('with {name}', 'bersama {name}', 'مع {name}'),
   ('You took this. Go safely.', 'Anda ambil tugas ini. Pergi dengan selamat.', 'تكفّلت بهذا. اذهب بأمان.'),
+  ('Undo', 'Buat asal', 'تراجع'),
+  ('Verified by {name}', 'Disahkan oleh {name}', 'موثّق من {name}'),
   ('Someone already took this.', 'Sudah ada orang yang ambil.', 'تكفّل بهذا شخص آخر.'),
   ("I'll go", 'Saya pergi', 'سأذهب'),
   ('you', 'anda', 'أنت'),

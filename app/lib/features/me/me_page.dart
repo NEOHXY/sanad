@@ -32,7 +32,7 @@ class MePage extends StatelessWidget {
                   backgroundColor: K.accentSoft,
                   child: Text(
                     me.name.isEmpty ? '?' : me.name[0].toUpperCase(),
-                    style: tt.titleLarge?.copyWith(color: K.accentInk, fontWeight: FontWeight.w900),
+                    style: tt.titleLarge?.copyWith(color: K.accentInk, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(width: 14),

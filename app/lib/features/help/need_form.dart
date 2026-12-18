@@ -332,7 +332,7 @@ class _BigChip extends StatelessWidget {
               if (icon != null) ...[Icon(icon, color: selected ? K.accent : K.onSurfaceVariant), const SizedBox(width: 10)],
               Text(
                 label,
-                style: TextStyle(fontFamily: K.font, fontSize: 16, fontWeight: FontWeight.w800, color: selected ? K.accentInk : K.onSurface),
+                style: TextStyle(fontFamily: K.font, fontSize: 16, fontWeight: FontWeight.w700, color: selected ? K.accentInk : K.onSurface),
               ),
             ],
           ),
