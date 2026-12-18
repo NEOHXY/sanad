@@ -237,6 +237,7 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 - **Share by QR** on each update.
 - Expired updates grey out ("expired 1 h ago").
 - **What's happening** (only when Gemini is on): a short summary of the verified updates only, with "AI can be wrong. Read the updates below."
+- **Safety tips:** three tiles, Flood, Fire and First aid, shown even with no crisis.
 - **Coordinator? Use your key** at the bottom.
 
 **Keys and roles**
@@ -274,9 +275,20 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
   - **You are here:** the place as a Plus Code in big letters, such as "8FVC 9G8F+6X", with "Read this code to the call taker.", the nearest relief centre within 5 km ("Near SK Sungai Rimbun hall · 350 m") and the coordinates. With location off: "Location is off" and **Try again**.
   - **SMS my location** opens the phone's SMS app with "I need help. I am not safe.", your coordinates, a map link and your name filled in.
   - **Medical info:** your name, blood type, allergies, and conditions and medicines, for whoever is helping you, with **Call {contact}** for your emergency contact. If none is filled in, an **Add medical info** link shows instead.
+  - **First aid** opens the safety tips at First aid.
   - It always shows "Sanad does not replace 999 or Bomba."
 - **I'm safe** (on Me) opens the SMS app with "I am safe." and your place.
 - In both cases, you pick who gets the message and send it yourself. Sanad never sends by itself.
+
+### 3.6a Safety tips
+- Flood, Fire and First aid, picked with a pill switch at the top. They are built in, so they work with no signal.
+- Short numbered steps, each reworded from a linked page:
+  - **Flood:** don't walk, swim or drive through flood water; move to higher ground or a higher floor; leave when told; turn off the power if it is safe to. (Ready.gov, US)
+  - **Fire:** get out fast, then call 999; crawl low under the smoke; if your clothes catch fire, stop, drop and roll, covering your face. (Ready.gov, US)
+  - **First aid:** burns, heavy bleeding, not breathing, and not awake but breathing. (British Red Cross, UK)
+- "Reminders only. In danger, call 999."
+- **Links** under each topic open the source page in the browser. Flood also links to Public Infobanjir (JPS) for river levels and MET Malaysia for weather warnings.
+- Haze and landslide are left out: no source could be checked for them. The sources are from the US and the UK, because the Malaysian pages (Bomba, KKM) could not be read when the tips were written (TODO verify with them).
 
 ### 3.7 Me and settings
 - **Profile:** a big initial, name and phone; tap to **Edit profile**.

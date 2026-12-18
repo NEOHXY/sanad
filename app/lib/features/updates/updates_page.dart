@@ -6,6 +6,7 @@ import '../../ui/theme.dart';
 import '../../ui/top_bar.dart';
 import '../../ui/widgets.dart';
 import '../help/cards.dart' show agoText;
+import '../tips/tips_page.dart';
 import 'bulletin_form.dart';
 import 'key_sheet.dart';
 import 'qr_share.dart';
@@ -66,6 +67,8 @@ class UpdatesPage extends StatelessWidget {
       ],
     );
 
+    final tips = [SectionTitle(t('Safety tips')), const TipsRow()];
+
     return SafeArea(
       bottom: false,
       child: PageBody(
@@ -75,6 +78,7 @@ class UpdatesPage extends StatelessWidget {
           if (event == null) ...[
             EmptyNote(icon: Icons.campaign_outlined, title: t('No crisis yet'), body: t('Scan a Sanad code to get one.')),
             actions,
+            ...tips,
           ] else ...[
             if (key != null) ...[
               FilledButton.icon(onPressed: () => showBulletinSheet(context), icon: const Icon(Icons.draw_rounded), label: Text(t('New bulletin'))),
@@ -87,6 +91,7 @@ class UpdatesPage extends StatelessWidget {
               EmptyNote(icon: Icons.campaign_outlined, title: t('No updates yet'), body: t("Scan a coordinator's code to get them."))
             else
               for (final b in list) ...[const SizedBox(height: 12), BulletinCard(bulletin: b)],
+            ...tips,
             const SizedBox(height: 16),
             Center(
               child: TextButton.icon(

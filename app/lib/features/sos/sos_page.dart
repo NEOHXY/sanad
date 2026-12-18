@@ -12,6 +12,7 @@ import '../../l10n/strings.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../me/medical_page.dart';
+import '../tips/tips_page.dart';
 
 /// Emergency screen, after ResQCall: a big 999 button, who to ask for, and
 /// the place in words a call taker can use. Every call goes through a short
@@ -97,6 +98,8 @@ class _SosPageState extends State<SosPage> {
               ),
               const SizedBox(height: 12),
               const MedicalCard(),
+              const SizedBox(height: 12),
+              _BigButton(icon: Icons.medical_services_rounded, label: t('First aid'), color: K.nightCard, onTap: () => openTips(context, TipTopic.firstAid)),
               const SizedBox(height: 24),
               Row(
                 children: [

@@ -445,7 +445,8 @@ class PastelTile extends StatelessWidget {
 /// Equal tabs in a white pill; the chosen one is filled Rescue Red. Each tab shows
 /// its count in brackets.
 class ViewSwitch<T> extends StatelessWidget {
-  final List<(T, String, int)> items;
+  /// Value, label and an optional count shown after the label.
+  final List<(T, String, int?)> items;
   final T value;
   final ValueChanged<T> onChanged;
   const ViewSwitch({super.key, required this.items, required this.value, required this.onChanged});
@@ -468,7 +469,7 @@ class ViewSwitch<T> extends StatelessWidget {
                 container: true,
                 button: true,
                 selected: v == value,
-                label: '$label $count',
+                label: count == null ? label : '$label $count',
                 onTap: () => onChanged(v),
                 child: ExcludeSemantics(
                   child: AnimatedContainer(
@@ -487,7 +488,11 @@ class ViewSwitch<T> extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 6),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text('$label ($count)', maxLines: 1, style: style?.copyWith(color: v == value ? Colors.white : K.onSurfaceVariant)),
+                                child: Text(
+                                  count == null ? label : '$label ($count)',
+                                  maxLines: 1,
+                                  style: style?.copyWith(color: v == value ? Colors.white : K.onSurfaceVariant),
+                                ),
                               ),
                             ),
                           ),
