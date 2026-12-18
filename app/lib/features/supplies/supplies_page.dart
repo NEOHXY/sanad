@@ -35,7 +35,7 @@ class _SuppliesPageState extends State<SuppliesPage> {
 
     final body = <Widget>[];
     if (s.event == null) {
-      body.add(EmptyNote(icon: Icons.inventory_2_outlined, title: t('No crisis yet')));
+      body.add(EmptyNote(icon: Icons.inventory_2_outlined, title: t('No crisis yet'), body: t('Scan a Sanad code to get one.')));
     } else if (ledger.centres.isEmpty) {
       body.addAll([
         EmptyNote(icon: Icons.warehouse_outlined, title: t('No relief centres yet')),
@@ -108,7 +108,7 @@ class _SuppliesPageState extends State<SuppliesPage> {
 
   List<Widget> _pledges(BuildContext context) {
     final list = StoreScope.of(context).eventDonations;
-    if (list.isEmpty) return [EmptyNote(icon: Icons.volunteer_activism_outlined, title: t('No pledges yet'))];
+    if (list.isEmpty) return [EmptyNote(icon: Icons.volunteer_activism_outlined, title: t('No pledges yet'), body: t('Tap Pledge to offer supplies.'))];
     return [
       KSection(t('Open first'), children: [for (final d in list) DonationCard(donation: d)]),
     ];

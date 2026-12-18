@@ -71,20 +71,25 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  // The tabs have no app bar, so they state their dark status bar icons
+  // here; otherwise SOS's white icons stay on after it closes.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    extendBody: true,
-    body: SkyBackground(
-      child: IndexedStack(index: _tab, children: const [HelpPage(), SuppliesPage(), UpdatesPage(), MePage()]),
-    ),
-    bottomNavigationBar: PillNav(
-      index: _tab,
-      dots: {if (_tab != 2 && StoreScope.of(context).newUpdates > 0) 2},
-      onTap: (i) {
-        setState(() => _tab = i);
-        if (i == 2) StoreScope.read(context).markUpdatesSeen();
-      },
-      onSos: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SosPage())),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.dark,
+    child: Scaffold(
+      extendBody: true,
+      body: SkyBackground(
+        child: IndexedStack(index: _tab, children: const [HelpPage(), SuppliesPage(), UpdatesPage(), MePage()]),
+      ),
+      bottomNavigationBar: PillNav(
+        index: _tab,
+        dots: {if (_tab != 2 && StoreScope.of(context).newUpdates > 0) 2},
+        onTap: (i) {
+          setState(() => _tab = i);
+          if (i == 2) StoreScope.read(context).markUpdatesSeen();
+        },
+        onSos: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SosPage())),
+      ),
     ),
   );
 }
@@ -201,7 +206,7 @@ class _NavItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(34),
-          boxShadow: selected ? const [BoxShadow(color: Color(0x22000000), blurRadius: 10, offset: Offset(0, 3))] : null,
+          boxShadow: selected ? const [BoxShadow(color: Color(0x22151A14), blurRadius: 10, offset: Offset(0, 3))] : null,
         ),
         child: ExcludeSemantics(
           child: Column(

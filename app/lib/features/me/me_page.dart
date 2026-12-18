@@ -45,7 +45,7 @@ class MePage extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.edit_outlined, color: K.onSurfaceVariant, size: 20),
+                const Icon(Icons.edit_rounded, color: K.onSurfaceVariant, size: 20),
               ],
             ),
           ),
@@ -63,7 +63,7 @@ class MePage extends StatelessWidget {
             KCard(
               child: Row(
                 children: [
-                  const Icon(Icons.handshake_outlined, color: K.accent),
+                  const Icon(Icons.handshake_rounded, color: K.accent),
                   const SizedBox(width: 12),
                   Expanded(child: Text(listText(offer.capabilities.map((c) => t(c.label))), style: tt.bodyLarge)),
                   TextButton(onPressed: () => store.stopOffer(offer), child: Text(t('Stop'))),

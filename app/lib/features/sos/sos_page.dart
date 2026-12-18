@@ -49,7 +49,7 @@ class _SosPageState extends State<SosPage> {
               const SizedBox(height: 12),
               _BigButton(
                 icon: Icons.sms_rounded,
-                label: _finding ? t('Finding you...') : t('Send my location by SMS'),
+                label: _finding ? t('Finding you...') : t('SMS my location'),
                 color: K.nightCard,
                 onTap: _finding ? null : _sms,
               ),

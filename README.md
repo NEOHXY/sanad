@@ -9,7 +9,7 @@ Built for Conf Muslim Hack 2026, track "Community-Led Crisis Response".
 ## What it does
 
 - **Help board.** Post a need: what kind, how many people, who is at extra risk, and where. Helpers say what they can do (boat, 4x4, medic, cook...). The most urgent needs come first, and each need lists the nearest helpers with the right skills. A helper taps "I'll go". The exact place and phone number show only to that helper.
-- **Verified updates.** The crisis admin gives coordinators a key. A coordinator signs an update ("Bridge closed"), and it passes from phone to phone by QR code. Each phone checks the signature itself (Ed25519), with no internet. A changed or unsigned update shows "Unverified — do not forward".
+- **Verified updates.** The crisis admin gives coordinators a key. A coordinator signs an update ("Bridge closed"), and it passes from phone to phone by QR code. Each phone checks the signature itself (Ed25519), with no internet. A changed or unsigned update shows "Unverified. Do not forward.".
 - **Supplies.** Relief centres count their stock. Sanad shows what is short and suggests moving spare stock from one centre to another. Donors pledge supplies and get a receipt code; the centre scans it when the goods arrive. Every stock change is kept.
 - **I'm safe and SOS.** One tap writes an SMS with your place on a map link. SOS calls 999 or sends your place by SMS.
 - **Any crisis.** Floods, landslides, fires, power cuts, missing people, or a neighbour who needs help. The need list follows the crisis type.
@@ -35,7 +35,7 @@ You need Android 7.0 or newer. The APK is 71 MB.
 Then, for example:
 
 - **Help:** tap a red pin, then "I'll go".
-- **Updates:** a signed update shows "Verified · Ketua Kampung Sungai Rimbun". A fake one shows "Unverified — do not forward". Tap either to see who signed it.
+- **Updates:** a signed update shows "Verified · Ketua Kampung Sungai Rimbun". A fake one shows "Unverified. Do not forward.". Tap either to see who signed it.
 - **Supplies:** under "Suggested moves", tap Send. The transfer gets a receipt code for the other centre to scan.
 - **Me:** "I'm safe", the language, and Limits.
 

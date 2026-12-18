@@ -87,7 +87,7 @@ class _VerifySheet extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      ok ? t('Checked on this phone. No internet needed.') : t('Unverified — do not forward'),
+                      ok ? t('Checked on this phone. No internet needed.') : t('Unverified. Do not forward.'),
                       style: TextStyle(fontFamily: K.font, fontWeight: FontWeight.w600, color: ok ? K.green : K.red),
                     ),
                   ),

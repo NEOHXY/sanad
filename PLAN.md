@@ -126,7 +126,7 @@ Example ideas from the organisers:
 - **Who can sign:** coordinators hold an **Ed25519** key pair. A root organiser key (the event admin) signs coordinator certificates.
 - **Checking offline:** every phone carries the root public key, so the app checks the chain with no internet.
   - A valid chain shows a "Verified by <name, organisation>" badge.
-  - A missing or bad signature shows a red "Unverified — do not forward" label.
+  - A missing or bad signature shows a red "Unverified. Do not forward." label.
 - **Offline spreading:**
   - **QR hand-off.** One bulletin or a bundle is compressed and shown as a QR code (or a series of QR codes); another phone scans it. This MUST work in airplane mode.
   - **Nearby mesh.** Google Nearby Connections (Bluetooth / Wi-Fi Direct) syncs records with nearby phones in the background (SHOULD).
@@ -301,7 +301,7 @@ Flutter app (Android)
 2. **A family posts a need** (Rescue, 2 elderly, rising water). It appears at the top in red.
 3. **A boat volunteer** gets the match, taps "I'll go", and the status changes to claimed.
 4. **The coordinator signs a bulletin** "Jambatan X ditutup" ("Bridge X closed"). It goes to a second phone by QR in airplane mode and shows Verified by Ketua Kampung (the village head).
-5. **A fake bulletin** shows "Unverified — do not forward".
+5. **A fake bulletin** shows "Unverified. Do not forward.".
 6. **The Supply Ledger** shows Centre A with surplus water and Centre B with a shortage. Accept the suggested transfer, then scan the receipt QR.
 7. **I'm Safe:** one tap.
 8. **Close:** the limits page, then the roadmap.

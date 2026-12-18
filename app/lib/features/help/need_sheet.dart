@@ -180,9 +180,6 @@ class _Faces extends StatelessWidget {
   final List<String> names;
   const _Faces({required this.names});
 
-  static const _tints = [Color(0xFFFDE3D3), Color(0xFFDCEBFB), Color(0xFFE9E1FA)];
-  static const _inks = [Color(0xFFB4501C), Color(0xFF1D56C4), Color(0xFF6B3FC2)];
-
   @override
   Widget build(BuildContext context) {
     final shown = names.take(3).toList();
@@ -204,13 +201,13 @@ class _Faces extends StatelessWidget {
                     height: d,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: _tints[i % 3],
+                      color: K.accentSoft,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
                     child: Text(
                       name.isEmpty ? '?' : name[0].toUpperCase(),
-                      style: TextStyle(fontFamily: K.font, fontSize: 14, fontWeight: FontWeight.w700, color: _inks[i % 3]),
+                      style: TextStyle(fontFamily: K.font, fontSize: 14, fontWeight: FontWeight.w700, color: K.accentInk),
                     ),
                   ),
                 ),

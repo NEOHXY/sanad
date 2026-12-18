@@ -143,7 +143,7 @@ class CentrePage extends StatelessWidget {
                     ),
                     children: [
                       if (gaps.isEmpty)
-                        EmptyNote(icon: Icons.inventory_2_outlined, title: t('No stock counted yet'))
+                        EmptyNote(icon: Icons.inventory_2_outlined, title: t('No stock counted yet'), body: t('Tap Item to add what the centre has.'))
                       else
                         KGroup(
                           children: [for (final g in gaps) StockRow(gap: g, onTap: () => showStockSheet(context, c, g.item))],

@@ -29,7 +29,7 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
                 leading: Icon(e.type.icon, color: e.id == store.eventId ? K.accent : K.onSurfaceVariant),
                 title: Text(e.name),
                 subtitle: Text([t(e.type.label), if (e.area.isNotEmpty) e.area].join(' · ')),
-                trailing: e.id == store.eventId ? const Icon(Icons.check, color: K.accent) : null,
+                trailing: e.id == store.eventId ? const Icon(Icons.check_rounded, color: K.accent) : null,
                 onTap: () {
                   store.selectEvent(e.id);
                   Navigator.pop(c);
@@ -41,7 +41,7 @@ Future<void> showEventSheet(BuildContext context) => showModalBottomSheet<void>(
                 Navigator.pop(c);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const EventForm()));
               },
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded),
               label: Text(t('New crisis')),
             ),
           ],

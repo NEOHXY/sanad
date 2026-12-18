@@ -134,7 +134,7 @@ class _HelpPageState extends State<HelpPage> {
                   child: Column(
                     children: [
                       GlassCircleButton(
-                        icon: Icons.near_me_outlined,
+                        icon: Icons.near_me_rounded,
                         label: t('Go to my place'),
                         onTap: () => _map.move(LatLng(store.originLat, store.originLng), 15),
                       ),
@@ -226,7 +226,7 @@ class _HelpPageState extends State<HelpPage> {
         if (!n.status.isActive) n,
     ];
     if (all.isEmpty) {
-      return [EmptyNote(icon: Icons.inbox_outlined, title: t('No requests yet'))];
+      return [EmptyNote(icon: Icons.inbox_outlined, title: t('No requests yet'), body: t('Requests made on this phone show here.'))];
     }
     Widget card(Need n) => NeedCard(need: n, onTap: () => _open(n));
     return [
@@ -248,7 +248,7 @@ class _HelpPageState extends State<HelpPage> {
     final store = StoreScope.of(context);
     final list = store.activeOffers;
     final busy = store.busyCounts;
-    if (list.isEmpty) return [EmptyNote(icon: Icons.groups_outlined, title: t('No helpers yet'))];
+    if (list.isEmpty) return [EmptyNote(icon: Icons.groups_outlined, title: t('No helpers yet'), body: t('Tap Offer help to add yourself.'))];
     return [
       KSection(
         t('Nearest first'),
@@ -315,7 +315,7 @@ class _HelperHero extends StatelessWidget {
         children: [
           FilledButton(onPressed: edit, child: ButtonLabel(Icons.volunteer_activism_rounded, t('Offer help'))),
           const SizedBox(height: 4),
-          TextButton(onPressed: () => showNeedSheet(context), child: Text(t('I need help myself'))),
+          TextButton(onPressed: () => showNeedSheet(context), child: Text(t('I need help'))),
         ],
       );
     }
@@ -433,7 +433,7 @@ class _BoardMap extends StatelessWidget {
                       const SizedBox(height: 4),
                       SizedBox.square(
                         dimension: 30,
-                        child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
+                        child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person_rounded : o.capabilities.first.icon),
                       ),
                     ],
                   ),
@@ -443,7 +443,7 @@ class _BoardMap extends StatelessWidget {
                   point: LatLng(o.lat, o.lng),
                   width: 28,
                   height: 28,
-                  child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person : o.capabilities.first.icon),
+                  child: Pin(color: K.accent, outlined: true, icon: o.capabilities.isEmpty ? Icons.person_rounded : o.capabilities.first.icon),
                 ),
             // Most urgent drawn last, so it sits on top.
             for (final n in needs.reversed) needMarker(n),

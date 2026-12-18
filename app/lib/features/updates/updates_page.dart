@@ -72,7 +72,7 @@ class UpdatesPage extends StatelessWidget {
             if (s.aiOn && shareable.isNotEmpty) ...[const SizedBox(height: 12), const SummaryCard()],
             const SizedBox(height: 8),
             if (list.isEmpty)
-              EmptyNote(icon: Icons.campaign_outlined, title: t('No updates yet'))
+              EmptyNote(icon: Icons.campaign_outlined, title: t('No updates yet'), body: t("Scan a coordinator's code to get them."))
             else
               for (final b in list) ...[const SizedBox(height: 12), BulletinCard(bulletin: b)],
             const SizedBox(height: 16),
@@ -178,7 +178,7 @@ class TrustLine extends StatelessWidget {
     final (icon, color, label) = switch (tr) {
       null => (Icons.hourglass_bottom_rounded, K.outline, t('Checking')),
       _ when tr.ok => (Icons.verified_rounded, K.green, '${t('Verified')} · ${tr.byAdmin ? t('Event admin') : tr.who}'),
-      _ => (Icons.gpp_maybe_rounded, K.red, t('Unverified — do not forward')),
+      _ => (Icons.gpp_maybe_rounded, K.red, t('Unverified. Do not forward.')),
     };
     final bad = tr != null && !tr.ok;
     return Semantics(

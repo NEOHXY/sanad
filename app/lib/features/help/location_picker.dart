@@ -44,7 +44,7 @@ class _LocationPickerState extends State<LocationPicker> {
           child: Center(
             child: Padding(
               padding: EdgeInsets.only(bottom: 40),
-              child: Icon(Icons.location_on, size: 48, color: K.red),
+              child: Icon(Icons.location_on_rounded, size: 48, color: K.red),
             ),
           ),
         ),
@@ -56,7 +56,7 @@ class _LocationPickerState extends State<LocationPicker> {
             backgroundColor: Colors.white,
             foregroundColor: K.accent,
             onPressed: _gps,
-            child: const Icon(Icons.my_location),
+            child: const Icon(Icons.my_location_rounded),
           ),
         ),
         Positioned(

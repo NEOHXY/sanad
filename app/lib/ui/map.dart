@@ -97,7 +97,7 @@ class Pin extends StatelessWidget {
       color: outlined ? Colors.white : color,
       shape: BoxShape.circle,
       border: Border.all(color: outlined ? color : Colors.white, width: ring ? 3 : 2),
-      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
+      boxShadow: const [BoxShadow(color: Color(0x33151A14), blurRadius: 6, offset: Offset(0, 2))],
     ),
     child: Icon(icon, size: 16, color: outlined ? color : Colors.white),
   );
