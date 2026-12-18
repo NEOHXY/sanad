@@ -104,9 +104,10 @@ class _GoPill extends StatelessWidget {
       ),
       const SizedBox(height: 10),
       SizedBox(
-        height: 42,
+        // 48 dp, Android's smallest touch size.
+        height: 48,
         child: FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 18)),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 18)),
           onPressed: () async {
             final ok = await StoreScope.read(context).moveNeed(need, NeedStatus.claimed);
             if (context.mounted) toast(context, ok ? t('You took this. Go safely.') : t('Someone already took this.'));
