@@ -25,3 +25,8 @@ To turn on Gemini, either:
 - copy `secrets.example.json` to `secrets.json`, put the key in it, and build with `flutter build apk --dart-define-from-file=secrets.json`.
 
 `secrets.json` is ignored by git. Never commit a key.
+
+## Credits
+
+- App icon and in-app icons: [Material Icons](https://fonts.google.com/icons) by Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app icon is the "volunteer_activism" (rounded) icon in white on green.
+- Map: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Humanitarian (HOT) style hosted by OpenStreetMap France.

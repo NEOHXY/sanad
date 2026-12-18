@@ -78,7 +78,7 @@ Each line is a guess. If one is wrong, the plan changes.
 **Gaps outside the script:**
 - **Map offline:** fixed 2026-12-17. The old server, `tile.openstreetmap.org`, did not answer from this PC's network, so the map was blank even online. The map now uses the Humanitarian (HOT) style hosted by OpenStreetMap France, and keeps tiles it has shown for 7 days. Checked on the emulator: in airplane mode, after closing and reopening the app, the Help map still shows streets. Areas never opened online stay blank.
 - **Me tab:** language switch, low-power switch and Limits added 2026-12-17.
-- **Launcher icon:** still the Flutter default.
+- **Launcher icon:** done 2026-12-18. The home screen, recent apps and the splash screen show the app's heart-hand mark on green.
 - **Repo:** has no GitHub remote yet, so there's nowhere to put an APK release.
 - **SOS:** "SMS 999" opens the SMS app with no recipient. Whether 999 accepts SMS in Malaysia is unverified (TODO verify).
 
@@ -96,7 +96,7 @@ Each method was found with the ponytail skill's ladder (DietrichGebert/ponytail)
 | 3 | Me settings | Reuse | `LanguageButton` from the welcome page, and `setLowPower` / `lowPower` already in the store and kit. Two rows on Me. | Turning low power on by itself at 20% battery |
 | 4 | Offline map | Installed package, one setting | flutter_map 8.4 caches every tile it shows. HOT tiles count as fresh for only about 14 hours, and a stale tile is dropped when offline, so the cache keeps tiles fresh for 7 days (`overrideFreshAge`). Open the demo area online before recording, then switch to airplane mode. | Downloading tiles ahead (no bulk downloads; ship a tile package if ever needed) |
 | 5 | Malay and Arabic, demo path | Reuse | Fill the `ms` and `ar` maps that `t()` already reads; `Lang.rtl` already exists. Collect the demo-path strings with a grep for `t('...')`. A native speaker checks them (TODO verify). | Other screens |
-| 6 | Launcher icon | Platform | An Android adaptive icon in XML: the app's own heart-hand mark as a vector, on the accent green. | `flutter_launcher_icons` (a new package for a few files); Android 7 and older keep the default icon |
+| 6 | Launcher icon | Platform | An Android adaptive icon in XML: the app's own heart-hand mark as a vector, on the accent green. The shape is taken from the Material Icons font in the Flutter SDK (CC BY 4.0, credited in the README), plus round PNGs for Android 7 and older. | `flutter_launcher_icons` (a new package for a few files); a themed (monochrome) icon for Android 13 and later |
 | 7 | README, release APK | Platform | `flutter build apk --release`. The Flutter template signs it with the debug key. Shortcut: fine for a hackathon download; a real keystore is needed before the Play Store. | A GitHub release until the repo has a remote (your call) |
 | 8 | QR hand-off on screen | Reuse | The scan page can already read a QR from a photo. On one emulator: save the QR, tap "Remove demo" so it acts like a new phone, then scan the photo; it should show Verified (TODO check). A 2nd emulator is the other way, if this PC runs two smoothly. | A camera trick |
 
