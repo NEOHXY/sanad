@@ -278,7 +278,7 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
 - **Counts:** Posted (requests you made, calls you logged included), Helped (requests you took that are done) and Changes (the phone's change log).
 - **My offer:** your current offer, with **Stop**.
 - **Language:** English, Malay or Arabic. Arabic switches the whole app right to left.
-- **Low power:** the frosted glass turns flat, with no blur.
+- **Low power:** Help shows the list only, with no map, so no map tiles are drawn or downloaded. A small "Low power: map off" line says so.
 - **Limits:** an honest list of what Sanad cannot do (see section 6).
 - **AI:** Gemini on or off, and your own Gemini key. The key stays on the phone, and "When on, only typed requests, call notes and verified updates go to Google."
 - **Demo:** Load demo, Reload, Remove.

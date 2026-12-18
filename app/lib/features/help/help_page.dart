@@ -95,6 +95,38 @@ class _HelpPageState extends State<HelpPage> {
         if (n.status == NeedStatus.open) n,
     ];
     int count(Urgency u) => open.where((n) => _urgency(n, now) == u).length;
+    final filters = [
+      (_Filter.all, t('All'), open.length),
+      (_Filter.critical, t('Critical'), count(Urgency.critical)),
+      (_Filter.urgent, t('Urgent'), count(Urgency.urgent)),
+      (_Filter.helpers, t('Helpers'), store.activeOffers.length),
+    ];
+
+    if (lowPower.value) {
+      // Low power: no map, so no tiles to draw or download. The list only.
+      return SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 130),
+          children: [
+            const TopBar(),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Icon(Icons.battery_saver_rounded, size: 16, color: K.outline),
+                const SizedBox(width: 6),
+                Flexible(child: Text(t('Low power: map off'), style: metaStyle())),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SegmentPill<_Filter>(value: _filter, onChanged: (v) => setState(() => _filter = v), items: filters),
+            const SizedBox(height: 18),
+            ..._sheetItems(context, open.length),
+          ],
+        ),
+      );
+    }
+
     final height = MediaQuery.sizeOf(context).height;
     final top = MediaQuery.paddingOf(context).top;
     final strip = _filter == _Filter.helpers ? const <Need>[] : stripNeeds(mine: store.myActiveNeeds, sorted: store.sortedNeeds, shows: (n) => _shows(n, now));
@@ -130,17 +162,7 @@ class _HelpPageState extends State<HelpPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                SegmentPill<_Filter>(
-                  floating: true,
-                  value: _filter,
-                  onChanged: (v) => setState(() => _filter = v),
-                  items: [
-                    (_Filter.all, t('All'), open.length),
-                    (_Filter.critical, t('Critical'), count(Urgency.critical)),
-                    (_Filter.urgent, t('Urgent'), count(Urgency.urgent)),
-                    (_Filter.helpers, t('Helpers'), store.activeOffers.length),
-                  ],
-                ),
+                SegmentPill<_Filter>(floating: true, value: _filter, onChanged: (v) => setState(() => _filter = v), items: filters),
                 const SizedBox(height: 14),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,

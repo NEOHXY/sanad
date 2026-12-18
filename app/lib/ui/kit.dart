@@ -8,7 +8,7 @@ import 'theme.dart';
 
 // Shared building blocks from DESIGN.md section 2.3.
 
-/// When on, screens drop blur, gradients and animation (DESIGN.md 3.3).
+/// Low power: Help shows the list only, with no map to draw or download.
 final lowPower = ValueNotifier<bool>(false);
 
 /// The plain white page behind every main tab.

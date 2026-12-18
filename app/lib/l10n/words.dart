@@ -258,6 +258,7 @@ const words = <(String, String, String)>[
   ('Settings', 'Tetapan', 'الإعدادات'),
   ('Language', 'Bahasa', 'اللغة'),
   ('Low power', 'Jimat bateri', 'توفير الطاقة'),
+  ('Low power: map off', 'Jimat bateri: peta dimatikan', 'توفير الطاقة: الخريطة متوقفة'),
   ('Limits', 'Batasan', 'حدود التطبيق'),
   ('Demo', 'Demo', 'عرض تجريبي'),
   (
