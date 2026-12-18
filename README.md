@@ -14,7 +14,9 @@ Every feature and every user flow, step by step, is in [FEATURES.md](FEATURES.md
 - **Take a call.** For a volunteer on the phone with someone in trouble. Sanad reads the call notes, checks for danger signs first (any sign means "Call 999 now"), then asks the right questions for the need and turns the answers into a request on the board. It never makes a medical call: a person ticks every sign.
 - **Verified updates.** The crisis admin gives coordinators a key. A coordinator signs an update ("Bridge closed"), and it passes from phone to phone by QR code. Each phone checks the signature itself (Ed25519), with no internet. A changed or unsigned update shows "Unverified. Do not forward.".
 - **Supplies.** Relief centres count their stock. Sanad shows what is short and suggests moving spare stock from one centre to another. Donors pledge supplies and get a receipt code; the centre scans it when the goods arrive. Every stock change is kept.
-- **I'm safe and SOS.** One tap writes an SMS with your place on a map link. SOS calls 999 or sends your place by SMS.
+- **I'm safe and SOS.** One tap writes an SMS with your place on a map link. SOS has a big 999 button and Ambulance, Fire and Rescue, and Police cards (all dial 999), with a 3-second countdown you can cancel. It shows your place as a Plus Code to read to the call taker, your medical info for a helper, and first aid tips.
+- **On the way.** A helper says about how long they will take; the request shows "about 20 min", and the helper can text the person. Every request, offer and call has a reference code (SND-...) in your History.
+- **Safety tips.** Short steps for flood, fire and first aid, built in so they work with no signal, each linked to its source.
 - **Any crisis.** Floods, landslides, fires, power cuts, missing people, or a neighbour who needs help. The need list follows the crisis type.
 - **English, Malay and Arabic.** Arabic reads right to left.
 - **Gemini, if you want it.** Off by default. With a key, it reads a typed request ("my mother is 80, water at knee level") into the form, reads a volunteer's call notes, and sums up the verified updates. Without it, the phone reads typed requests with its own word lists.
@@ -80,7 +82,7 @@ What leaves the phone:
 - Gemini requests, only if you turn Gemini on and add a key;
 - the SMS you choose to send, and the QR codes you choose to show.
 
-Your name, and your phone number if you add one, are shown only to the people you help or who help you.
+Your name, and your phone number if you add one, are shown only to the people you help or who help you. Medical info stays on your phone: it shows on your SOS page and is never put in a QR code.
 
 ## Credits
 
