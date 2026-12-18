@@ -48,6 +48,7 @@ Each line is a guess. If one is wrong, the plan changes.
 | How will judges see the demo? | "I'll show my emulator screen." | No real phones are needed. The QR hand-off is shown between two emulators side by side (see D1). |
 | Keep phone-to-phone mesh sync (M4)? | Cut it. | Roadmap slide only. |
 | How far should Malay and Arabic go? | The demo path only. | Malay and Arabic for the demo screens; Arabic right to left. |
+| Should the demo's posts follow the language? | No (2026-12-18). | The demo's crisis name, needs, bulletins and centres stay in English; only the app's own text is translated. |
 | Does using Kiro count? | "Proceed with Claude Code." | No Kiro work. |
 
 **Still not known:** the judging criteria, the exact deadline, and the organisers' submission list (A1–A3).
@@ -78,7 +79,7 @@ Each line is a guess. If one is wrong, the plan changes.
 **Gaps outside the script:**
 - **Map offline:** fixed 2026-12-17. The old server, `tile.openstreetmap.org`, did not answer from this PC's network, so the map was blank even online. The map now uses the Humanitarian (HOT) style hosted by OpenStreetMap France, and keeps tiles it has shown for 7 days. Checked on the emulator: in airplane mode, after closing and reopening the app, the Help map still shows streets. Areas never opened online stay blank.
 - **Me tab:** language switch, low-power switch and Limits added 2026-12-17.
-- **Malay and Arabic:** done 2026-12-18 for every screen, not only the demo path; Arabic runs right to left. Checked on the emulator: all four tabs in both languages, plus a need card and the trust sheet in Arabic. Still English: the demo's own posts (crisis name, need notes, bulletins, centre names). In Arabic, a Latin name ending in a full stop and shown on its own ("Hafiz Z.") shows the stop on the wrong side. Not checked by a native speaker (TODO verify).
+- **Malay and Arabic:** done 2026-12-18 for every screen, not only the demo path; Arabic runs right to left. Checked on the emulator: all four tabs in both languages, plus a need card and the trust sheet in Arabic. The demo's own posts (crisis name, need notes, bulletins, centre names) stay in English by choice. In Arabic, a Latin name ending in a full stop and shown on its own ("Hafiz Z.") shows the stop on the wrong side. Not checked by a native speaker (TODO verify).
 - **Launcher icon:** done 2026-12-18. The home screen, recent apps and the splash screen show the app's heart-hand mark on green.
 - **Repo:** has no GitHub remote yet, so there's nowhere to put an APK release.
 - **SOS:** "SMS 999" opens the SMS app with no recipient. Whether 999 accepts SMS in Malaysia is unverified (TODO verify).
