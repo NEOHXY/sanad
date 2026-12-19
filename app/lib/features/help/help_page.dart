@@ -9,6 +9,8 @@ import '../../ui/map.dart';
 import '../../ui/theme.dart';
 import '../../ui/top_bar.dart';
 import '../../ui/widgets.dart';
+import '../updates/qr_share.dart';
+import '../updates/updates_page.dart' show openScan;
 import 'call_page.dart';
 import 'cards.dart';
 import 'event_sheet.dart';
@@ -353,6 +355,8 @@ class _HelpPageState extends State<HelpPage> {
           ),
         ],
       ),
+      const SizedBox(height: 14),
+      const _BoardQr(),
       ...(_filter == _Filter.helpers ? _helpers(context) : _needs(context)),
     ];
   }
@@ -374,7 +378,7 @@ class _HelpPageState extends State<HelpPage> {
         if (!n.status.isActive) n,
     ];
     if (all.isEmpty) {
-      return [EmptyNote(icon: Icons.inbox_outlined, title: t('No requests yet'), body: t('Requests made on this phone show here.'))];
+      return [EmptyNote(icon: Icons.inbox_outlined, title: t('No requests yet'), body: t('Post one, or scan a code from another phone.'))];
     }
     Widget card(Need n) => NeedCard(need: n, onTap: () => _open(n));
     return [
@@ -403,6 +407,44 @@ class _HelpPageState extends State<HelpPage> {
         children: [for (final o in list) OfferCard(offer: o, busy: busy[o.userId] ?? 0)],
       ),
     ];
+  }
+}
+
+/// Scan another phone's board, or show this one's, so requests and helpers
+/// reach each other with no signal.
+class _BoardQr extends StatelessWidget {
+  const _BoardQr();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = StoreScope.of(context);
+    final b = s.boardToShare;
+    final empty = b.needs.isEmpty && b.offers.isEmpty;
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(onPressed: () => openScan(context), icon: const Icon(Icons.qr_code_scanner_rounded), label: Text(t('Scan'))),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: empty
+                ? null
+                : () => showQr(
+                    context,
+                    frames: s.boardFrames(),
+                    title: [
+                      if (b.needs.isNotEmpty) t('{n} requests', {'n': b.needs.length}),
+                      if (b.offers.isNotEmpty) t('{n} helpers', {'n': b.offers.length}),
+                    ].join(' · '),
+                    warning: t('Has names, phone numbers and places. Show it only to people who are helping.'),
+                  ),
+            icon: const Icon(Icons.qr_code_2_rounded),
+            label: Text(t('Share by QR')),
+          ),
+        ),
+      ],
+    );
   }
 }
 

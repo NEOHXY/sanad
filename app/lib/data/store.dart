@@ -513,6 +513,31 @@ class AppStore extends ChangeNotifier {
     await _db.put('offer', o.id, updated.toJson(), version: updated.version, updatedAt: t, actorId: me!.id, diff: {'stopped': true});
   }
 
+  // ------------------------------------------------------------ sharing the board
+
+  /// What the Help board shares by QR: open and active requests and the
+  /// helpers still free to help, plus anything closed or stopped in the
+  /// last day, so the other phone learns it is over.
+  ({List<Need> needs, List<Offer> offers}) get boardToShare {
+    final t = now();
+    bool recent(DateTime at) => t.difference(at) < const Duration(days: 1);
+    return (
+      needs: [
+        for (final n in sortedNeeds)
+          if (n.status.isActive || recent(n.updatedAt)) n,
+      ],
+      offers: [
+        for (final o in eventOffers)
+          if (o.isAvailable(t) || recent(o.updatedAt)) o,
+      ],
+    );
+  }
+
+  List<String> boardFrames() {
+    final b = boardToShare;
+    return packBoard(event, b.needs, b.offers);
+  }
+
   // ------------------------------------------------------------ bulletins
 
   final Map<String, Trust> _trust = {};
@@ -671,9 +696,34 @@ class AppStore extends ChangeNotifier {
       pledges.last = d;
       await _db.put('donation', d.id, d.toJson(), version: d.version, updatedAt: t, actorId: me!.id, diff: {'via': 'qr'});
     }
+    // Requests and offers from another phone: new ones are added, and a
+    // known one is replaced only by a copy that takes over (see takesOver).
+    final board = <String>{};
+    final gotNeeds = <Need>[];
+    for (final n in bundle.needs) {
+      if (!events.containsKey(n.eventId)) continue;
+      final old = needs[n.id];
+      if (old != null && !takesOver(version: n.version, updatedAt: n.updatedAt, oldVersion: old.version, oldUpdatedAt: old.updatedAt)) continue;
+      needs[n.id] = n;
+      gotNeeds.add(n);
+      board.add(n.eventId);
+      await _db.put('need', n.id, n.toJson(), version: n.version, updatedAt: t, actorId: me!.id, diff: {'via': 'qr', 'version': n.version});
+    }
+    final gotOffers = <Offer>[];
+    for (final o in bundle.offers) {
+      if (!events.containsKey(o.eventId)) continue;
+      final old = offers[o.id];
+      if (old != null && !takesOver(version: o.version, updatedAt: o.updatedAt, oldVersion: old.version, oldUpdatedAt: old.updatedAt)) continue;
+      offers[o.id] = o;
+      gotOffers.add(o);
+      board.add(o.eventId);
+      await _db.put('offer', o.id, o.toJson(), version: o.version, updatedAt: t, actorId: me!.id, diff: {'via': 'qr', 'version': o.version});
+    }
     if (eventId == null && events.isNotEmpty) {
       await selectEvent(newEvents.isNotEmpty ? newEvents.first.id : sortedEvents.first.id);
     }
+    // Show the crisis the new requests belong to.
+    if (board.length == 1 && board.first != eventId) await selectEvent(board.first);
     notifyListeners();
     return ImportResult(
       events: newEvents,
@@ -681,6 +731,8 @@ class AppStore extends ChangeNotifier {
       verified: added.where((b) => _trust[b.id]?.ok ?? false).length,
       key: bundle.key,
       donations: pledges,
+      needs: gotNeeds,
+      offers: gotOffers,
     );
   }
 
@@ -1010,9 +1062,21 @@ class ImportResult {
 
   /// Pledges in the code, as this phone now has them.
   final List<Donation> donations;
-  const ImportResult({required this.events, required this.bulletins, required this.verified, this.key, this.donations = const []});
 
-  bool get isEmpty => events.isEmpty && bulletins.isEmpty && key == null && donations.isEmpty;
+  /// Requests and offers that were new here, or newer than the copy here.
+  final List<Need> needs;
+  final List<Offer> offers;
+  const ImportResult({
+    required this.events,
+    required this.bulletins,
+    required this.verified,
+    this.key,
+    this.donations = const [],
+    this.needs = const [],
+    this.offers = const [],
+  });
+
+  bool get isEmpty => events.isEmpty && bulletins.isEmpty && key == null && donations.isEmpty && needs.isEmpty && offers.isEmpty;
 }
 
 /// A Gemini summary and the updates it was made from.

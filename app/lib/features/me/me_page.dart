@@ -230,8 +230,8 @@ class MePage extends StatelessWidget {
 /// What Sanad can't do, said plainly (PLAN.md section 7, cut to what is built).
 String limitsText() => [
   t('Sanad does not replace 999 or Bomba.'),
-  t('Updates pass by QR code, one phone at a time. There is no mesh or cloud sync yet.'),
-  t("Needs and offers stay on the phone they were posted on. QR codes don't carry them yet."),
+  t('Updates, requests and helpers pass by QR code, one phone at a time. There is no mesh or cloud sync yet.'),
+  t('Two helpers on different phones can take the same request before their phones swap codes. Check the request before you go.'),
   t('"Verified" means a key the crisis admin trusts signed it. Trust depends on who holds the keys.'),
   t('GPS can be wrong. The map needs signal to load new areas.'),
   t('Gemini is optional, needs signal and can be wrong.'),

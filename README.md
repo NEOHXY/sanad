@@ -10,7 +10,7 @@ Built for Conf Muslim Hack 2026, track "Community-Led Crisis Response".
 
 Every feature and every user flow, step by step, is in [FEATURES.md](FEATURES.md).
 
-- **Help board.** Post a need: what kind, how many people, who is at extra risk, and where. Helpers say what they can do (boat, 4x4, medic, cook...). The most urgent needs come first, and each need lists the nearest helpers with the right skills. A helper taps "I'll go". The exact place and phone number show only to that helper.
+- **Help board.** Post a need: what kind, how many people, who is at extra risk, and where. Helpers say what they can do (boat, 4x4, medic, cook...). The most urgent needs come first, and each need lists the nearest helpers with the right skills. A helper taps "I'll go". The exact place and phone number show only to that helper. Requests and helpers pass from phone to phone by QR code (**Scan** and **Share by QR** on Help).
 - **Take a call.** For a volunteer on the phone with someone in trouble. Sanad reads the call notes, checks for danger signs first (any sign means "Call 999 now"), then asks the right questions for the need and turns the answers into a request on the board. It never makes a medical call: a person ticks every sign.
 - **Verified updates.** The crisis admin gives coordinators a key. A coordinator signs an update ("Bridge closed"), and it passes from phone to phone by QR code. Each phone checks the signature itself (Ed25519), with no internet. A changed or unsigned update shows "Unverified. Do not forward.".
 - **Supplies.** Relief centres count their stock. Sanad shows what is short and suggests moving spare stock from one centre to another. Donors pledge supplies and get a receipt code; the centre scans it when the goods arrive. Every stock change is kept.
@@ -24,7 +24,7 @@ Every feature and every user flow, step by step, is in [FEATURES.md](FEATURES.md
 ## Works with no signal
 
 - Everything is kept on the phone. There are no accounts and no server.
-- Updates, crisis keys, centres and pledges move between phones by QR code. A long update list splits into several codes.
+- Updates, crisis keys, centres, pledges, requests and helpers move between phones by QR code. A long list splits into several codes.
 - Checking a signature needs no internet.
 - The map needs signal the first time you look at an area. Sanad keeps the tiles it has shown for 7 days.
 
@@ -32,7 +32,7 @@ Every feature and every user flow, step by step, is in [FEATURES.md](FEATURES.md
 
 You need Android 7.0 or newer. The APK is 71 MB.
 
-1. Get `app-release.apk`. (There's no download link yet: the repo isn't online. Build it as shown below.)
+1. Get `app-release.apk`. (There's no download link yet. Build it as shown below.)
 2. Open it on the phone. Android asks you to allow installs from that app; allow it once.
 3. Open Sanad, pick "I need help" or "I can help", and type a name.
 4. On the Help tab, tap **Load demo**. It loads a made-up flood and a house fire in Melaka.
@@ -62,8 +62,8 @@ The APK lands in `app/build/app/outputs/flutter-apk/app-release.apk`. It is sign
 ## Honest limits
 
 - Sanad does not replace 999 or Bomba.
-- **Needs and helper offers stay on the phone they were posted on.** QR codes don't carry them yet, and there is no mesh or cloud sync. So today the Help board matches people who use the same phone, as in the demo.
-- Updates pass one phone at a time, by QR code.
+- Requests, helpers and updates pass one phone at a time, by QR code. There is no mesh or cloud sync, so a phone only knows what it has scanned.
+- Two helpers on different phones can take the same request before their phones swap codes. When they do swap, the copy with more steps wins, and on a tie the first to take it. A board code holds names, phone numbers and places, so show it only to people who are helping.
 - "Verified" means a key the crisis admin trusts signed it. Trust depends on who holds the keys. A coordinator key on a lost phone can sign until it expires (1 to 30 days, set by the admin).
 - GPS can be wrong. The map needs signal to load new areas.
 - Gemini is optional, needs signal, and can be wrong. When it's on, typed requests and verified updates go to Google.
@@ -82,7 +82,7 @@ What leaves the phone:
 - Gemini requests, only if you turn Gemini on and add a key;
 - the SMS you choose to send, and the QR codes you choose to show.
 
-Your name, and your phone number if you add one, are shown only to the people you help or who help you. Medical info stays on your phone: it shows on your SOS page and is never put in a QR code.
+Your name, and your phone number if you add one, are shown only to the people you help or who help you. A Help board QR code carries the exact places and phone numbers on it (the other phone shows them by the same rules), so show it only to people who are helping. Medical info stays on your phone: it shows on your SOS page and is never put in a QR code.
 
 ## Credits
 

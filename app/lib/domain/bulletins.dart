@@ -409,16 +409,26 @@ Future<Trust> verifyBulletin(Bulletin b, String? rootKey, DateTime now) async {
 const bundlePrefix = 'SANAD1:';
 
 /// What one QR code carries: crises (with their keys), bulletins,
-/// sometimes a coordinator key being handed over, and pledges of supplies
-/// with the centre they go to.
+/// sometimes a coordinator key being handed over, pledges of supplies with
+/// the centre they go to, and the Help board's requests and helper offers.
 class Bundle {
   final List<CrisisEvent> events;
   final List<Bulletin> bulletins;
   final SignKey? key;
   final List<Centre> centres;
   final List<Donation> donations;
+  final List<Need> needs;
+  final List<Offer> offers;
 
-  const Bundle({this.events = const [], this.bulletins = const [], this.key, this.centres = const [], this.donations = const []});
+  const Bundle({
+    this.events = const [],
+    this.bulletins = const [],
+    this.key,
+    this.centres = const [],
+    this.donations = const [],
+    this.needs = const [],
+    this.offers = const [],
+  });
 
   Map<String, Object?> toJson() => {
     if (events.isNotEmpty) 'events': [for (final e in events) e.toJson()],
@@ -426,6 +436,8 @@ class Bundle {
     if (key != null) 'key': key!.toJson(),
     if (centres.isNotEmpty) 'centres': [for (final c in centres) c.toJson()],
     if (donations.isNotEmpty) 'donations': [for (final d in donations) d.toJson()],
+    if (needs.isNotEmpty) 'needs': [for (final n in needs) n.toJson()],
+    if (offers.isNotEmpty) 'offers': [for (final o in offers) o.toJson()],
   };
 }
 
@@ -445,6 +457,8 @@ Bundle? decodeBundle(String text, {required DateTime receivedAt}) {
       key: j['key'] == null ? null : SignKey.fromJson(m(j['key'])),
       centres: [for (final c in (j['centres'] as List? ?? const [])) Centre.fromJson(m(c))],
       donations: [for (final d in (j['donations'] as List? ?? const [])) Donation.fromJson(m(d))],
+      needs: [for (final n in (j['needs'] as List? ?? const [])) Need.fromJson(m(n))],
+      offers: [for (final o in (j['offers'] as List? ?? const [])) Offer.fromJson(m(o))],
     );
   } catch (_) {
     return null;
@@ -453,20 +467,32 @@ Bundle? decodeBundle(String text, {required DateTime receivedAt}) {
 
 /// Splits bulletins over as many QR codes as needed. Each code holds the
 /// crisis too, so any one code can be scanned on its own, in any order.
-List<String> packFrames(CrisisEvent? event, List<Bulletin> bulletins, {int maxChars = 1100}) {
-  final events = [?event];
-  if (bulletins.isEmpty) return [encodeBundle(Bundle(events: events))];
+List<String> packFrames(CrisisEvent? event, List<Bulletin> bulletins, {int maxChars = 1100}) =>
+    _pack(bulletins, (part) => Bundle(events: [?event], bulletins: part), maxChars);
+
+/// The same for the Help board: requests first, then helper offers.
+List<String> packBoard(CrisisEvent? event, List<Need> needs, List<Offer> offers, {int maxChars = 1100}) => _pack<Object>(
+  [...needs, ...offers],
+  (part) => Bundle(events: [?event], needs: part.whereType<Need>().toList(), offers: part.whereType<Offer>().toList()),
+  maxChars,
+);
+
+/// Fills codes one item at a time, and starts a new code when the next item
+/// would make one longer than [maxChars]. An item too big for a code gets a
+/// code of its own.
+List<String> _pack<T>(List<T> items, Bundle Function(List<T> part) make, int maxChars) {
+  if (items.isEmpty) return [encodeBundle(make(<T>[]))];
   final frames = <String>[];
-  var current = <Bulletin>[];
-  for (final b in bulletins) {
-    final tryList = [...current, b];
-    if (current.isNotEmpty && encodeBundle(Bundle(events: events, bulletins: tryList)).length > maxChars) {
-      frames.add(encodeBundle(Bundle(events: events, bulletins: current)));
-      current = [b];
+  var current = <T>[];
+  for (final x in items) {
+    final next = [...current, x];
+    if (current.isNotEmpty && encodeBundle(make(next)).length > maxChars) {
+      frames.add(encodeBundle(make(current)));
+      current = [x];
     } else {
-      current = tryList;
+      current = next;
     }
   }
-  frames.add(encodeBundle(Bundle(events: events, bulletins: current)));
+  frames.add(encodeBundle(make(current)));
   return frames;
 }

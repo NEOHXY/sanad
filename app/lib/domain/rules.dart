@@ -268,6 +268,13 @@ List<HistoryItem> myHistory({required Iterable<Need> needs, required Iterable<Of
   return out;
 }
 
+/// When the same request or offer comes from another phone, whether its copy
+/// replaces the one here: the copy with more steps wins; on a tie, the one
+/// changed first, so the first helper to say "I'll go" keeps it. Both phones
+/// pick the same copy, whichever scans first.
+bool takesOver({required int version, required DateTime updatedAt, required int oldVersion, required DateTime oldUpdatedAt}) =>
+    version > oldVersion || (version == oldVersion && updatedAt.isBefore(oldUpdatedAt));
+
 /// Minutes until the helper on the way expects to arrive: 0 once that time
 /// has passed, null when no one is on the way or they gave no time.
 int? etaMinutesLeft(Need n, DateTime now) {

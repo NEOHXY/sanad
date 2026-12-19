@@ -28,6 +28,10 @@ class _ScanPageState extends State<ScanPage> {
   bool _busy = false;
   int _updates = 0;
   int _verified = 0;
+
+  /// Requests and helpers that were new here, or newer than the copy here.
+  final _requests = <String>{};
+  final _helpers = <String>{};
   final _crises = <String>{};
   String? _status;
   bool _statusBad = false;
@@ -87,6 +91,8 @@ class _ScanPageState extends State<ScanPage> {
     }
     _updates += r.bulletins.length;
     _verified += r.verified;
+    _requests.addAll(r.needs.map((n) => n.id));
+    _helpers.addAll(r.offers.map((o) => o.id));
     _crises.addAll(r.events.map((e) => e.name));
     // Show the crisis the new updates belong to.
     final eventIds = r.bulletins.map((b) => b.eventId).toSet();
@@ -100,6 +106,8 @@ class _ScanPageState extends State<ScanPage> {
   String _summary() => [
     if (_updates > 0) t('{n} new updates', {'n': _updates}),
     if (_updates > _verified) t('{n} unverified', {'n': _updates - _verified}),
+    if (_requests.isNotEmpty) t('{n} requests', {'n': _requests.length}),
+    if (_helpers.isNotEmpty) t('{n} helpers', {'n': _helpers.length}),
     if (_crises.isNotEmpty) t('New crisis: {name}', {'name': listText(_crises)}),
   ].join(' · ');
 

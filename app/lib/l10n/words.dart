@@ -121,7 +121,7 @@ const words = <(String, String, String)>[
   ('Nearest first', 'Paling dekat dahulu', 'الأقرب أولًا'),
   ('Post a need', 'Hantar keperluan', 'انشر طلبًا'),
   ('Offer help', 'Tawar bantuan', 'اعرض المساعدة'),
-  ('Requests made on this phone show here.', 'Permintaan yang dibuat di telefon ini dipaparkan di sini.', 'تظهر هنا الطلبات المنشورة من هذا الهاتف.'),
+  ('Post one, or scan a code from another phone.', 'Siarkan satu, atau imbas kod dari telefon lain.', 'انشر طلبًا، أو امسح رمزًا من هاتف آخر.'),
   ('Tap Offer help to add yourself.', 'Tekan Tawar bantuan untuk menambah diri anda.', 'اضغط «اعرض المساعدة» لتضيف نفسك.'),
   ('Tap Pledge to offer supplies.', 'Tekan Ikrar untuk menawarkan bekalan.', 'اضغط «تعهّد» لتقديم المؤن.'),
   ('Tap Item to add what the centre has.', 'Tekan Barang untuk menambah apa yang ada di pusat.', 'اضغط «الصنف» لإضافة ما لدى المركز.'),
@@ -272,9 +272,9 @@ const words = <(String, String, String)>[
   ('Edit profile', 'Ubah profil', 'تعديل الملف الشخصي'),
   ('Sanad does not replace 999 or Bomba.', 'Sanad tidak menggantikan 999 atau Bomba.', 'Sanad لا يغني عن 999 أو الإطفاء (Bomba).'),
   (
-    'Updates pass by QR code, one phone at a time. There is no mesh or cloud sync yet.',
-    'Makluman dihantar melalui kod QR, satu telefon pada satu masa. Belum ada rangkaian mesh atau segerak awan.',
-    'تنتقل التحديثات عبر رمز QR، هاتفًا بعد هاتف. لا توجد بعد شبكة mesh أو مزامنة سحابية.',
+    'Updates, requests and helpers pass by QR code, one phone at a time. There is no mesh or cloud sync yet.',
+    'Makluman, permintaan dan sukarelawan dihantar melalui kod QR, satu telefon pada satu masa. Belum ada rangkaian mesh atau segerak awan.',
+    'تنتقل التحديثات والطلبات والمتطوعون عبر رمز QR، هاتفًا بعد هاتف. لا توجد بعد شبكة mesh أو مزامنة سحابية.',
   ),
   (
     '"Verified" means a key the crisis admin trusts signed it. Trust depends on who holds the keys.',
@@ -282,9 +282,9 @@ const words = <(String, String, String)>[
     '"موثّق" يعني أن مفتاحًا يثق به مسؤول الأزمة قد وقّعه. الثقة تعتمد على من يحمل المفاتيح.',
   ),
   (
-    "Needs and offers stay on the phone they were posted on. QR codes don't carry them yet.",
-    'Keperluan dan tawaran bantuan kekal di telefon tempat ia dihantar. Kod QR belum membawanya.',
-    'تبقى الطلبات وعروض المساعدة على الهاتف الذي نُشرت منه. لا تنقلها رموز QR بعد.',
+    'Two helpers on different phones can take the same request before their phones swap codes. Check the request before you go.',
+    'Dua sukarelawan di telefon berbeza boleh mengambil permintaan yang sama sebelum telefon mereka bertukar kod. Semak permintaan sebelum pergi.',
+    'قد يأخذ متطوعان على هاتفين مختلفين الطلب نفسه قبل أن يتبادل هاتفاهما الرموز. تحقق من الطلب قبل أن تذهب.',
   ),
   (
     'GPS can be wrong. The map needs signal to load new areas.',
@@ -559,6 +559,13 @@ const words = <(String, String, String)>[
   ('Already on this phone', 'Sudah ada di telefon ini', 'موجود على هذا الهاتف بالفعل'),
   ('{n} new updates', '{n} makluman baharu', '{n} تحديثات جديدة'),
   ('{n} unverified', '{n} tidak disahkan', '{n} غير موثقة'),
+  ('{n} requests', '{n} permintaan', '{n} طلبات'),
+  ('{n} helpers', '{n} sukarelawan', '{n} متطوعين'),
+  (
+    'Has names, phone numbers and places. Show it only to people who are helping.',
+    'Ada nama, nombor telefon dan lokasi. Tunjukkan hanya kepada orang yang membantu.',
+    'يحتوي على أسماء وأرقام هواتف وأماكن. اعرضه فقط لمن يساعدون.',
+  ),
   ('New crisis: {name}', 'Krisis baharu: {name}', 'أزمة جديدة: {name}'),
   ('Sign for this crisis', 'Tandatangan untuk krisis ini', 'التوقيع لهذه الأزمة'),
   ('Not me', 'Bukan saya', 'ليس أنا'),

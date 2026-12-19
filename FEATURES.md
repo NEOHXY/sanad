@@ -30,7 +30,7 @@ At the top of each tab:
   - Natural disaster: Flood, Landslide, Storm, Haze, Earthquake, Tsunami.
   - Local emergency: Fire, Power or water cut, Building damage, Missing person, Other.
   - Everyday help: Neighbour help.
-- **QR codes carry data between phones.** One code (or a series of codes) can hold crises with their keys, updates, a coordinator key being handed over, relief centres and pledges. A code is "SANAD1:" plus compressed, encoded text, and each code in a series also works on its own.
+- **QR codes carry data between phones.** One code (or a series of codes) can hold crises with their keys, updates, a coordinator key being handed over, relief centres and pledges, and the Help board's requests and helpers. A code is "SANAD1:" plus compressed, encoded text, and each code in a series also works on its own.
 - **Trust works like a sanad,** a chain of narrators. The person who starts a crisis holds its crisis key. That key certifies coordinators, coordinators sign updates, and every phone checks the whole chain itself, with no internet.
 - **The map works offline for places already seen.** Map tiles are saved as they are viewed. New areas need signal.
 
@@ -63,7 +63,9 @@ At the top of each tab:
 - **The sheet, for someone who can help:** "Who needs help?" with the open count, a big **Offer help** button, and **I need help** and **Take a call** links.
 - **Count tiles** (pull the sheet up): "{n} open requests" (tap: All) and "{n} helpers free" (helpers on no request now; tap: Helpers).
 - **The sheet, for someone who needs help:** "What do you need?", a red **Post a need** button and quick buttons for the six likeliest needs.
-- **The list:** "Yours" (your requests and the ones you took), "Fits what you can do" (when you have an offer), then "Most urgent first". Closed requests are hidden behind "Show closed".
+- **Scan** and **Share by QR** (under the count tiles): pass the board to another phone with no signal. Sharing shows "{n} requests · {n} helpers" as a QR code, or a series of codes, with the warning "Has names, phone numbers and places. Show it only to people who are helping." It holds the open and active requests, the helpers still free, and anything closed or stopped in the last day.
+- **Scanning a board code** adds requests and helpers this phone doesn't have, and says "{n} requests" and "{n} helpers". A request already here is replaced only by a copy with more steps (claimed, on the way, done); on a tie, the one changed first wins, so the first helper to tap "I'll go" keeps it. Both phones pick the same copy.
+- **The list:** "Yours" (your requests and the ones you took), "Fits what you can do" (when you have an offer), then "Most urgent first". Closed requests are hidden behind "Show closed". With no requests yet: "Post one, or scan a code from another phone."
 - **The Helpers filter** shows free helpers, nearest first, each marked "Free" or "Busy · {n}".
 - **A request card** shows the kind of need and number of people, the note (up to 3 lines), risk flags, distance, time, and status. Open ones posted by someone else have an **I'll go** button.
 
@@ -145,6 +147,7 @@ All of this runs on the phone. The weights are a first design guess, not researc
 **Privacy on the board**
 - Everyone except the poster and the helper sees a place rounded to about 200 m, so a home address is not shown.
 - A phone number is shown only to the helper who takes the request.
+- A board QR code holds the exact place and phone number, so a helper on another phone can see them once they take the request. The other phone follows the same rules, but the code itself is not secret: show it only to people who are helping.
 
 **Take a call (a volunteer on the phone)**
 
@@ -349,12 +352,14 @@ For a volunteer who answers the phone for someone in trouble, such as at a mosqu
    - Or tap **Say it in words**, type it as you would say it, tap **Read it**, check the result, then **Use this**.
 3. If Sanad asks "Same request?", open the one already there or post yours.
 4. **Post.** Your request appears under "Yours", and on the map rounded to about 200 m.
+   - No signal? Tap **Share by QR** on Help and let a helper scan it, so your request reaches their phone.
 5. **Watch its status:** when a helper takes it, the card shows "with {name}"; then On the way, with "about N min" if they gave a time; then Done.
 6. Tap **I got help** to close it, or **Cancel request** if you no longer need it.
 
 ### Flow C. Help someone (volunteer)
 1. On Help, tap **Offer help**. Pick what you can do, how far you can go, for how long, and where you are.
 2. Sanad says how many requests fit. They show under "Fits what you can do".
+   - To see requests posted on other phones, tap **Scan** on Help and scan their **Share by QR** code. Share yours back after you tap **I'll go**, so their phone shows the request is taken.
 3. Pick one (from the list, or a pin on the map), then tap **I'll go**. Tapped by mistake? **Undo** within 6 seconds.
 4. Open the request to see the exact place and, if given, **Call** or **SMS** the person.
 5. Tap **On the way** and pick about how long you will take; **Text them** if there is a phone. Then **Mark done** when finished. If you can't make it, tap **I can't go** so others can take it.
@@ -459,8 +464,8 @@ flowchart LR
 
 **Limits, as the app states them (Me, Limits)**
 - Sanad does not replace 999 or Bomba.
-- Updates pass by QR code, one phone at a time. There is no mesh or cloud sync yet.
-- Needs and offers stay on the phone they were posted on. QR codes don't carry them yet.
+- Updates, requests and helpers pass by QR code, one phone at a time. There is no mesh or cloud sync yet.
+- Two helpers on different phones can take the same request before their phones swap codes. Check the request before you go.
 - "Verified" means a key the crisis admin trusts signed it. Trust depends on who holds the keys.
 - GPS can be wrong. The map needs signal to load new areas.
 - Gemini is optional, needs signal and can be wrong.
@@ -468,7 +473,7 @@ flowchart LR
 
 **Planned in PLAN.md but not built**
 - Phone-to-phone mesh sync (Bluetooth or Wi-Fi Direct). It was cut to the roadmap.
-- Requests and offers travelling between phones, and alerts to helpers about new matching requests.
+- Alerts to helpers about new matching requests.
 - A photo on a request.
 - "Check on neighbour" (a list of vulnerable people kept ahead of time).
 - Trust levels for volunteers (vouched by a coordinator).
